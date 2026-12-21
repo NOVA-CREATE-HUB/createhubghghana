@@ -23,8 +23,15 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /health
+    # Migrate, then seed (idempotent: only missing rows are created, CMS edits survive),
+    # then serve. A seed failure is logged but does not keep the API down.
+    dockerCommand: sh -c "node dist/scripts/migrate.js && (node dist/scripts/seed.js || echo 'seed failed, starting anyway') && node dist/src/index.js"
     envVars:
       - fromGroup: createhub-shared
+      - key: SEED_ADMIN_EMAIL
+        value: admin@createhubghana.org
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true
       - key: DATABASE_URL
         fromDatabase:
           name: createhub-db
