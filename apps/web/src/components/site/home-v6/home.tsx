@@ -295,7 +295,7 @@ export type HomeV6Props = {
   notice?: ReactNode;
 };
 
-export function HomeV6({ hero, pathways, heading, show, programmes, stats, partners, stops, extra, notice }: HomeV6Props) {
+export function HomeV6({ hero, heading, show, programmes, stats, partners, stops, extra, notice }: HomeV6Props) {
   const withLogo = partners.filter((p) => p.data.logoMediaId && p.media[p.data.logoMediaId]);
   const studentsStat = stats.find((s) => s.slug === "students-empowered") ?? stats[0];
   const slides: Slide[] = programmes.map((p) => ({
@@ -471,42 +471,6 @@ export function HomeV6({ hero, pathways, heading, show, programmes, stats, partn
           </div>
         </section>
       ) : null}
-
-      <section className="section involve" id="get-involved" aria-labelledby="inv-h">
-        <div className="wrap">
-          <p className="kicker">Join our mission</p>
-          <div className="split">
-            <h2 id="inv-h" className="two-tone">
-              <span>Get</span> <span className="l2">involved</span>
-            </h2>
-            <div className="split-copy">
-              <p className="statement">
-                CREATE Hub Ghana opens doors for young people. This work depends on students, schools, volunteers and partners who share the goal.
-              </p>
-              {show.pathways && pathways.length ? (
-                <div className="pathways">
-                  {pathways.map((p) => (
-                    <Link key={p.audience} href={p.link.href || "/get-involved"}>
-                      <b>{p.title}</b>
-                      <small>{p.body}</small>
-                      <span className="arrow-btn">
-                        <Arrow />
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <div className="actions">
-                  <Btn href="/get-involved#schools" gold>
-                    Book a school visit
-                  </Btn>
-                  <Btn href="/get-involved#volunteers">Volunteer with us</Btn>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {extra}
 
