@@ -36,7 +36,7 @@ function SettingsShare({ draft }: { draft: Json }) {
         imageId={(seo.ogImageMediaId as string | null) ?? null}
         host={SITE_HOST}
       />
-      <p className="mt-3 text-[0.8125rem] text-muted">
+      <p className="mt-3 text-xs text-muted">
         Other pages: “{String(seo.titleTemplate || "%s").replace("%s", "About us")}”.
       </p>
     </DisclosureCard>

@@ -83,7 +83,7 @@ export function LocationField({
   return (
     <fieldset className="@container flex min-w-0 flex-col gap-2">
       <legend className="mb-1 text-step--1 font-semibold">
-        {label} <span className="text-[0.8125rem] font-normal text-muted">(required to publish)</span>
+        {label} <span className="text-xs font-normal text-muted">(required to publish)</span>
       </legend>
       <div className="grid gap-4 @min-[32rem]:grid-cols-[minmax(0,12.5rem)_1fr]">
         <div className="relative mx-auto w-full max-w-[12.5rem]">
@@ -105,12 +105,12 @@ export function LocationField({
               </g>
             ) : null}
           </svg>
-          <p id={hintId} className="mt-1 text-center text-[0.8125rem] text-muted tabular-nums" aria-live="polite">
+          <p id={hintId} className="mt-1 text-center text-xs text-muted tabular-nums" aria-live="polite">
             {hasPin ? `Pin at ${value.lat}, ${value.lng}` : "No pin yet"}
           </p>
         </div>
         <div className="flex min-w-0 flex-col gap-3">
-          {help ? <p className="text-[0.8125rem] text-muted">{help}</p> : null}
+          {help ? <p className="text-xs text-muted">{help}</p> : null}
           {readOnly ? null : (
             <div className="flex flex-col gap-1">
               <div className="flex items-end gap-2">
@@ -126,7 +126,7 @@ export function LocationField({
                   Place pin
                 </Btn>
               </div>
-              <p className="text-[0.8125rem] text-muted">Drops the pin on the town. Then click the map, or use the arrow keys, to fine-tune.</p>
+              <p className="text-xs text-muted">Drops the pin on the town. Then click the map, or use the arrow keys, to fine-tune.</p>
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">

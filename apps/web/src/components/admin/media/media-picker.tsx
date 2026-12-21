@@ -94,10 +94,10 @@ function AltPrompt({ media, onCancel, onSaved }: { media: Media; onCancel: () =>
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,18rem)_1fr]">
       <div className="flex flex-col gap-3">
-        <div className="aspect-square overflow-hidden rounded-[12px] border border-[#E4E1D8] bg-surface">
+        <div className="aspect-square overflow-hidden rounded-[12px] border border-line bg-surface">
           <MediaThumb media={media} fit="contain" />
         </div>
-        <p className="truncate text-[15px] font-semibold">{media.originalFilename}</p>
+        <p className="truncate text-sm font-semibold">{media.originalFilename}</p>
       </div>
       <form
         className="flex flex-col gap-5"
@@ -106,11 +106,11 @@ function AltPrompt({ media, onCancel, onSaved }: { media: Media; onCancel: () =>
           void save();
         }}
       >
-        <div className="flex items-start gap-3 rounded-[12px] bg-[#FBEBC4] px-5 py-4 text-[15px]">
+        <div className="flex items-start gap-3 rounded-[12px] bg-(--cms-gold-tint) px-5 py-4 text-sm">
           <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-night" />
           <div>
             <p className="font-semibold">This image needs a description before you can use it.</p>
-            <p className="mt-0.5 text-[14px]">{ALT_WHY}</p>
+            <p className="mt-0.5 text-sm">{ALT_WHY}</p>
           </div>
         </div>
         <TextArea
@@ -142,16 +142,16 @@ function AltPrompt({ media, onCancel, onSaved }: { media: Media; onCancel: () =>
 function SelectedMedia({ id, onMissing }: { id: string; onMissing?: ReactNode }) {
   const { media, missing } = useMediaItem(id);
   if (missing) return <>{onMissing ?? <FieldError message="That file no longer exists in the media library. Choose another." />}</>;
-  if (!media) return <div className="h-16 w-24 animate-pulse rounded-[8px] bg-[#F1EFE8] motion-reduce:animate-none" />;
+  if (!media) return <div className="h-16 w-24 animate-pulse rounded-[8px] bg-(--tint-neutral) motion-reduce:animate-none" />;
   return (
     <div className="flex min-w-0 items-center gap-4">
-      <span className="block h-16 w-24 shrink-0 overflow-hidden rounded-[8px] border border-[#E4E1D8] bg-surface">
+      <span className="block h-16 w-24 shrink-0 overflow-hidden rounded-[8px] border border-line bg-surface">
         <MediaThumb media={media} fit="auto" />
       </span>
-      <span className="min-w-0 text-[15px]">
+      <span className="min-w-0 text-sm">
         <span className="block truncate font-semibold">{media.originalFilename || media.key}</span>
         {media.kind === "image" ? (
-          <span className={media.alt ? "line-clamp-2 text-[14px] text-muted" : "text-[14px] font-semibold text-danger"}>
+          <span className={media.alt ? "line-clamp-2 text-sm text-muted" : "text-sm font-semibold text-danger"}>
             {media.alt ? `Description: ${media.alt}` : "No description yet"}
           </span>
         ) : null}
@@ -185,8 +185,8 @@ export function MediaField({
   const noun = kind ? KIND_LABELS[kind].toLowerCase() : "file";
   return (
     <FieldShell id={id} as="fieldset" label={label} help={help} error={error} required={required}>
-      <div className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#E4E1D8] bg-surface p-3">
-        {value ? <SelectedMedia id={value} /> : <span className="px-2 text-[15px] text-muted">No {noun} chosen</span>}
+      <div className="flex flex-wrap items-center gap-4 rounded-[12px] border border-line bg-surface p-3">
+        {value ? <SelectedMedia id={value} /> : <span className="px-2 text-sm text-muted">No {noun} chosen</span>}
         {readOnly ? null : (
           <div className="ml-auto flex gap-2">
             <Btn size="sm" onClick={() => setOpen(true)}>
@@ -245,8 +245,8 @@ export function MediaListField({
       {value.length ? (
         <ol className="flex flex-col gap-2">
           {value.map((mediaId, i) => (
-            <li key={mediaId} className="flex flex-wrap items-center gap-3 rounded-[12px] border border-[#E4E1D8] bg-surface p-3">
-              <span className="w-6 text-center text-[14px] font-semibold text-muted tabular-nums">{i + 1}</span>
+            <li key={mediaId} className="flex flex-wrap items-center gap-3 rounded-[12px] border border-line bg-surface p-3">
+              <span className="w-6 text-center text-sm font-semibold text-muted tabular-nums">{i + 1}</span>
               <SelectedMedia id={mediaId} />
               {readOnly ? null : (
                 <div className="ml-auto flex gap-1">
@@ -265,7 +265,7 @@ export function MediaListField({
           ))}
         </ol>
       ) : (
-        <p className="text-[15px] text-muted">No files yet.</p>
+        <p className="text-sm text-muted">No files yet.</p>
       )}
       {readOnly || value.length >= max ? null : (
         <div>

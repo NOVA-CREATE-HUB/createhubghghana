@@ -110,7 +110,7 @@ export function RichTextEditor({
         <EditorContent editor={editor} />
       </div>
       {help ? (
-        <p id={helpId} className="text-[0.8125rem] leading-snug text-muted">
+        <p id={helpId} className="text-xs leading-snug text-muted">
           {help}
         </p>
       ) : null}
@@ -191,7 +191,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   };
 
   return (
-    <div className="border-b border-line bg-paper">
+    <div className="border-b border-line bg-(--cms-subtle)">
       <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap items-center gap-1 px-1.5 py-1.5">
         <label className="sr-only" htmlFor={`${editor.instanceId}-style`}>
           Text style

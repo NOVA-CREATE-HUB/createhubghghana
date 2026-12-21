@@ -17,7 +17,7 @@ import { contentApi, dashboardApi, mediaApi, submissionsApi } from "@/lib/api-cl
 import { CONTENT_NAV_ORDER } from "../form/content-specs";
 import { useSession } from "../session";
 import { CmsIcon } from "../shell";
-import { BtnLink, ErrorBlock, formatWhen, LoadingBlock, Node, PageTitle, Panel, StatusPill } from "../ui";
+import { BtnLink, ErrorBlock, formatWhen, Node, PageHeader, Panel, StatusPill } from "../ui";
 import { useResource } from "../use-resource";
 
 type Dashboard = DashboardResponse & {
@@ -73,9 +73,9 @@ export function DashboardScreen() {
 
   return (
     <>
-      <PageTitle>Dashboard</PageTitle>
-      <Greeting
-        text={`${greeting()}, ${firstName}`}
+      <PageHeader
+        title={`${greeting()}, ${firstName}`}
+        description={today()}
         actions={
           can("content.edit") ? (
             <>
@@ -95,10 +95,9 @@ export function DashboardScreen() {
         }
       />
       {error ? <ErrorBlock message={error} onRetry={load} /> : null}
-      {!data && !error ? <LoadingBlock /> : null}
+      {error ? null : <StatCards data={data} mediaTotal={media.data} />}
       {data ? (
-        <div className="flex flex-col gap-6">
-          <StatCards data={data} mediaTotal={media.data} />
+        <div className="mt-6 flex flex-col gap-6">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 min-[75rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <SubmissionsChartCard />
             <RecentlyUpdated />
@@ -112,64 +111,53 @@ export function DashboardScreen() {
   );
 }
 
-function Greeting({ text, actions }: { text: string; actions: ReactNode }) {
-  return (
-    <div className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
-      <div>
-        <p className="font-display text-[1.75rem] leading-tight font-bold text-night sm:text-[2rem]">{text}</p>
-        <p className="mt-1.5 text-[1rem] text-muted">{today()}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">{actions}</div>
-    </div>
-  );
-}
-
 // ---------- stat cards ----------
 
-type Stat = { key: string; label: string; value: number | null; note: string; href?: string; icon: string; tint: string };
+type Stat = { key: string; label: string; value: number | null; note: string; href?: string; icon: string };
 
-function StatCards({ data, mediaTotal }: { data: Dashboard; mediaTotal: number | null }) {
-  const drafts = sumContent(data, (c) => c.draft);
-  const changed = sumContent(data, (c) => c.changed);
-  const stats: Stat[] = [
+/** Real counts only. While a count loads its tile shows a placeholder bar, never a made-up figure. */
+function statsFor(data: Dashboard | null, mediaTotal: number | null): Stat[] {
+  const drafts = data ? sumContent(data, (c) => c.draft) : 0;
+  const changed = data ? sumContent(data, (c) => c.changed) : 0;
+  const loading = "Loading…";
+  return [
     {
       key: "new",
       label: "New submissions",
-      value: data.submissions.new,
-      note: `${data.submissions.total} in the inbox`,
+      value: data ? data.submissions.new : null,
+      note: data ? `${data.submissions.total} in the inbox` : loading,
       href: "/admin/inbox?status=new",
       icon: "inbox",
-      tint: "bg-(--tint-gold) text-night",
     },
     {
       key: "live",
       label: "Live on the site",
-      value: sumContent(data, (c) => c.published + c.changed),
-      note: "published items",
+      value: data ? sumContent(data, (c) => c.published + c.changed) : null,
+      note: data ? "Published pages and items" : loading,
       icon: "external",
-      tint: "bg-(--tint-teal) text-teal-ink",
     },
     {
       key: "waiting",
       label: "Not live yet",
-      value: drafts + changed,
-      note: `${drafts} ${plural(drafts, "draft", "drafts")}, ${changed} ${plural(changed, "edit", "edits")} to publish`,
+      value: data ? drafts + changed : null,
+      note: data ? `${drafts} ${plural(drafts, "draft", "drafts")}, ${changed} ${plural(changed, "edit", "edits")} to publish` : loading,
       icon: "page",
-      tint: "bg-(--tint-night) text-night",
     },
     {
       key: "media",
       label: "Media files",
       value: mediaTotal,
-      note: "in the library",
+      note: mediaTotal === null ? loading : "In the library",
       href: "/admin/media",
       icon: "media",
-      tint: "bg-(--tint-neutral) text-night",
     },
   ];
+}
+
+function StatCards({ data, mediaTotal }: { data: Dashboard | null; mediaTotal: number | null }) {
   return (
-    <ul aria-label="Overview" className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
-      {stats.map((stat) => (
+    <ul aria-label="Overview" aria-busy={data ? undefined : true} className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+      {statsFor(data, mediaTotal).map((stat) => (
         <li key={stat.key}>
           <StatCard stat={stat} />
         </li>
@@ -181,21 +169,23 @@ function StatCards({ data, mediaTotal }: { data: Dashboard; mediaTotal: number |
 function StatCard({ stat }: { stat: Stat }) {
   const body = (
     <>
-      <span className="block text-step-0 font-semibold text-night sm:text-[1rem]">{stat.label}</span>
-      <span className="mt-3 flex items-end justify-between gap-3">
-        <span className="font-display text-[2.25rem] leading-none font-bold tracking-[-0.01em] text-night tabular-nums sm:text-[2.75rem]">
-          {stat.value ?? "–"}
-        </span>
-        <span aria-hidden="true" className={cx("inline-flex size-11 shrink-0 items-center justify-center rounded-[12px]", stat.tint)}>
-          <CmsIcon name={stat.icon} className="size-[1.375rem]" />
+      <span className="flex items-start justify-between gap-3">
+        <span className="text-sm font-semibold text-night">{stat.label}</span>
+        <span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-(--cms-quiet) text-muted">
+          <CmsIcon name={stat.icon} className="size-[1.125rem]" />
         </span>
       </span>
-      <span className="mt-3 block text-step--1 text-muted">{stat.note}</span>
+      {stat.value === null ? (
+        <span aria-hidden="true" className="mt-2 block h-8 w-16 animate-pulse rounded-[6px] bg-(--cms-quiet) motion-reduce:animate-none" />
+      ) : (
+        <span className="mt-2 block font-display text-[1.75rem] leading-none font-semibold text-night tabular-nums">{stat.value}</span>
+      )}
+      <span className="mt-3 block text-xs text-muted">{stat.note}</span>
     </>
   );
-  const card = "block h-full rounded-panel border border-line bg-surface p-5 shadow-[0_1px_3px_rgb(22_17_56/0.04)] sm:p-7";
+  const card = "block h-full rounded-panel bg-surface p-5 sm:p-6";
   return stat.href ? (
-    <Link href={stat.href} className={cx(card, "no-underline transition-colors hover:border-night/20")}>
+    <Link href={stat.href} className={cx(card, "no-underline transition-colors hover:bg-(--cms-subtle)")}>
       {body}
     </Link>
   ) : (
@@ -381,14 +371,14 @@ function AreaChart({ days, range }: { days: Day[]; range: 7 | 30 }) {
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeDasharray={t === 0 ? undefined : "3 4"} />
-                <text x={PAD.left - 10} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-[0.75rem] tabular-nums">
+                <text x={PAD.left - 10} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-xs tabular-nums">
                   {Number.isInteger(t) ? t : t.toFixed(1)}
                 </text>
               </g>
             ))}
             {days.map((d, i) =>
               i % every === 0 || i === days.length - 1 ? (
-                <text key={d.key} x={xs[i]} y={HEIGHT - 8} textAnchor="middle" className="fill-muted text-[0.75rem]">
+                <text key={d.key} x={xs[i]} y={HEIGHT - 8} textAnchor="middle" className="fill-muted text-xs">
                   {range === 7 ? d.date.toLocaleDateString("en-GB", { weekday: "short" }) : d.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                 </text>
               ) : null,
@@ -407,7 +397,7 @@ function AreaChart({ days, range }: { days: Day[]; range: 7 | 30 }) {
         )}
         {shown && active !== null ? (
           <div
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-control bg-night px-3 py-1.5 text-center text-[0.8125rem] whitespace-nowrap text-surface shadow-float"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-control bg-night px-3 py-1.5 text-center text-xs whitespace-nowrap text-surface shadow-float"
             style={{ left: xs[active], top: ys[active] - 12 }}
           >
             <span className="block font-semibold">{countText(shown.count)}</span>
@@ -472,13 +462,13 @@ function RecentlyUpdated() {
               href={`/admin/content/${item.type}/${item.id}`}
               className="flex items-center gap-4 px-6 py-3 text-night no-underline hover:bg-paper/70 sm:px-7"
             >
-              <span aria-hidden="true" className="inline-flex size-14 shrink-0 items-center justify-center rounded-[12px] bg-(--cms-mint) text-teal-ink">
+              <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-(--cms-quiet) text-muted">
                 <CmsIcon name={item.type} className="size-6" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-step-0 leading-snug font-semibold">{item.title || "Untitled"}</span>
-                <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem] text-muted">
-                  <StatusPill status={item.status} className="h-6 px-2.5 text-[0.75rem]" />
+                <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
+                  <StatusPill status={item.status} className="h-6 px-2.5 text-xs" />
                   <span>
                     {CONTENT_TYPE_LABELS[item.type].singular}, {formatWhen(item.updatedAt).toLowerCase()}
                   </span>
@@ -528,7 +518,7 @@ function ActivityCard({ entries, canSeeAll }: { entries: AuditEntry[]; canSeeAll
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-step--1">
             <thead>
-              <tr className="text-[0.8125rem] text-muted">
+              <tr className="text-xs text-muted">
                 <th scope="col" className="py-2.5 pr-4 pl-6 font-medium sm:pl-7">
                   Change
                 </th>
@@ -550,7 +540,7 @@ function ActivityCard({ entries, canSeeAll }: { entries: AuditEntry[]; canSeeAll
                   </td>
                   <td className="w-[1%] py-3.5 pr-6 pl-4 whitespace-nowrap text-muted tabular-nums sm:pr-4">{formatWhen(e.at)}</td>
                   <td className="w-[1%] py-3.5 pr-6 pl-4 whitespace-nowrap max-sm:hidden sm:pr-7">
-                    <span className="inline-flex h-7 items-center rounded-full bg-(--cms-quiet) px-3 text-[0.8125rem] font-semibold">{areaOf(e)}</span>
+                    <span className="inline-flex h-7 items-center rounded-full bg-(--cms-quiet) px-3 text-xs font-semibold">{areaOf(e)}</span>
                   </td>
                 </tr>
               ))}
@@ -598,7 +588,7 @@ function FormsCard({ data }: { data: Dashboard }) {
             {rows.map((row, i) => {
               const r = c - RING.stroke / 2 - i * (RING.stroke + RING.gap);
               return (
-                <text key={row.type} x={c - 6} y={c - r} dy="0.34em" textAnchor="end" className="fill-night text-[0.625rem] font-semibold tabular-nums">
+                <text key={row.type} x={c - 6} y={c - r} dy="0.34em" textAnchor="end" className="fill-night text-xs font-semibold tabular-nums">
                   {row.count}
                 </text>
               );
@@ -607,7 +597,7 @@ function FormsCard({ data }: { data: Dashboard }) {
           <ol className="flex w-full flex-col gap-2 text-step--1" aria-label="New submissions by form, outer ring first">
             {rows.map((row, i) => (
               <li key={row.type} className="flex items-center gap-3">
-                <span aria-hidden="true" className="w-4 shrink-0 text-right text-[0.75rem] text-muted tabular-nums">
+                <span aria-hidden="true" className="w-4 shrink-0 text-right text-xs text-muted tabular-nums">
                   {i + 1}
                 </span>
                 <Link href={`/admin/inbox?type=${row.type}&status=new`} className="min-w-0 flex-1 truncate text-night no-underline hover:underline hover:underline-offset-4">
@@ -659,7 +649,7 @@ function AttentionCard({ data }: { data: Dashboard }) {
       <ul className="grid border-t border-line sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => (
           <li key={item.key} className="flex items-start gap-4 border-line px-6 py-5 max-sm:border-t max-sm:first:border-t-0 sm:px-7">
-            <span className="inline-flex h-11 min-w-12 shrink-0 items-center justify-center rounded-[12px] bg-(--tint-gold) px-2 font-display text-[1.375rem] font-bold text-night tabular-nums">
+            <span className="inline-flex h-11 min-w-12 shrink-0 items-center justify-center rounded-[12px] bg-(--tint-gold) px-2 font-display text-lg font-bold text-night tabular-nums">
               {item.count}
             </span>
             <span className="min-w-0 flex-1">

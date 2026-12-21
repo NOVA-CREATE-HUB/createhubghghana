@@ -5,7 +5,7 @@ import type { ZodType } from "zod";
 import { cx } from "@/components/ui/cx";
 import { Dialog } from "../dialog";
 import { describePath, type FieldSpec, type Json } from "../form/spec";
-import { Btn } from "../ui";
+import { Btn, SectionTabs } from "../ui";
 import { PreviewPane } from "./preview-pane";
 import { HAIRLINE } from "./sections";
 
@@ -135,12 +135,13 @@ export function EditorLayout({
     >
       <div
         className={cx(
-          "sticky top-[var(--bar-top,0px)] z-20 border-b bg-surface py-3 pr-[var(--bleed-r,1rem)] pl-[var(--bleed-l,1rem)] lg:py-4",
+          "sticky top-[var(--bar-top,0px)] z-20 border-b bg-paper/95 py-3 pr-[var(--bleed-r,1rem)] pl-[var(--bleed-l,1rem)] backdrop-blur-sm lg:py-5",
           HAIRLINE,
         )}
       >
         {bar(toggle)}
       </div>
+      <SectionTabs className="mt-2 mr-[var(--bleed-r,1rem)] ml-[var(--bleed-l,1rem)]" />
       <div className={cx("pt-6 pr-[var(--bleed-r,1rem)] pl-[var(--bleed-l,1rem)] lg:pt-8", grid)}>
         <div className={cx("flex min-w-0 flex-col gap-6", !sideVisible && !aside && "max-w-[56rem]")}>
           {banner}

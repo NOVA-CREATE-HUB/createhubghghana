@@ -130,7 +130,7 @@ export function ReferenceListField({
             const title = item?.title || (items ? "Item no longer exists" : "Loading…");
             return (
               <li key={refId} className="flex min-h-14 items-center gap-3 border-b border-line py-1.5 pr-2 pl-4 last:border-b-0">
-                <span aria-hidden="true" className="w-4 text-[0.8125rem] font-semibold text-muted tabular-nums">
+                <span aria-hidden="true" className="w-4 text-xs font-semibold text-muted tabular-nums">
                   {i + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-step-0 font-semibold">{title}</span>

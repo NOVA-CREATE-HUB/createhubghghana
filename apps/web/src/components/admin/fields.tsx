@@ -47,13 +47,13 @@ export function FieldShell({
           className="text-step--1 leading-snug font-semibold text-night"
         >
           {label}
-          {required ? <span className="text-[0.8125rem] font-normal text-muted"> (required to publish)</span> : null}
+          {required ? <span className="text-xs font-normal text-muted"> (required to publish)</span> : null}
         </Label>
         {aside}
       </div>
       {children}
       {help ? (
-        <p id={`${id}-help`} className="-mt-0.5 text-[0.8125rem] leading-snug text-muted">
+        <p id={`${id}-help`} className="-mt-0.5 text-xs leading-snug text-muted">
           {help}
         </p>
       ) : null}
@@ -64,7 +64,7 @@ export function FieldShell({
 
 export function FieldError({ id, message }: { id?: string; message: string }) {
   return (
-    <p id={id} className="flex items-start gap-1.5 text-[0.8125rem] leading-snug font-semibold text-danger">
+    <p id={id} className="flex items-start gap-1.5 text-xs leading-snug font-semibold text-danger">
       <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-px size-4 shrink-0">
         <circle cx="8" cy="8" r="7" fill="currentColor" />
         <path d="M8 4.5v4.5M8 11.2v.3" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
@@ -83,7 +83,7 @@ function Counter({ length, max }: { length: number; max?: number }) {
   if (!max) return null;
   const near = length > max * 0.85;
   return (
-    <span className={cx("text-[0.8125rem] tabular-nums", length > max ? "font-semibold text-danger" : "text-muted")} aria-live={near ? "polite" : "off"}>
+    <span className={cx("text-xs tabular-nums", length > max ? "font-semibold text-danger" : "text-muted")} aria-live={near ? "polite" : "off"}>
       {length}/{max}
     </span>
   );
@@ -229,7 +229,7 @@ export function Toggle({
         <span className="flex flex-col">
           <span className="text-step--1 leading-snug font-semibold">{label}</span>
           {help ? (
-            <span id={`${id}-help`} className="mt-0.5 text-[0.8125rem] leading-snug text-muted">
+            <span id={`${id}-help`} className="mt-0.5 text-xs leading-snug text-muted">
               {help}
             </span>
           ) : null}

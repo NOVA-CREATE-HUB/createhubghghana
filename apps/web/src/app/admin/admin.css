@@ -10,16 +10,17 @@
  */
 
 .cms {
+  /* Type scale: 24px page titles, 18px section titles, 14px body and labels, 12px captions (text-xs). */
   --text-step--1: 0.875rem; /* 14px: labels, secondary text, table cells */
   --text-step--1--line-height: 1.5;
-  --text-step-0: 0.9375rem; /* 15px: body */
+  --text-step-0: 0.875rem; /* 14px: body */
   --text-step-0--line-height: 1.6;
-  --text-step-1: 1.25rem; /* 20px: card, panel and dialog titles */
+  --text-step-1: 1.125rem; /* 18px: section, card and dialog titles */
   --text-step-1--line-height: 1.35;
-  --text-step-2: 2rem; /* 32px: page titles */
-  --text-step-2--line-height: 1.15;
-  --text-step-3: 2.25rem;
-  --text-step-3--line-height: 1.1;
+  --text-step-2: 1.5rem; /* 24px: page titles */
+  --text-step-2--line-height: 1.2;
+  --text-step-3: 1.5rem;
+  --text-step-3--line-height: 1.2;
 
   --color-line: #e4e1d8; /* hairline, decorative only */
   --radius-control: 10px;
@@ -34,7 +35,12 @@
   --cms-hover: #efece3; /* hover on paper and white rows */
   --cms-border: #d6d2c6; /* outlines of secondary buttons and tags (the label carries the meaning) */
   --cms-tint-night: #e8e7f0; /* neutral-cool icon tiles */
-  --cms-sidebar: 16.25rem; /* 260px */
+  --cms-subtle: #faf9f5; /* table heads, quiet wells inside a white surface */
+  --cms-border-strong: #b9b4a6; /* hover outline on quiet controls */
+  --cms-gold-ink: #7a5400; /* gold text on light, 6.4:1 on white */
+  --cms-accent: var(--color-teal-ink); /* the one accent: primary action, current place, focus */
+  --cms-accent-hover: #005a4c;
+  --cms-sidebar: 17rem; /* 272px */
 
   /* Shared names for screens (same values as above, plus the card shadow). */
   --tint-teal: #e3f2ee;
@@ -43,7 +49,6 @@
   --tint-night: #e8e7f0;
   --card-shadow: 0 1px 3px rgb(22 17 56 / 0.04);
   --card-radius: var(--radius-panel);
-  --cms-topbar: 5rem;
 
   --focus-color: var(--color-teal-ink);
   --focus-width: 2px;
@@ -73,23 +78,10 @@
   animation-delay: 80ms;
 }
 
-/*
- * The top bar shows the page's own title when a screen provides one (see
- * PageTitle in ui.tsx), otherwise a breadcrumb. Next keeps recently visited
- * screens mounted but hidden with an inline display:none, and their titles
- * stay in the slot, so only a visible title counts.
- */
-.cms [data-title-slot]:not(:has(> :not([style*="display: none"]))) {
-  display: none;
-}
-.cms [data-title-slot]:has(> :not([style*="display: none"])) + [data-title-fallback] {
-  display: none;
-}
-
 /* Slim, quiet scrollbar for the sidebar nav. */
 .cms .cms-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-night-hover) transparent;
+  scrollbar-color: #d6d2c6 transparent;
 }
 
 /* Text inputs show focus on their own border as well as the ring. */

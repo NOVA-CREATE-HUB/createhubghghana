@@ -22,7 +22,7 @@ import { CONTENT_NAV_ORDER } from "./form/content-specs";
 import { SessionProvider, useSession } from "./session";
 import { useToast } from "./toast";
 import { useResource } from "./use-resource";
-import { ErrorBlock, LoadingBlock, TitleSlotContext } from "./ui";
+import { ErrorBlock, LoadingBlock, SectionTabsContext, type SectionTabsValue } from "./ui";
 
 // ---------- unsaved-changes guard ----------
 
@@ -54,51 +54,83 @@ function isPlainInternalClick(event: MouseEvent): HTMLAnchorElement | null {
 
 // ---------- navigation ----------
 
-type NavItem = { href: string; label: string; icon: string; cap?: Capability; badge?: number; exact?: boolean };
-type NavGroup = { label: string; icon: string; items: NavItem[] };
+/**
+ * Five places in the main menu, two under "General". Related screens sit
+ * under one entry and are switched with tabs at the top of the page (see
+ * SECTIONS): every screen keeps its own address, so deep links still work.
+ */
+type NavItem = {
+  key: string;
+  href: string;
+  label: string;
+  icon: string;
+  /** Pathnames this entry is "current" for. */
+  match: (pathname: string) => boolean;
+  badge?: number;
+};
 
-function useNavGroups(newSubmissions: number): NavGroup[] {
-  return [
-    {
-      label: "",
-      icon: "dashboard",
-      items: [{ href: "/admin", label: "Dashboard", icon: "dashboard", exact: true }],
-    },
-    {
-      label: "Site",
-      icon: "home",
-      items: [
-        { href: "/admin/homepage", label: "Homepage", icon: "home" },
-        { href: "/admin/navigation", label: "Menus and links", icon: "menus" },
-      ],
-    },
-    {
-      label: "Content",
-      icon: "programme",
-      items: CONTENT_NAV_ORDER.map((type) => ({ href: `/admin/content/${type}`, label: CONTENT_TYPE_LABELS[type].plural, icon: type })),
-    },
-    {
-      label: "Library and inbox",
-      icon: "inbox",
-      items: [
-        { href: "/admin/media", label: "Media library", icon: "media" },
-        { href: "/admin/inbox", label: "Forms inbox", icon: "inbox", badge: newSubmissions },
-      ],
-    },
-    {
-      label: "Administration",
-      icon: "users",
-      items: [
-        { href: "/admin/settings", label: "Site settings", icon: "settings" },
-        { href: "/admin/users", label: "Users and roles", icon: "users", cap: "users.manage" },
-        { href: "/admin/activity", label: "Activity log", icon: "activity", cap: "audit.read" },
-      ],
-    },
+type Tab = { href: string; label: string; cap?: Capability };
+type Section = { key: string; label: string; tabs: Tab[] };
+
+const SECTIONS: Section[] = [
+  {
+    key: "content",
+    label: "Content types",
+    tabs: CONTENT_NAV_ORDER.map((type) => ({ href: `/admin/content/${type}`, label: CONTENT_TYPE_LABELS[type].plural })),
+  },
+  {
+    key: "site",
+    label: "Site sections",
+    tabs: [
+      { href: "/admin/homepage", label: "Homepage" },
+      { href: "/admin/navigation", label: "Menus and links" },
+      { href: "/admin/settings", label: "Site settings" },
+    ],
+  },
+  {
+    key: "people",
+    label: "People sections",
+    tabs: [
+      { href: "/admin/users", label: "Users and roles", cap: "users.manage" },
+      { href: "/admin/activity", label: "Activity log", cap: "audit.read" },
+    ],
+  },
+];
+
+const under = (...prefixes: string[]) => (pathname: string) =>
+  prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+function useNav(newSubmissions: number): { main: NavItem[]; general: NavItem[] } {
+  const { can } = useSession();
+  let peopleHref: string | null = null;
+  if (can("users.manage")) peopleHref = "/admin/users";
+  else if (can("audit.read")) peopleHref = "/admin/activity";
+  const main: NavItem[] = [
+    { key: "dashboard", href: "/admin", label: "Dashboard", icon: "dashboard", match: (p) => p === "/admin" },
+    { key: "content", href: "/admin/content/programme", label: "Content", icon: "content", match: under("/admin/content") },
+    { key: "inbox", href: "/admin/inbox", label: "Inbox", icon: "inbox", match: under("/admin/inbox"), badge: newSubmissions },
+    { key: "media", href: "/admin/media", label: "Media library", icon: "media", match: under("/admin/media") },
+    { key: "site", href: "/admin/homepage", label: "Site", icon: "site", match: under("/admin/homepage", "/admin/navigation", "/admin/settings") },
   ];
+  const general: NavItem[] = [
+    ...(peopleHref
+      ? [{ key: "people", href: peopleHref, label: "People", icon: "people", match: under("/admin/users", "/admin/activity") }]
+      : []),
+    { key: "account", href: "/admin/account", label: "Your account", icon: "account", match: under("/admin/account") },
+  ];
+  return { main, general };
 }
 
-function isActive(item: NavItem, pathname: string): boolean {
-  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
+/** Tabs for the current page, when it is one of a section's lists (not an item inside it). */
+function useSectionTabs(): SectionTabsValue | null {
+  const pathname = usePathname();
+  const { can } = useSession();
+  for (const section of SECTIONS) {
+    const tabs = section.tabs.filter((t) => !t.cap || can(t.cap));
+    if (tabs.length < 2 || !tabs.some((t) => t.href === pathname)) continue;
+    return { label: section.label, items: tabs.map(({ href, label }) => ({ href, label })) };
+  }
+  return null;
 }
 
 // ---------- icons (16px line icons, drawn for the CMS) ----------
@@ -106,6 +138,9 @@ function isActive(item: NavItem, pathname: string): boolean {
 const ICON_PATHS: Record<string, string> = {
   dashboard: "M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z",
   home: "M2.5 7.2 8 2.8l5.5 4.4v6.3h-3.7V10H6.2v3.5H2.5z",
+  site: "M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM2 8h12M8 2c1.6 1.7 2.4 3.7 2.4 6S9.6 12.3 8 14M8 2C6.4 3.7 5.6 5.7 5.6 8s.8 4.3 2.4 6",
+  content: "M8 2.5l5.5 3L8 8.5l-5.5-3zM2.5 8.5 8 11.5l5.5-3M2.5 11 8 14l5.5-3",
+  people: "M6 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM2 13c.4-2.2 2-3.5 4-3.5s3.6 1.3 4 3.5M10.5 3.2a2.2 2.2 0 0 1 0 4.2M12 9.7c1 .5 1.8 1.6 2 3.3",
   menus: "M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.6M2.5 8h.6M2.5 12h.6",
   bell: "M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1.5H3zM6.5 13.5a1.5 1.5 0 0 0 3 0",
   programme: "M8 2.5l5.5 3L8 8.5l-5.5-3zM2.5 8.5 8 11.5l5.5-3M2.5 11 8 14l5.5-3",
@@ -127,7 +162,10 @@ const ICON_PATHS: Record<string, string> = {
   external: "M6 3.5H3.5v9h9V10M9 3.5h3.5V7M12.5 3.5 7 9",
   signout: "M6.5 2.5h-3v11h3M10 5l3 3-3 3M13 8H6.5",
   chevron: "M4.5 6.5 8 10l3.5-3.5",
+  collapse: "M10 4 6 8l4 4",
   account: "M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 13.5c.5-2.5 2.5-4 5-4s4.5 1.5 5 4",
+  search: "M7 11.75a4.75 4.75 0 1 0 0-9.5 4.75 4.75 0 0 0 0 9.5zM10.5 10.5 14 14",
+  plus: "M8 3.5v9M3.5 8h9",
 };
 
 export function CmsIcon({ name, className = "size-[1.125rem]" }: { name: string; className?: string }) {
@@ -164,7 +202,7 @@ function NewBadge({ count, className }: { count: number; className?: string }) {
   return (
     <span
       className={cx(
-        "inline-flex min-w-6 items-center justify-center rounded-node bg-sika px-1.5 text-[0.75rem] leading-[1.375rem] font-bold text-night tabular-nums",
+        "inline-flex min-w-6 items-center justify-center rounded-full bg-sika px-1.5 text-xs leading-[1.375rem] font-bold text-night tabular-nums",
         className,
       )}
     >
@@ -188,78 +226,148 @@ function useSignOut() {
 
 // ---------- sidebar ----------
 
-function DashboardLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+const COLLAPSE_KEY = "cms.sidebar";
+
+/** Desktop only: the sidebar can fold to an icon rail. Remembered per browser. */
+function useCollapsed(): [boolean, (next: boolean) => void] {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return typeof window !== "undefined" && window.localStorage.getItem(COLLAPSE_KEY) === "collapsed";
+    } catch {
+      return false;
+    }
+  });
+  const set = (next: boolean) => {
+    setCollapsed(next);
+    try {
+      window.localStorage.setItem(COLLAPSE_KEY, next ? "collapsed" : "open");
+    } catch {
+      // Private mode: just don't remember.
+    }
+  };
+  return [collapsed, set];
+}
+
+const ROW = "flex h-12 w-full items-center gap-3.5 rounded-[12px] text-left text-sm no-underline transition-colors duration-(--dur-feedback)";
+
+function NavLink({ item, pathname, collapsed, onNavigate }: { item: NavItem; pathname: string; collapsed: boolean; onNavigate?: () => void }) {
+  const active = item.match(pathname);
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
+      title={collapsed ? item.label : undefined}
       className={cx(
-        "flex h-12 items-center gap-3 rounded-panel px-3 text-[1rem] no-underline transition-colors duration-(--dur-feedback)",
-        active ? "bg-white/10 font-semibold text-surface" : "font-medium text-[#e4e1ef] hover:bg-white/6 hover:text-surface",
+        ROW,
+        "relative",
+        collapsed ? "justify-center px-0" : "px-3.5",
+        active ? "bg-(--cms-mint) font-semibold text-night" : "font-medium text-night hover:bg-paper",
       )}
     >
-      <span className={active ? "text-teal" : "text-on-night-muted"}>
+      <span className={active ? "text-teal-ink" : "text-muted"}>
         <CmsIcon name={item.icon} className="size-5" />
       </span>
-      {item.label}
+      <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{item.label}</span>
+      {item.badge ? (
+        <NewBadge
+          count={item.badge}
+          className={collapsed ? "absolute top-1 right-1 min-w-5 px-1 text-xs leading-[1.125rem] ring-2 ring-surface" : ""}
+        />
+      ) : null}
     </Link>
   );
 }
 
-function ChildLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+function SidebarBrand({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNavigate?: () => void; onClose?: () => void }) {
   return (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={cx(
-        "relative flex h-9 items-center gap-2 rounded-control pr-2 pl-4 text-step-0 no-underline transition-colors duration-(--dur-feedback)",
-        "before:absolute before:top-1/2 before:-left-px before:h-px before:w-2.5 before:bg-white/20",
-        active ? "font-semibold text-surface before:bg-teal" : "text-on-night-muted hover:text-surface",
-      )}
-    >
-      {active ? <span aria-hidden="true" className="absolute top-1/2 -left-[4.5px] size-2 -translate-y-1/2 rounded-node bg-teal" /> : null}
-      <span className="min-w-0 flex-1 truncate">{item.label}</span>
-      {item.badge ? <NewBadge count={item.badge} /> : null}
-    </Link>
-  );
-}
-
-function NavSection({ group, pathname, onNavigate }: { group: NavGroup; pathname: string; onNavigate?: () => void }) {
-  const holdsActive = group.items.some((item) => isActive(item, pathname));
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const listId = useId();
-  if (!group.label) {
-    const item = group.items[0];
-    return <DashboardLink item={item} active={isActive(item, pathname)} onNavigate={onNavigate} />;
-  }
-  const open = choice ?? holdsActive;
-  return (
-    <div className={cx("mt-1.5 rounded-panel", holdsActive ? "bg-white/[0.07]" : "")}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setChoice(!open)}
-        className={cx(
-          "flex h-12 w-full items-center gap-3 rounded-panel px-3 text-left text-[1rem] transition-colors",
-          holdsActive ? "font-semibold text-surface" : "font-medium text-[#e4e1ef] hover:bg-white/6 hover:text-surface",
-        )}
+    <div className={cx("flex shrink-0 items-center gap-3 pt-7 pb-6", collapsed ? "justify-center px-3" : "px-6", onClose ? "pr-4" : "")}>
+      <Link
+        href="/admin"
+        onClick={onNavigate}
+        title={collapsed ? "CREATE Hub Ghana: dashboard" : undefined}
+        className={cx("flex min-w-0 flex-1 items-center gap-3 rounded-[10px] no-underline", collapsed ? "justify-center" : "")}
       >
-        <span className={holdsActive ? "text-teal" : "text-on-night-muted"}>
-          <CmsIcon name={group.icon} className="size-5" />
+        <SiteMark className="h-10" />
+        <span className={collapsed ? "sr-only" : "min-w-0 leading-none"}>
+          <span className="block truncate font-display text-lg font-bold text-night">CREATE Hub Ghana</span>
+          <span className="mt-1 block text-xs text-muted">Content manager</span>
         </span>
-        <span className="min-w-0 flex-1 truncate">{group.label}</span>
-        <CmsIcon name="chevron" className={cx("size-4 text-on-night-muted transition-transform", open ? "rotate-180" : "")} />
-      </button>
-      <ul id={listId} hidden={!open} className="mr-2 mb-2 ml-[1.375rem] border-l border-white/20 pb-1">
-        {group.items.map((item) => (
-          <li key={item.href}>
-            <ChildLink item={item} active={isActive(item, pathname)} onNavigate={onNavigate} />
-          </li>
-        ))}
-      </ul>
+      </Link>
+      {onClose ? (
+        <button
+          type="button"
+          onClick={onClose}
+          className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-paper hover:text-night"
+        >
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+          <span className="sr-only">Close menu</span>
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** View the live site and sign out, at the end of the "General" list. */
+function GeneralExtras({ collapsed }: { collapsed: boolean }) {
+  const signOut = useSignOut();
+  const row = cx(ROW, "font-medium text-night hover:bg-paper", collapsed ? "justify-center" : "px-3.5");
+  const text = collapsed ? "sr-only" : "";
+  return (
+    <>
+      <li>
+        <a href="/" target="_blank" rel="noreferrer" title={collapsed ? "View live site" : undefined} className={row}>
+          <span className="text-muted">
+            <CmsIcon name="external" className="size-5" />
+          </span>
+          <span className={text}>View live site</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </li>
+      <li>
+        <button type="button" onClick={() => void signOut()} title={collapsed ? "Sign out" : undefined} className={row}>
+          <span className="text-muted">
+            <CmsIcon name="signout" className="size-5" />
+          </span>
+          <span className={text}>Sign out</span>
+        </button>
+      </li>
+    </>
+  );
+}
+
+function SidebarUser({ collapsed, onCollapse }: { collapsed: boolean; onCollapse?: (next: boolean) => void }) {
+  const { user, roleLabel } = useSession();
+  const foldLabel = collapsed ? "Expand the menu" : "Collapse the menu";
+  return (
+    <div className={cx("shrink-0 border-t border-line", collapsed ? "flex flex-col items-center gap-3 px-3 py-5" : "flex items-center gap-3 px-5 py-5")}>
+      <span
+        aria-hidden="true"
+        title={collapsed ? `${user.name} (${roleLabel})` : undefined}
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-night font-display text-sm font-bold text-surface"
+      >
+        {initials(user.name)}
+      </span>
+      <span className={collapsed ? "sr-only" : "min-w-0 flex-1 leading-tight"}>
+        <span className="block truncate text-sm font-semibold text-night">{user.name}</span>
+        <span className="mt-0.5 block truncate text-xs text-muted" title={user.email}>
+          {user.email}
+        </span>
+        <span className="sr-only">, {roleLabel}</span>
+      </span>
+      {onCollapse ? (
+        <button
+          type="button"
+          onClick={() => onCollapse(!collapsed)}
+          title={foldLabel}
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] border border-line bg-surface text-muted transition-colors hover:border-night hover:text-night"
+        >
+          <CmsIcon name="collapse" className={cx("size-4 transition-transform", collapsed ? "rotate-180" : "")} />
+          <span className="sr-only">{foldLabel}</span>
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -268,65 +376,46 @@ function Sidebar({
   newSubmissions,
   onNavigate,
   onClose,
+  collapsed = false,
+  onCollapse,
 }: {
   newSubmissions: number;
   onNavigate?: () => void;
   /** Set inside the phone drawer: shows a close button in the header. */
   onClose?: () => void;
+  collapsed?: boolean;
+  /** Set on desktop: shows the fold button by the user's name. */
+  onCollapse?: (next: boolean) => void;
 }) {
   const pathname = usePathname();
-  const { can } = useSession();
-  const signOut = useSignOut();
-  const groups = useNavGroups(newSubmissions)
-    .map((group) => ({ ...group, items: group.items.filter((item) => !item.cap || can(item.cap)) }))
-    .filter((group) => group.items.length);
+  const { main, general } = useNav(newSubmissions);
+  const generalId = useId();
 
   return (
-    <div className="on-night relative isolate flex h-full flex-col overflow-hidden bg-night text-paper">
-      {/* The home page's dot map of Ghana, very faint, behind the menu. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={ghanaDotsUrl("light")}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -bottom-16 -z-10 w-[18rem] max-w-none opacity-[0.06] select-none"
-      />
-      <div className="flex h-(--cms-topbar) shrink-0 items-center gap-3 px-6">
-        <SiteMark outline className="h-10" />
-        <div className="min-w-0 flex-1 leading-none">
-          <p className="font-display text-[1.25rem] font-bold whitespace-nowrap">CREATE Hub Ghana</p>
-          <p className="mt-1 text-[0.8125rem] text-on-night-muted">Content manager</p>
-        </div>
-        {onClose ? (
-          <button
-            type="button"
-            onClick={onClose}
-            className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-on-night-muted hover:bg-night-hover hover:text-paper"
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
-              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-            </svg>
-            <span className="sr-only">Close menu</span>
-          </button>
-        ) : null}
-      </div>
-      <nav aria-label="CMS" className="cms-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-6">
-        {groups.map((group) => (
-          <NavSection key={group.label || "main"} group={group} pathname={pathname} onNavigate={onNavigate} />
-        ))}
+    <div className="flex h-full flex-col bg-surface text-night">
+      <SidebarBrand collapsed={collapsed} onNavigate={onNavigate} onClose={onClose} />
+      <nav aria-label="CMS" className={cx("cms-scroll min-h-0 flex-1 overflow-y-auto pt-2 pb-6", collapsed ? "px-3" : "px-4")}>
+        <ul className="flex flex-col gap-1">
+          {main.map((item) => (
+            <li key={item.key}>
+              <NavLink item={item} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} />
+            </li>
+          ))}
+        </ul>
+        <div className={cx("my-6 border-t border-line", collapsed ? "mx-1" : "mx-3.5")} />
+        <p id={generalId} className={collapsed ? "sr-only" : "mb-2 px-3.5 text-xs font-semibold tracking-[0.1em] text-muted uppercase"}>
+          General
+        </p>
+        <ul aria-labelledby={generalId} className="flex flex-col gap-1">
+          {general.map((item) => (
+            <li key={item.key}>
+              <NavLink item={item} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} />
+            </li>
+          ))}
+          <GeneralExtras collapsed={collapsed} />
+        </ul>
       </nav>
-      <div className="shrink-0 px-4 pb-5">
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className="flex h-12 w-full items-center gap-3 rounded-panel px-3 text-[1rem] font-medium text-[#e4e1ef] hover:bg-white/6 hover:text-surface"
-        >
-          <span className="text-on-night-muted">
-            <CmsIcon name="signout" className="size-5" />
-          </span>
-          Sign out
-        </button>
-      </div>
+      <SidebarUser collapsed={collapsed} onCollapse={onCollapse} />
     </div>
   );
 }
@@ -350,173 +439,48 @@ function Drawer({ open, onClose, children }: { open: boolean; onClose: () => voi
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-0 h-dvh max-h-dvh w-[min(var(--cms-sidebar),86vw)] max-w-none bg-night p-0 backdrop:bg-night/50"
+      className={cx(
+        "m-0 h-dvh max-h-dvh w-[min(20rem,88vw)] max-w-none border-r border-line bg-surface p-0 shadow-float backdrop:bg-night/40",
+        "transition-[translate,opacity] duration-(--dur-base) ease-(--ease-out) starting:-translate-x-4 starting:opacity-0 motion-reduce:transition-none",
+      )}
     >
       {open ? children : null}
     </dialog>
   );
 }
 
-// ---------- top bar ----------
+// ---------- phone and tablet bar ----------
 
-type Crumb = { group: string; label: string; href?: string };
-
-/** Where the current page sits in the menu: its group, and the list it belongs to. */
-function useCrumb(): Crumb {
-  const pathname = usePathname();
-  const groups = useNavGroups(0);
-  if (pathname === "/admin/account") return { group: "", label: "Your account" };
-  for (const group of groups) {
-    const item = group.items.find((i) => isActive(i, pathname));
-    if (item) return { group: group.label, label: item.label, href: pathname === item.href ? undefined : item.href };
-  }
-  return { group: "", label: "Content manager" };
-}
-
-/**
- * Shown in the top bar only when the screen sets no title of its own (the
- * editors, which carry the item's title in their own sticky bar): a quiet
- * breadcrumb instead of a second big title.
- */
-function TopCrumb() {
-  const crumb = useCrumb();
+/** Below 1024px the sidebar lives in a drawer; this bar opens it. */
+function PhoneBar({ newCount, drawer, onMenu }: { newCount: number; drawer: boolean; onMenu: () => void }) {
   return (
-    <nav aria-label="You are here" data-title-fallback className="flex min-w-0 flex-1 items-center gap-2 text-step-0">
-      {crumb.group ? (
-        <>
-          <span className="truncate text-muted max-sm:hidden">{crumb.group}</span>
-          <CmsIcon name="chevron" className="size-4 -rotate-90 text-muted max-sm:hidden" />
-        </>
-      ) : null}
-      {crumb.href ? (
-        <Link href={crumb.href} className="truncate font-semibold text-night no-underline hover:text-teal-ink hover:underline hover:underline-offset-4">
-          {crumb.label}
-        </Link>
-      ) : (
-        <span className="truncate font-semibold text-night">{crumb.label}</span>
-      )}
-    </nav>
-  );
-}
-
-const ROUND =
-  "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-night no-underline transition-colors hover:bg-paper";
-
-function AccountMenu() {
-  const { user, roleLabel } = useSession();
-  const signOut = useSignOut();
-  const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const item = "flex h-10 w-full items-center gap-3 rounded-control px-3 text-step-0 font-medium text-night no-underline hover:bg-paper";
-  return (
-    <div ref={wrap} className="relative">
-      <button
-        ref={button}
-        type="button"
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => setOpen((o) => !o)}
-        className="flex h-12 items-center gap-3 rounded-full py-1 pr-1 pl-1 hover:bg-paper sm:pr-3"
+    <div className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-8 lg:hidden">
+      <Link href="/admin" className="flex min-w-0 items-center gap-2.5 rounded-[10px] no-underline">
+        <SiteMark className="h-8" />
+        <span className="truncate font-display text-base font-bold text-night">CREATE Hub Ghana</span>
+      </Link>
+      <Link
+        href="/admin/inbox?status=new"
+        title="New form submissions"
+        className="relative ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-full text-night no-underline hover:bg-paper"
       >
-        <span
-          aria-hidden="true"
-          className="inline-flex size-10 items-center justify-center rounded-node bg-night font-display text-[0.9375rem] font-bold text-surface ring-2 ring-sika ring-offset-2 ring-offset-surface"
-        >
-          {initials(user.name)}
-        </span>
-        <span className="hidden min-w-0 text-left leading-tight sm:block">
-          <span className="block max-w-[11rem] truncate text-[0.9375rem] font-semibold text-night">{user.name}</span>
-          <span className="block text-[0.8125rem] text-muted">{roleLabel}</span>
-        </span>
-        <span className="sr-only sm:hidden">
-          {user.name}, {roleLabel}
-        </span>
-        <CmsIcon name="chevron" className={cx("hidden size-4 text-muted transition-transform sm:block", open ? "rotate-180" : "")} />
-      </button>
-      <div
-        id={menuId}
-        hidden={!open}
-        className="absolute top-full right-0 z-40 mt-2 w-64 rounded-panel border border-line bg-surface p-2 shadow-float"
-      >
-        <p className="truncate px-3 pt-1 pb-2 text-[0.8125rem] text-muted" title={user.email}>
-          {user.email}
-        </p>
-        <Link href="/admin/account" onClick={() => setOpen(false)} className={item}>
-          <CmsIcon name="account" className="size-4 text-muted" />
-          Your account
-        </Link>
-        <button type="button" onClick={() => void signOut()} className={item}>
-          <CmsIcon name="signout" className="size-4 text-muted" />
-          Sign out
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function TopBar({
-  newCount,
-  drawer,
-  onMenu,
-  slotRef,
-}: {
-  newCount: number;
-  drawer: boolean;
-  onMenu: () => void;
-  slotRef: (el: HTMLDivElement | null) => void;
-}) {
-  return (
-    <div className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-8 lg:h-20 xl:px-10">
+        <CmsIcon name="bell" className="size-5" />
+        <span className="sr-only">New form submissions</span>
+        {newCount ? (
+          <NewBadge count={newCount} className="absolute top-0 right-0 min-w-5 translate-x-1/4 -translate-y-1/4 px-1 text-xs leading-[1.125rem] ring-2 ring-surface" />
+        ) : null}
+      </Link>
       <button
         type="button"
         onClick={onMenu}
         aria-expanded={drawer}
-        className="-ml-1 inline-flex size-10 shrink-0 items-center justify-center gap-2 rounded-full border border-night/20 text-[0.9375rem] font-semibold text-night hover:border-night sm:w-auto sm:px-4 lg:hidden"
+        className="-mr-1 inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-line px-3 text-sm font-semibold text-night hover:border-night sm:px-4"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
           <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
         <span className="max-sm:sr-only">Menu</span>
       </button>
-      {/* Screens put their h1 here through PageTitle / PageHeader (ui.tsx). */}
-      <div ref={slotRef} data-title-slot className="flex min-w-0 flex-1" />
-      <TopCrumb />
-      <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-        <a href="/" target="_blank" rel="noreferrer" title="View live site" className={cx(ROUND, "max-sm:hidden")}>
-          <CmsIcon name="external" className="size-5" />
-          <span className="sr-only">View live site (opens in a new tab)</span>
-        </a>
-        <Link href="/admin/inbox?status=new" title="New form submissions" className={ROUND}>
-          <CmsIcon name="bell" className="size-5" />
-          <span className="sr-only">New form submissions</span>
-          {newCount ? (
-            <NewBadge count={newCount} className="absolute top-0 right-0 min-w-5 translate-x-1/4 -translate-y-1/4 px-1 text-[0.6875rem] leading-[1.125rem] ring-2 ring-surface" />
-          ) : null}
-        </Link>
-        <span aria-hidden="true" className="mx-2 hidden h-8 w-px bg-line sm:block" />
-        <AccountMenu />
-      </div>
     </div>
   );
 }
@@ -524,7 +488,8 @@ function TopBar({
 function Frame({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const [newCount, setNewCount] = useState(0);
-  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
+  const [collapsed, setCollapsed] = useCollapsed();
+  const tabs = useSectionTabs();
   const pathname = usePathname();
   const router = useRouter();
   const confirm = useConfirm();
@@ -581,16 +546,25 @@ function Frame({ children }: { children: ReactNode }) {
       >
         Skip to main content
       </a>
-      <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[var(--cms-sidebar)_minmax(0,1fr)]">
-        <aside className="hidden bg-night lg:block">
+      <div
+        className={cx(
+          "min-h-dvh bg-paper lg:grid lg:transition-[grid-template-columns] lg:duration-(--dur-base) motion-reduce:transition-none",
+          collapsed ? "lg:grid-cols-[5.5rem_minmax(0,1fr)]" : "lg:grid-cols-[var(--cms-sidebar)_minmax(0,1fr)]",
+        )}
+      >
+        <aside className="hidden border-r border-line bg-surface lg:block">
           <div className="sticky top-0 h-dvh">
-            <Sidebar newSubmissions={newCount} />
+            <Sidebar newSubmissions={newCount} collapsed={collapsed} onCollapse={setCollapsed} />
           </div>
         </aside>
         <div className="min-w-0">
-          <TopBar newCount={newCount} drawer={drawer} onMenu={() => setDrawer(true)} slotRef={setTitleSlot} />
-          <main id="cms-main" tabIndex={-1} className="mx-auto w-full max-w-[96rem] px-5 pt-7 pb-20 outline-none sm:px-8 sm:pt-8 xl:px-10 xl:pt-10">
-            <TitleSlotContext.Provider value={titleSlot}>{children}</TitleSlotContext.Provider>
+          <PhoneBar newCount={newCount} drawer={drawer} onMenu={() => setDrawer(true)} />
+          <main
+            id="cms-main"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-[100rem] px-5 pt-7 pb-20 outline-none sm:px-8 sm:pt-9 xl:px-12 xl:pt-11"
+          >
+            <SectionTabsContext.Provider value={tabs}>{children}</SectionTabsContext.Provider>
           </main>
         </div>
       </div>

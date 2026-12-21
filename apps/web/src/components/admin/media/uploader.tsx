@@ -82,22 +82,22 @@ export function Uploader({
         className={cx(
           "flex items-center gap-4 rounded-[12px] border border-dashed px-6 transition-colors duration-(--dur-quick) motion-reduce:transition-none",
           compact ? "py-4" : "py-6",
-          over ? "border-teal-ink bg-[#E3F2EE]" : "border-[#B9B4A6] bg-surface",
+          over ? "border-teal-ink bg-(--cms-mint)" : "border-(--cms-border-strong) bg-surface",
         )}
       >
-        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#E3F2EE] text-teal-ink">
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--cms-mint) text-teal-ink">
           <svg viewBox="0 0 16 16" className="size-5">
             <path d="M8 11V3M4.75 6.25 8 3l3.25 3.25M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <div className="min-w-0 flex-1 text-[15px]">
+        <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold">
             Drop {what} here or{" "}
             <label htmlFor={inputId} className="cursor-pointer text-teal-ink underline underline-offset-2 hover:decoration-2">
               choose files
             </label>
           </p>
-          <p className="mt-0.5 text-[14px] text-muted">{limits}</p>
+          <p className="mt-0.5 text-sm text-muted">{limits}</p>
         </div>
         <input
           ref={inputRef}
@@ -113,9 +113,9 @@ export function Uploader({
         />
       </div>
       {jobs.length ? (
-        <ul className="flex flex-col divide-y divide-[#EFEDE6] rounded-[12px] border border-[#E4E1D8] bg-surface" aria-label="Uploads">
+        <ul className="flex flex-col divide-y divide-(--cms-quiet) rounded-[12px] border border-line bg-surface" aria-label="Uploads">
           {jobs.map((job) => (
-            <li key={job.key} className="px-5 py-3 text-[15px]">
+            <li key={job.key} className="px-5 py-3 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate font-semibold">{job.name}</span>
                 <UploadStatus job={job} />
@@ -138,10 +138,10 @@ export function Uploader({
 }
 
 function UploadStatus({ job }: { job: Job }) {
-  if (job.error) return <span className="shrink-0 text-[14px] font-semibold text-danger">Not uploaded</span>;
-  if (job.done) return <span className="shrink-0 text-[14px] font-semibold text-teal-ink">Uploaded</span>;
+  if (job.error) return <span className="shrink-0 text-sm font-semibold text-danger">Not uploaded</span>;
+  if (job.done) return <span className="shrink-0 text-sm font-semibold text-teal-ink">Uploaded</span>;
   return (
-    <span className="flex shrink-0 items-center gap-1.5 text-[14px] text-muted tabular-nums">
+    <span className="flex shrink-0 items-center gap-1.5 text-sm text-muted tabular-nums">
       <Spinner className="size-3.5" />
       {Math.round(job.progress * 100)}%
     </span>

@@ -12,7 +12,7 @@ import { acceptFor, checkFile, invalidateMedia, KIND_LABELS, MediaThumb, remembe
 import { useSession, WHY_NOT } from "../session";
 import { useToast } from "../toast";
 import { useResource } from "../use-resource";
-import { Btn, formatBytes, formatDateTime, LoadingBlock, Notice, PageHeader } from "../ui";
+import { Btn, formatBytes, formatDateTime, LoadingBlock, Notice } from "../ui";
 import { InfoTip } from "./list-kit";
 
 export function MediaLibraryScreen() {
@@ -20,13 +20,13 @@ export function MediaLibraryScreen() {
   const [refresh, setRefresh] = useState(0);
   return (
     <>
-      <PageHeader title="Media library" description="Photos, logos, PDFs and videos you can use anywhere on the site." />
       <MediaBrowser
         onChoose={(m) => setOpenId(m.id)}
         chooseLabel={() => "Edit details"}
         refreshKey={refresh}
         uploaderOpen
-        title="All files"
+        title="Media library"
+        description="Photos, logos, PDFs and videos you can use anywhere on the site."
       />
       <MediaDetailDrawer
         id={openId}
@@ -72,21 +72,21 @@ function Drawer({ open, onClose, title, children }: { open: boolean; onClose: ()
         if (event.target === ref.current) onClose();
       }}
       className={cx(
-        "m-0 ml-auto h-dvh max-h-dvh w-full max-w-[27.5rem] border-0 border-l border-[#E4E1D8] bg-surface p-0 text-night shadow-float backdrop:bg-night/40",
+        "m-0 ml-auto h-dvh max-h-dvh w-full max-w-[27.5rem] border-0 border-l border-line bg-surface p-0 text-night shadow-float backdrop:bg-night/40",
         "transition-[translate,opacity] duration-(--dur-base) ease-(--ease-out) starting:translate-x-6 starting:opacity-0 motion-reduce:transition-none",
       )}
     >
       {open ? (
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between gap-3 border-b border-[#E4E1D8] px-7 py-5">
-            <h2 id={titleId} className="font-display text-[22px] leading-tight font-bold">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-7 py-5">
+            <h2 id={titleId} className="font-display text-lg leading-tight font-bold">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 flex size-10 items-center justify-center rounded-full text-muted hover:bg-[#F1EFE8] hover:text-night"
+              className="-mr-2 flex size-10 items-center justify-center rounded-full text-muted hover:bg-(--tint-neutral) hover:text-night"
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" className="size-5">
                 <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
@@ -235,13 +235,13 @@ function MediaDetailBody({
           void save();
         }}
       >
-        <div className="aspect-[16/10] overflow-hidden rounded-[12px] border border-[#E4E1D8] bg-surface">
+        <div className="aspect-[16/10] overflow-hidden rounded-[12px] border border-line bg-surface">
           <MediaThumb media={detail} fit="contain" />
         </div>
-        <p className="mt-4 truncate text-[16px] font-semibold" title={detail.originalFilename}>
+        <p className="mt-4 truncate text-sm font-semibold" title={detail.originalFilename}>
           {detail.originalFilename}
         </p>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px]">
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted">Type</dt>
           <dd>{KIND_LABELS[detail.kind]}</dd>
           <dt className="text-muted">Size</dt>
@@ -252,14 +252,14 @@ function MediaDetailBody({
           <dt className="text-muted">Uploaded</dt>
           <dd>{formatDateTime(detail.createdAt)}</dd>
         </dl>
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
           <a href={detail.url} target="_blank" rel="noreferrer" className="font-semibold text-teal-ink underline underline-offset-2">
             Open the file<span className="sr-only"> (opens in a new tab)</span>
           </a>
           {canEdit ? <ReplaceFile media={detail} onReplaced={onUpdated} /> : null}
         </div>
 
-        <div className="mt-6 flex flex-col gap-5 border-t border-[#E4E1D8] pt-6">
+        <div className="mt-6 flex flex-col gap-5 border-t border-line pt-6">
           {isImage ? (
             <TextArea
               label="Image description (alt text)"
@@ -277,14 +277,14 @@ function MediaDetailBody({
             <TextInput label="Credit" value={form.credit} onValue={(v) => set("credit", v)} maxLength={200} readOnly={!canEdit} error={errors.credit} placeholder="Photographer or maker" />
             <TextInput label="Licence" value={form.licence} onValue={(v) => set("licence", v)} maxLength={200} readOnly={!canEdit} error={errors.licence} placeholder="e.g. CC BY 4.0" />
           </div>
-          <details className="group rounded-[10px] border border-[#E4E1D8]" open={Boolean(errors.folder || errors.tags) || undefined}>
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] px-4 py-3 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-[10px] border border-line" open={Boolean(errors.folder || errors.tags) || undefined}>
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
               Folder, tags and sample flag
               <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none">
                 <path d="M4 6.5 8 10l4-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </summary>
-            <div className="flex flex-col gap-5 border-t border-[#E4E1D8] px-4 py-4">
+            <div className="flex flex-col gap-5 border-t border-line px-4 py-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextInput label="Folder" value={form.folder} onValue={(v) => set("folder", v)} maxLength={80} readOnly={!canEdit} error={errors.folder} placeholder="e.g. CHSSET 2026" />
                 <TextInput label="Tags" value={form.tags} onValue={(v) => set("tags", v)} readOnly={!canEdit} error={errors.tags} placeholder="Separate with commas" />
@@ -294,12 +294,12 @@ function MediaDetailBody({
           </details>
         </div>
 
-        <section aria-labelledby={`${formId}-usage`} className="mt-6 border-t border-[#E4E1D8] pt-6">
-          <h3 id={`${formId}-usage`} className="font-body text-[15px] font-bold">
+        <section aria-labelledby={`${formId}-usage`} className="mt-6 border-t border-line pt-6">
+          <h3 id={`${formId}-usage`} className="font-body text-sm font-bold">
             Where it&apos;s used
           </h3>
           {inUse ? (
-            <ul className="mt-2 flex flex-col gap-1.5 text-[15px]">
+            <ul className="mt-2 flex flex-col gap-1.5 text-sm">
               {detail.usage.map((u) => (
                 <li key={`${u.entity}-${u.id}`}>
                   <Link href={u.adminPath} className="text-teal-ink underline underline-offset-2">
@@ -309,18 +309,18 @@ function MediaDetailBody({
               ))}
             </ul>
           ) : (
-            <p className="mt-1.5 text-[15px] text-muted">Not used anywhere yet.</p>
+            <p className="mt-1.5 text-sm text-muted">Not used anywhere yet.</p>
           )}
         </section>
       </form>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E1D8] bg-[#FAF9F5] px-7 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-(--cms-subtle) px-7 py-4">
         {canEdit ? (
           <Btn type="submit" form={formId} variant="primary" loading={saving}>
             Save details
           </Btn>
         ) : (
-          <p className="text-[14px] text-muted">{WHY_NOT.viewOnly}</p>
+          <p className="text-sm text-muted">{WHY_NOT.viewOnly}</p>
         )}
         <div className="flex items-center gap-1">
           {deleteReason ? <InfoTip label="Why can't I delete this file?" align="right">{deleteReason}</InfoTip> : null}

@@ -148,13 +148,13 @@ export function SubmissionDetailScreen() {
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
         <section aria-labelledby="sent-title" className={cx(CARD, "overflow-hidden pb-3")}>
-          <h2 id="sent-title" className="px-5 pt-6 pb-3 font-display text-[22px] leading-tight font-bold sm:px-7 sm:pt-7">
+          <h2 id="sent-title" className="px-5 pt-6 pb-3 font-display text-lg leading-tight font-bold sm:px-7 sm:pt-7">
             What they sent
           </h2>
-          <dl className="mx-5 divide-y divide-[#EFEDE6] text-[15px] leading-relaxed sm:mx-7">
+          <dl className="mx-5 divide-y divide-(--cms-quiet) text-sm leading-relaxed sm:mx-7">
             {rows.map(([label, value]) => (
               <div key={label} className="grid gap-1 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6">
-                <dt className="text-[14px] font-semibold text-muted">{label}</dt>
+                <dt className="text-sm font-semibold text-muted">{label}</dt>
                 <dd className="break-words whitespace-pre-wrap">{value}</dd>
               </div>
             ))}
@@ -166,10 +166,10 @@ export function SubmissionDetailScreen() {
           <NotesCard item={item} canUpdate={canUpdate} busy={busy === "notes"} notes={notes} onNotes={setNotes} onSave={() => void update({ notes: notes ?? item.notes }, "Notes saved")} />
 
           <section aria-labelledby="history-title" className={cx(CARD, "p-6 sm:p-7")}>
-            <h2 id="history-title" className="font-display text-[22px] leading-tight font-bold">
+            <h2 id="history-title" className="font-display text-lg leading-tight font-bold">
               History
             </h2>
-            <ol className="mt-3 flex flex-col gap-3 text-[15px]">
+            <ol className="mt-3 flex flex-col gap-3 text-sm">
               {item.updatedBy ? (
                 <HistoryItem when={item.updatedAt}>Last changed by {item.updatedBy.name}</HistoryItem>
               ) : null}
@@ -178,7 +178,7 @@ export function SubmissionDetailScreen() {
           </section>
 
           {can("users.manage") ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-[14px] text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-sm text-muted">
               <span>Asked to remove their data?</span>
               <Btn variant="danger" onClick={() => void erase()}>
                 Erase this submission
@@ -205,10 +205,10 @@ function StatusCard({
   return (
     <section aria-labelledby="status-title" className={cx(CARD, "p-6 sm:p-7")}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="status-title" className="font-display text-[22px] leading-tight font-bold">
+        <h2 id="status-title" className="font-display text-lg leading-tight font-bold">
           Status
         </h2>
-        <p className="text-[14px] text-muted">Currently: {SUBMISSION_STATUS_LABELS[item.status]}</p>
+        <p className="text-sm text-muted">Currently: {SUBMISSION_STATUS_LABELS[item.status]}</p>
       </div>
       {canUpdate ? (
         <div className="mt-4 flex flex-wrap gap-2.5">
@@ -229,7 +229,7 @@ function StatusCard({
           )}
         </div>
       ) : (
-        <p className="mt-3 text-[15px] text-muted">{WHY_NOT.submissionsUpdate}</p>
+        <p className="mt-3 text-sm text-muted">{WHY_NOT.submissionsUpdate}</p>
       )}
     </section>
 
@@ -262,10 +262,10 @@ function NotesCard({
         }}
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="notes-title" className="font-display text-[22px] leading-tight font-bold">
+          <h2 id="notes-title" className="font-display text-lg leading-tight font-bold">
             <label htmlFor="submission-notes">Internal notes</label>
           </h2>
-          <span className="text-[14px] text-muted">Only CMS users see these</span>
+          <span className="text-sm text-muted">Only CMS users see these</span>
         </div>
         <textarea
           id="submission-notes"
@@ -276,13 +276,13 @@ function NotesCard({
           readOnly={!canUpdate}
           placeholder={canUpdate ? "Add a note for the team" : undefined}
           className={cx(
-            "w-full resize-y rounded-[10px] border border-[#D6D2C6] bg-surface px-4 py-3 text-[15px] leading-relaxed text-night placeholder:text-[#6B6880]",
-            "hover:border-night focus-visible:border-night focus-visible:outline-2 focus-visible:outline-offset-1 read-only:bg-[#FAF9F5]",
+            "w-full resize-y rounded-[10px] border border-(--cms-border) bg-surface px-4 py-3 text-sm leading-relaxed text-night placeholder:text-muted",
+            "hover:border-night focus-visible:border-night focus-visible:outline-2 focus-visible:outline-offset-1 read-only:bg-(--cms-subtle)",
           )}
         />
         {canUpdate ? (
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] text-muted tabular-nums">{dirty ? `${(notes ?? "").length}/5000` : ""}</span>
+            <span className="text-xs text-muted tabular-nums">{dirty ? `${(notes ?? "").length}/5000` : ""}</span>
             <Btn type="submit" variant={dirty ? "primary" : "secondary"} loading={busy} disabled={!dirty}>
               Save notes
             </Btn>
@@ -299,7 +299,7 @@ function HistoryItem({ when, children }: { when: string; children: ReactNode }) 
       <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-[#B9B4A6]" />
       <span className="min-w-0">
         <span className="block">{children}</span>
-        <span className="block text-[14px] text-muted">{formatDateTime(when)}</span>
+        <span className="block text-sm text-muted">{formatDateTime(when)}</span>
       </span>
     </li>
   );

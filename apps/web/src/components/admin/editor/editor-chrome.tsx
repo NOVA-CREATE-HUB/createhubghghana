@@ -102,7 +102,7 @@ export function EditorBar({
             <a
               href={back.href}
               title={`Back to ${back.label.toLowerCase()}`}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-night no-underline hover:bg-(--cms-hover)"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-night no-underline hover:border-night"
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
                 <path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -111,7 +111,7 @@ export function EditorBar({
             </a>
           </>
         ) : null}
-        <h1 className="min-w-0 truncate font-display text-[1.5rem] leading-tight font-bold tracking-[-0.01em] lg:text-[1.75rem] xl:text-[1.875rem]">{title}</h1>
+        <h1 className="min-w-0 truncate font-display text-2xl leading-tight font-semibold">{title}</h1>
         <StatusPill status={status} className="shrink-0" />
       </div>
       <span className="max-sm:order-1 max-sm:basis-full max-sm:pl-[3.25rem] sm:mr-1">{indicator}</span>
@@ -272,10 +272,10 @@ export function PublishCard({
   const since = publishedAt ? ` since ${formatDateTime(publishedAt)}` : "";
   const where = live ? `On the site${since}.` : "Not on the site yet.";
   return (
-    <section aria-labelledby="publish-card-title" className="rounded-[16px] border border-line bg-surface shadow-[0_1px_2px_rgb(22_17_56/0.04),0_12px_32px_-20px_rgb(22_17_56/0.14)]">
+    <section aria-labelledby="publish-card-title" className="rounded-[16px] bg-surface">
       <div className="flex flex-col gap-4 px-6 py-6">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 id="publish-card-title" className="font-display text-[1.375rem] leading-tight font-semibold">
+          <h2 id="publish-card-title" className="font-display text-lg leading-tight font-semibold">
             Publishing
           </h2>
           {live && href ? (
@@ -288,7 +288,7 @@ export function PublishCard({
           {where}
         </p>
         <PublishChecklist issues={issues} readyLabel={reason ? "Ready for review" : undefined} />
-        {reason ? <p className="text-[0.8125rem] leading-snug text-muted">{reason}</p> : null}
+        {reason ? <p className="text-xs leading-snug text-muted">{reason}</p> : null}
       </div>
       {children}
     </section>
@@ -313,10 +313,10 @@ export function DisclosureCard({
   forceOpen?: boolean;
 }) {
   return (
-    <details open={forceOpen || undefined} className="group rounded-[16px] border border-line bg-surface shadow-[0_1px_2px_rgb(22_17_56/0.04),0_12px_32px_-20px_rgb(22_17_56/0.14)]">
+    <details open={forceOpen || undefined} className="group rounded-[16px] bg-surface">
       <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-[16px] px-6 py-5 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
-          <span className="block font-display text-[1.375rem] leading-tight font-semibold">{title}</span>
+          <span className="block font-display text-lg leading-tight font-semibold">{title}</span>
           {summary ? <span className="block text-step--1 text-muted">{summary}</span> : null}
         </span>
         <svg
@@ -399,7 +399,7 @@ export function MoreMenu({ actions, label = "More actions" }: { actions: MenuAct
                 )}
               >
                 <span className={cx("font-semibold", action.disabledReason ? "text-muted" : "")}>{action.label}</span>
-                {action.disabledReason ? <span className="text-[0.8125rem] leading-snug text-muted">{action.disabledReason}</span> : null}
+                {action.disabledReason ? <span className="text-xs leading-snug text-muted">{action.disabledReason}</span> : null}
               </button>
             </li>
           ))}
@@ -562,18 +562,18 @@ export function SharePreview({
             // eslint-disable-next-line @next/next/no-img-element -- preview of a CMS image as it will be shared.
             <img src={media.url} alt="" className="size-full object-cover" />
           ) : (
-            <div className="flex size-full items-center justify-center px-4 text-center text-[0.8125rem] text-muted">
+            <div className="flex size-full items-center justify-center px-4 text-center text-xs text-muted">
               No image chosen: the site&apos;s default is used.
             </div>
           )}
         </div>
         <div className="flex flex-col gap-0.5 border-t border-line bg-paper px-3 py-2">
-          <span className="truncate text-[0.8125rem] text-muted">{host}</span>
+          <span className="truncate text-xs text-muted">{host}</span>
           <span className="line-clamp-2 text-step-0 font-semibold leading-snug">{title || "Untitled"}</span>
           <span className="line-clamp-2 text-step--1 text-muted">{description || "No description yet."}</span>
         </div>
       </div>
-      <figcaption className="text-[0.8125rem] text-muted">Roughly how a shared link looks on WhatsApp, X and Facebook.</figcaption>
+      <figcaption className="text-xs text-muted">Roughly how a shared link looks on WhatsApp, X and Facebook.</figcaption>
     </figure>
   );
 }

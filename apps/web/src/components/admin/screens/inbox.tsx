@@ -19,7 +19,7 @@ import { useSession, WHY_NOT } from "../session";
 import { useToast } from "../toast";
 import { useResource } from "../use-resource";
 import { Btn, ErrorBlock, formatDateTime, formatWhen, LoadingBlock, PageHeader, Pagination, SampleChip } from "../ui";
-import { CARD, CardHeader, Chevron, controlBase, FilterChips, IconTile, MiniSelect, Pill, SearchBox, type PillTone, type TileTone } from "./list-kit";
+import { CARD, CardHeader, Chevron, controlBase, FilterChips, IconTile, MiniSelect, PageSearch, Pill, type PillTone, type TileTone } from "./list-kit";
 
 const PAGE_SIZE = 25;
 
@@ -118,12 +118,12 @@ export function InboxScreen() {
         actions={
           <div className="flex items-center gap-3">
             {canExport ? null : (
-              <p id="export-why" className="max-w-60 text-right text-[14px] leading-snug text-muted">
+              <p id="export-why" className="max-w-60 text-right text-sm leading-snug text-muted">
                 {WHY_NOT.export}
               </p>
             )}
             <Btn
-            variant="secondary"
+              variant="secondary"
             onClick={() => (canExport ? void exportCsv() : undefined)}
               aria-disabled={canExport ? undefined : true}
               aria-describedby={canExport ? undefined : "export-why"}
@@ -211,15 +211,17 @@ function InboxFilterBar({
         count={total}
         actions={
           <>
-            <SearchBox value={q} onValue={onQ} placeholder="Search name, email, school…" className="w-full sm:w-72" />
+            <div className="w-full sm:w-80">
+              <PageSearch value={q} onValue={onQ} placeholder="Search name, email, school…" />
+            </div>
             <button
               type="button"
               onClick={onToggleMore}
               aria-expanded={showMore}
               aria-controls={panelId}
               className={cx(
-                "inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border px-4 text-[15px] font-medium transition-colors duration-(--dur-feedback)",
-                showMore || extraCount ? "border-teal-ink bg-[#E3F2EE] text-teal-ink" : "border-[#D6D2C6] bg-surface text-night hover:border-night",
+                "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-(--dur-feedback)",
+                showMore || extraCount ? "border-night bg-(--cms-quiet) text-night" : "border-line bg-surface text-night hover:border-night",
               )}
             >
               More filters
@@ -248,7 +250,7 @@ function InboxFilterBar({
       {showMore ? (
         <div
           id={panelId}
-          className="mx-5 mb-4 grid gap-4 rounded-[12px] bg-[#FAF9F5] p-5 sm:mx-7 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-end"
+          className="mx-5 mb-4 grid gap-4 rounded-[12px] bg-(--cms-subtle) p-5 sm:mx-7 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-end"
         >
           <DateField label="Received from" value={filters.from ?? ""} onValue={(v) => set({ from: v })} />
           <DateField label="Received to" value={filters.to ?? ""} onValue={(v) => set({ to: v })} />
@@ -258,7 +260,7 @@ function InboxFilterBar({
             <button
               type="button"
               onClick={() => set({ from: null, to: null, programmeId: null, eventId: null })}
-              className="h-11 justify-self-start rounded-[10px] px-3 text-[15px] font-semibold text-teal-ink underline underline-offset-2"
+              className="h-11 justify-self-start rounded-[10px] px-3 text-sm font-semibold text-teal-ink underline underline-offset-2"
             >
               Clear these
             </button>
@@ -307,7 +309,7 @@ function DateField({ label, value, onValue }: { label: string; value: string; on
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-    <label htmlFor={id} className="text-[14px] font-semibold">
+    <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
       <input id={id} type="date" value={value} onChange={(e) => onValue(e.target.value)} className={cx(controlBase, "px-4")} />
@@ -333,7 +335,7 @@ function RefSelect({
   if (value && items && !items.some((i) => i.id === value)) options.unshift({ value, label: "Item no longer exists" });
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-    <span aria-hidden="true" className="text-[14px] font-semibold">
+    <span aria-hidden="true" className="text-sm font-semibold">
         {label}
       </span>
       <MiniSelect label={label} value={value} onValue={onValue} options={options} emptyLabel={items ? emptyLabel : "Loading…"} />
@@ -347,7 +349,7 @@ function InboxResults({ data, page, onPage, onClear }: { data: InboxData; page: 
   return (
     <>
       {data.items.length === 0 ? (
-        <div className="flex flex-wrap items-center gap-4 px-5 pt-4 pb-10 text-[15px] sm:px-7">
+        <div className="flex flex-wrap items-center gap-4 px-5 pt-4 pb-10 text-sm sm:px-7">
           <p className="text-muted">{onClear ? "No submissions match these filters." : "No form submissions yet."}</p>
           {onClear ? (
             <Btn variant="secondary" onClick={onClear}>
@@ -358,7 +360,7 @@ function InboxResults({ data, page, onPage, onClear }: { data: InboxData; page: 
       ) : (
         <SubmissionList items={data.items} />
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E1D8] px-5 py-5 text-[14px] text-muted sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-5 text-sm text-muted sm:px-7">
         <p aria-live="polite">
           {data.total} submission{data.total === 1 ? "" : "s"}
         </p>
@@ -377,7 +379,7 @@ const TABS: { value: SubmissionType | ""; label: string }[] = [
 
 function TypeTabs({ current, onChoose }: { current: string; onChoose: (type: SubmissionType | "") => void }) {
   return (
-    <nav aria-label="Form types" className="overflow-x-auto border-b border-[#E4E1D8]">
+    <nav aria-label="Form types" className="overflow-x-auto border-b border-line">
       <ul className="flex min-w-max gap-1 px-2 sm:px-4">
         {TABS.map((tab) => {
           const active = current === tab.value;
@@ -388,9 +390,9 @@ function TypeTabs({ current, onChoose }: { current: string; onChoose: (type: Sub
                 onClick={() => onChoose(tab.value)}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "relative h-14 px-3 text-[15px] font-semibold whitespace-nowrap focus-visible:outline-offset-[-3px]",
+                  "relative h-12 px-3 text-sm font-semibold whitespace-nowrap focus-visible:outline-offset-[-3px]",
                   "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full",
-                  active ? "text-night after:bg-teal" : "text-muted after:bg-transparent hover:text-night",
+                  active ? "text-night after:bg-teal-ink" : "text-muted after:bg-transparent hover:text-night",
                 )}
               >
                 {tab.label}
@@ -408,7 +410,7 @@ const ROW_GRID = "lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8.5rem_8.5rem] xl:
 function SubmissionList({ items }: { items: SubmissionSummary[] }) {
   return (
     <>
-      <div aria-hidden="true" className={cx("mx-5 hidden gap-6 sm:mx-7 border-b border-[#E4E1D8] py-3 text-[14px] text-muted lg:grid", ROW_GRID)}>
+      <div aria-hidden="true" className={cx("mx-5 hidden gap-6 sm:mx-7 border-b border-line py-3 text-sm text-muted lg:grid", ROW_GRID)}>
         <span className="pl-14">From</span>
         <span>Form</span>
         <span>Received</span>
@@ -419,12 +421,12 @@ function SubmissionList({ items }: { items: SubmissionSummary[] }) {
           const isNew = s.status === "new";
           const about = s.programme?.title ?? s.event?.title;
           return (
-            <li key={s.id} className="border-b border-[#EFEDE6] last:border-b-0">
+            <li key={s.id} className="border-b border-(--cms-quiet) last:border-b-0">
               <Link
                 href={`/admin/inbox/${s.id}`}
                 className={cx(
                   "-mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-1 rounded-[12px] px-3 py-4 text-night no-underline lg:min-h-[68px] lg:items-center lg:py-3",
-                  "transition-colors duration-(--dur-feedback) hover:bg-[#F8F7F2] focus-visible:outline-offset-[-2px]",
+                  "transition-colors duration-(--dur-feedback) hover:bg-(--cms-subtle) focus-visible:outline-offset-[-2px]",
                   ROW_GRID,
                 )}
               >
@@ -433,11 +435,11 @@ function SubmissionList({ items }: { items: SubmissionSummary[] }) {
                     <TypeIcon type={s.type} />
                   </IconTile>
                   <span className="flex min-w-0 flex-col">
-                    <span className={cx("truncate text-[15px]", isNew ? "font-bold" : "font-medium")}>
+                    <span className={cx("truncate text-sm", isNew ? "font-bold" : "font-medium")}>
                       {s.name || "No name given"}
                       {isNew ? <span className="sr-only"> (new)</span> : null}
                     </span>
-                    <span className="truncate text-[14px] text-muted">{s.email}</span>
+                    <span className="truncate text-sm text-muted">{s.email}</span>
                   </span>
                 </span>
                 <span className="flex items-center justify-end gap-2 lg:order-4">
@@ -445,11 +447,11 @@ function SubmissionList({ items }: { items: SubmissionSummary[] }) {
                   <SubmissionStatusChip status={s.status} />
                 </span>
                 <span className="flex min-w-0 flex-col pl-14 lg:order-2 lg:pl-0">
-                  <span className="truncate text-[14px] text-muted lg:text-[15px] lg:text-night">{SUBMISSION_TYPE_LABELS[s.type]}</span>
-                  {about ? <span className="hidden truncate text-[14px] text-muted lg:block">{about}</span> : null}
+                  <span className="truncate text-sm text-muted lg:text-sm lg:text-night">{SUBMISSION_TYPE_LABELS[s.type]}</span>
+                  {about ? <span className="hidden truncate text-sm text-muted lg:block">{about}</span> : null}
                 </span>
                 <span
-                  className="self-end text-right text-[14px] whitespace-nowrap text-muted tabular-nums lg:order-3 lg:self-center lg:text-left lg:text-[15px] lg:text-night"
+                  className="self-end text-right text-sm whitespace-nowrap text-muted tabular-nums lg:order-3 lg:self-center lg:text-left lg:text-sm lg:text-night"
                   title={formatDateTime(s.createdAt)}
                 >
                   {formatWhen(s.createdAt)}

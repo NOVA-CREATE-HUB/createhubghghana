@@ -101,7 +101,7 @@ function UsersManager() {
       {users ? (
         <section aria-labelledby="users-title" className={cx(CARD, "pb-3")}>
           <CardHeader id="users-title" title="Accounts" count={users.length} />
-          <div aria-hidden="true" className={cx("mx-5 hidden gap-6 border-b border-[#E4E1D8] py-3 text-[14px] text-muted sm:mx-7 md:grid", USER_GRID)}>
+          <div aria-hidden="true" className={cx("mx-5 hidden gap-6 border-b border-line py-3 text-sm text-muted sm:mx-7 md:grid", USER_GRID)}>
             <span>Name</span>
             <span>Role</span>
             <span>Status</span>
@@ -116,18 +116,18 @@ function UsersManager() {
                 <li
                   key={u.id}
                   className={cx(
-                    "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 border-b border-[#EFEDE6] py-4 text-[15px] last:border-b-0 md:min-h-[72px] md:py-3",
+                    "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 border-b border-(--cms-quiet) py-4 text-sm last:border-b-0 md:min-h-[72px] md:py-3",
                     USER_GRID,
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-4">
                     <Avatar name={u.name} muted={!u.isActive} />
                     <div className="min-w-0">
-                      <p className="flex items-center gap-2 text-[15px] font-semibold">
+                      <p className="flex items-center gap-2 text-sm font-semibold">
                         <span className="truncate">{u.name}</span>
                         {isMe ? <Pill tone="outline">You</Pill> : null}
                       </p>
-                      <p className="truncate text-[14px] text-muted">{u.email}</p>
+                      <p className="truncate text-sm text-muted">{u.email}</p>
                     </div>
                   </div>
                   <div className="col-start-2 row-start-1 md:hidden">
@@ -162,7 +162,7 @@ function UsersManager() {
                         <Pill tone="muted">Deactivated</Pill>
                       )}
                     </div>
-                    <p className="text-[14px] text-muted" title={u.lastLoginAt ? formatDateTime(u.lastLoginAt) : undefined}>
+                    <p className="text-sm text-muted" title={u.lastLoginAt ? formatDateTime(u.lastLoginAt) : undefined}>
                       <span className="md:sr-only">Last signed in </span>
                       {u.lastLoginAt ? relativeTime(u.lastLoginAt) : "Never"}
                     </p>
@@ -178,17 +178,17 @@ function UsersManager() {
       ) : null}
 
       <details className={cx(CARD, "group mt-6")}>
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 rounded-[16px] px-5 py-5 font-display text-[18px] font-bold sm:px-7 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 rounded-[16px] px-5 py-5 font-display text-lg font-bold sm:px-7 [&::-webkit-details-marker]:hidden">
           What each role can do
           <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none">
             <path d="M4 6.5 8 10l4-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </summary>
-        <dl className="mx-5 grid gap-x-10 gap-y-5 border-t border-[#E4E1D8] py-6 sm:mx-7 sm:grid-cols-2">
+        <dl className="mx-5 grid gap-x-10 gap-y-5 border-t border-line py-6 sm:mx-7 sm:grid-cols-2">
           {ROLES.map((r) => (
             <div key={r}>
-              <dt className="text-[15px] font-semibold">{ROLE_LABELS[r]}</dt>
-              <dd className="mt-0.5 text-[14px] leading-relaxed text-muted">{ROLE_DESCRIPTIONS[r]}</dd>
+              <dt className="text-sm font-semibold">{ROLE_LABELS[r]}</dt>
+              <dd className="mt-0.5 text-sm leading-relaxed text-muted">{ROLE_DESCRIPTIONS[r]}</dd>
             </div>
           ))}
         </dl>
@@ -261,8 +261,8 @@ function RowMenu({ label, children, className }: { label: string; children: Menu
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
         className={cx(
-          "flex size-10 items-center justify-center rounded-full text-muted hover:bg-[#F1EFE8] hover:text-night",
-          open ? "bg-[#F1EFE8] text-night" : "",
+          "flex size-10 items-center justify-center rounded-full text-muted hover:bg-(--tint-neutral) hover:text-night",
+          open ? "bg-(--tint-neutral) text-night" : "",
         )}
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
@@ -274,7 +274,7 @@ function RowMenu({ label, children, className }: { label: string; children: Menu
       {open ? (
         <ul
           id={listId}
-          className="absolute top-full right-0 z-30 mt-2 w-64 rounded-[12px] border border-[#E4E1D8] bg-surface p-1.5 shadow-float"
+          className="absolute top-full right-0 z-30 mt-2 w-64 rounded-[12px] border border-line bg-surface p-1.5 shadow-float"
         >
           {children.map((item) => (
             <li key={item.label}>
@@ -286,13 +286,13 @@ function RowMenu({ label, children, className }: { label: string; children: Menu
                   item.onSelect();
                 }}
                 className={cx(
-                  "flex w-full flex-col items-start rounded-[8px] px-3 py-2.5 text-left text-[15px] font-medium hover:bg-[#F6F5F0] focus-visible:outline-offset-[-2px]",
+                  "flex w-full flex-col items-start rounded-[8px] px-3 py-2.5 text-left text-sm font-medium hover:bg-(--cms-subtle) focus-visible:outline-offset-[-2px]",
                   "disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent",
                   item.danger ? "text-danger" : "text-night",
                 )}
               >
                 {item.label}
-                {item.note ? <span className="text-[13px] font-normal text-muted">{item.note}</span> : null}
+                {item.note ? <span className="text-xs font-normal text-muted">{item.note}</span> : null}
               </button>
             </li>
           ))}
@@ -449,20 +449,20 @@ function ActivityLog() {
       <PageHeader title="Activity log" description="Every change made in the CMS, newest first." />
       {error ? <ErrorBlock message={error} onRetry={load} /> : null}
       {!data && !error ? <LoadingBlock /> : null}
-      {data && data.items.length === 0 ? <p className="py-10 text-[15px] text-muted">Nothing has changed yet.</p> : null}
+      {data && data.items.length === 0 ? <p className="py-10 text-sm text-muted">Nothing has changed yet.</p> : null}
       {days.length ? (
         <div className={cx(CARD, "pb-3")}>
           <CardHeader title="Recent changes" />
           {days.map((day, i) => (
             <section key={`${day.label}-${i}`} aria-labelledby={`day-${i}`} className="px-5 sm:px-7">
-              <h3 id={`day-${i}`} className={cx("border-b border-[#E4E1D8] pb-3 font-body text-[14px] font-semibold text-muted", i === 0 ? "pt-1" : "pt-6")}>
+              <h3 id={`day-${i}`} className={cx("border-b border-line pb-3 font-body text-sm font-semibold text-muted", i === 0 ? "pt-1" : "pt-6")}>
                 {day.label}
               </h3>
               <ol>
                 {day.items.map((e) => (
                   <li
                     key={e.id}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1.5 border-b border-[#EFEDE6] py-4 text-[15px] last:border-b-0 md:min-h-[68px] md:grid-cols-[15rem_minmax(0,1fr)_4.5rem] md:py-3"
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1.5 border-b border-(--cms-quiet) py-4 text-sm last:border-b-0 md:min-h-[68px] md:grid-cols-[15rem_minmax(0,1fr)_4.5rem] md:py-3"
                   >
                     <span className="flex min-w-0 items-center gap-4 font-semibold">
                       <Avatar name={e.actor?.name ?? "System"} muted={!e.actor} />
@@ -471,7 +471,7 @@ function ActivityLog() {
                     <time
                       dateTime={e.at}
                       title={formatDateTime(e.at)}
-                      className="text-right text-[14px] text-muted tabular-nums md:order-3 md:text-[15px]"
+                      className="text-right text-sm text-muted tabular-nums md:order-3 md:text-sm"
                     >
                       {new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
                     </time>
@@ -483,7 +483,7 @@ function ActivityLog() {
           ))}
         </div>
       ) : null}
-      {data ? <Pagination page={page} pageSize={AUDIT_PAGE_SIZE} total={data.total} onPage={setPage} /> : null}
+      {data ? <Pagination page={page} pageSize={AUDIT_PAGE_SIZE} total={data.total} onPage={setPage} noun="changes" /> : null}
     </>
   );
 }

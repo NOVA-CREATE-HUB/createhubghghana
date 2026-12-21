@@ -66,7 +66,7 @@ export function MediaThumb({ media, className, fit = "cover" }: { media: ThumbMe
   }
   const label = media.kind === "document" ? "PDF" : "Video";
   return (
-    <div className={cx("flex size-full flex-col items-center justify-center gap-2 bg-[#F1EFE8] text-muted", className)}>
+    <div className={cx("flex size-full flex-col items-center justify-center gap-2 bg-(--tint-neutral) text-muted", className)}>
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-9">
         {media.kind === "document" ? (
           <path d="M6 2.75h8.5L19 7.25v14H6zM14 2.75v4.75h5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
@@ -77,7 +77,7 @@ export function MediaThumb({ media, className, fit = "cover" }: { media: ThumbMe
           </>
         )}
       </svg>
-      <span className="text-[13px] font-bold text-night">{label}</span>
+      <span className="text-xs font-bold text-night">{label}</span>
     </div>
   );
 }

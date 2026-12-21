@@ -91,7 +91,7 @@ export function PreviewPane({
                 type="button"
                 aria-pressed={device === d}
                 onClick={() => setDevice(d)}
-                className="h-7 rounded-[6px] px-2.5 text-[0.8125rem] font-semibold text-muted transition-colors duration-(--dur-feedback) hover:text-night aria-pressed:bg-surface aria-pressed:text-night aria-pressed:shadow-[0_1px_2px_rgb(22_17_56/0.12)]"
+                className="h-7 rounded-[6px] px-2.5 text-xs font-semibold text-muted transition-colors duration-(--dur-feedback) hover:text-night aria-pressed:bg-surface aria-pressed:text-night aria-pressed:shadow-[0_1px_2px_rgb(22_17_56/0.12)]"
               >
                 {d === "desktop" ? "Desktop" : "Phone"}
               </button>

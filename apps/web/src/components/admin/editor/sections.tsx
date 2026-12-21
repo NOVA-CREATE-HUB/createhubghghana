@@ -16,7 +16,7 @@ import { errorsUnder, type Errors, type FieldSpec, type Json } from "../form/spe
 
 /** Hairline and card styles shared by every editor screen. */
 export const HAIRLINE = "border-line";
-export const CARD = "rounded-[16px] border border-line bg-surface shadow-[0_1px_2px_rgb(22_17_56/0.04),0_12px_32px_-20px_rgb(22_17_56/0.14)]";
+export const CARD = "rounded-[16px] bg-surface";
 
 export type FormSection = { id: string; title?: string; help?: string; specs: FieldSpec[]; bare: boolean };
 
@@ -103,7 +103,7 @@ export function SectionCard({
       {title ? (
         <header className="flex items-start justify-between gap-3 px-5 pt-6 sm:px-7">
           <div className="min-w-0">
-            <h2 id={id} className="font-display text-[1.375rem] leading-tight font-semibold text-night">
+            <h2 id={id} className="font-display text-lg leading-tight font-semibold text-night">
               {title}
             </h2>
             {help ? <p className="mt-1 text-step--1 text-muted">{help}</p> : null}

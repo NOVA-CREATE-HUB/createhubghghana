@@ -365,7 +365,7 @@ function GroupRenderer(props: FieldProps) {
   return (
     <fieldset
       aria-labelledby={id}
-      className={cx("flex min-w-0 flex-col gap-3", boxed ? "rounded-[12px] border border-line bg-paper px-5 pt-4 pb-5" : "")}
+      className={cx("flex min-w-0 flex-col gap-3", boxed ? "rounded-[12px] bg-(--cms-subtle) px-5 pt-4 pb-5" : "")}
     >
       <div className={cx("flex flex-wrap items-start justify-between gap-2", bare && !spec.nullable ? "sr-only" : "")}>
         <div className="min-w-0">
@@ -433,7 +433,7 @@ function StringListRenderer({ spec, value, onValue, path, ctx }: FieldProps) {
           {items.map((item, i) => (
             <li key={i} className="flex flex-col gap-1">
               <div className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="w-5 shrink-0 text-right text-[0.8125rem] font-semibold text-muted tabular-nums">
+                <span aria-hidden="true" className="w-5 shrink-0 text-right text-xs font-semibold text-muted tabular-nums">
                   {i + 1}
                 </span>
                 <input
@@ -559,7 +559,7 @@ function useOpenSet(initial: boolean) {
   return { isOpen, toggle };
 }
 
-const ITEM = "rounded-[12px] border border-line bg-surface";
+const ITEM = "rounded-[12px] bg-(--cms-subtle)";
 
 function ListRenderer({ spec, value, onValue, path, ctx, bare }: FieldProps) {
   const id = useId();

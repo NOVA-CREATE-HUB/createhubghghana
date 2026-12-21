@@ -524,7 +524,7 @@ function WebAddress({
           Web address
         </label>
         {!auto && !readOnly ? (
-          <button type="button" onClick={onAuto} className="rounded-[4px] text-[0.8125rem] font-semibold text-teal-ink underline underline-offset-2">
+          <button type="button" onClick={onAuto} className="rounded-[4px] text-xs font-semibold text-teal-ink underline underline-offset-2">
             Match the title
           </button>
         ) : null}
@@ -536,7 +536,7 @@ function WebAddress({
           readOnly && "bg-paper",
         )}
       >
-        <span aria-hidden="true" className="truncate text-[0.8125rem] leading-snug text-muted">
+        <span aria-hidden="true" className="truncate text-xs leading-snug text-muted">
           {SITE_HOST}
           {prefix}
         </span>
@@ -554,7 +554,7 @@ function WebAddress({
       </div>
       {error ? <FieldError id="slug-error" message={error} /> : null}
       {help ? (
-        <p id="slug-help" className="text-[0.8125rem] leading-snug text-muted">
+        <p id="slug-help" className="text-xs leading-snug text-muted">
           {help}
         </p>
       ) : null}
