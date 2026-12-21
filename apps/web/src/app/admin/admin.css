@@ -1,0 +1,61 @@
+/* CMS-only styles: the rich text editing surface. Tokens from styles/tokens.css. */
+
+.rt .rt-content {
+  padding: 0.75rem 0.875rem;
+  outline: none;
+  line-height: 1.6;
+  color: var(--color-night);
+}
+.rt .rt-content:focus-visible {
+  outline: none;
+}
+.rt:focus-within {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+}
+.rt .rt-content > * + * {
+  margin-top: 0.75em;
+}
+.rt .rt-content h2 {
+  font-family: var(--font-body);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.rt .rt-content h3 {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rt .rt-content ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.rt .rt-content ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.rt .rt-content li + li {
+  margin-top: 0.25em;
+}
+.rt .rt-content blockquote {
+  border-left: 4px solid var(--color-teal);
+  padding-left: 1rem;
+  color: var(--color-muted);
+}
+.rt .rt-content a {
+  color: var(--color-teal-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.rt .rt-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.rt .rt-content[contenteditable="false"] {
+  color: var(--color-muted);
+}

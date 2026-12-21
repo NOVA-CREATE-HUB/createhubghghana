@@ -1,0 +1,84 @@
+/* About, CMS pages and /sample-content in the v6 design. Scoped under .v6.av6; relies on home-v6.css tokens.
+   Solid colours only; 8px buttons, 12px cards; calm motion. */
+.v6.av6 {
+  & .av6-head { padding: 48px 0 8px; }
+  & .av6-head h1 { font-size: clamp(2.125rem, 1.6rem + 1.8vw, 2.875rem); max-width: 46rem; margin-bottom: 18px; }
+  & .av6-head .lede { max-width: 40rem; }
+  & .av6-head .page-photos { margin: 40px 0 0; }
+  & .av6-head .av6-notice { margin-top: 20px; }
+  & .av6-badge { margin-bottom: 16px; }
+  & .h2 { font-size: var(--h2); }
+  & .av6-sub { margin-top: 14px; max-width: 40rem; }
+
+  /* What CREATE stands for: six calm cards, the letter lights up when its card is read */
+  & .acro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 36px; }
+  & .acro > li { display: flex; flex-direction: column; padding: 22px 22px 26px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  & .acro-letter { font: 600 2.75rem/1 var(--display); color: var(--teal-deep); margin-bottom: 18px; transition: color .6s var(--ease); }
+  & .acro[data-armed] > li:not([data-on]) .acro-letter { color: var(--line-2); }
+  & .acro h3 { font-size: 1.625rem; margin-bottom: 8px; }
+  & .acro h3 small { font: 500 .9375rem var(--font); color: var(--ink-3); margin-left: 6px; }
+  & .acro p { font-size: 1rem; line-height: 1.55; }
+  & .acro-step { font-size: .8125rem; font-weight: 500; color: var(--ink-3); margin-bottom: 4px; }
+
+  /* Vision and mission */
+  & .av6-band { background: var(--band); }
+  & .vm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+  & .vm figure { padding-top: 24px; border-top: 1.5px solid var(--night); }
+  & .vm blockquote { margin: 0; }
+
+  /* Values */
+  & .values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
+  & .value { display: flex; flex-direction: column; gap: 22px; padding: 22px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); font: 600 1.625rem/1.05 var(--display); color: var(--night); }
+  & .value-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r); background: var(--band); color: var(--teal-deep); }
+  & .value:nth-child(even) .value-ic { background: #FCEFCB; color: var(--night); }
+  & .value-ic svg { width: 22px; height: 22px; }
+
+  /* Team */
+  & .team { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 16px; margin-top: 32px; }
+  & .team li { display: flex; flex-direction: column; gap: 6px; }
+  & .team .name { font: 600 1.375rem/1.1 var(--display); color: var(--night); margin-top: 8px; }
+  & .team .role { font-weight: 600; color: var(--teal-deep); }
+
+  /* Where we are */
+  & .find { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 64px; align-items: center; }
+  & .find h2 { margin-bottom: 28px; }
+  & .find-map { justify-self: center; width: min(100%, 300px); }
+  & .find-map figcaption { margin-top: 10px; font-size: .875rem; color: var(--ink-3); text-align: center; }
+  & .find .actions { margin-top: 28px; }
+
+  /* /sample-content */
+  & .markers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 32px; }
+  & .marker { display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  & .marker dt { align-self: flex-start; }
+  & .marker dd { margin: 0; }
+  & .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  & .demo-group { padding: 22px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  & .demo-group h3 { font-size: 1.375rem; margin-bottom: 12px; }
+  & .demo-group ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  & .demo-group li { display: flex; gap: 8px; font-size: .9875rem; }
+  & .demo-group a { color: var(--night); text-underline-offset: 4px; }
+  & .demo-group a:hover { text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+  & .checks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+  & .checks > div { padding-top: 24px; border-top: 1.5px solid var(--night); }
+  & .checks h2 { font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.875rem); margin-bottom: 14px; }
+  & .checks .text-link { margin-top: 10px; }
+
+  @media (max-width: 1020px) {
+    & .vm, & .find, & .checks { grid-template-columns: 1fr; gap: 40px; }
+    & .values, & .team { grid-template-columns: 1fr 1fr; }
+    & .demo-grid { grid-template-columns: 1fr 1fr; }
+    & .find-map { justify-self: start; width: min(100%, 240px); }
+  }
+  @media (max-width: 680px) {
+    & .av6-head { padding-top: 32px; }
+    & .acro { grid-template-columns: 1fr; gap: 10px; }
+    & .acro > li { display: grid; grid-template-columns: 3rem 1fr; column-gap: 14px; padding: 18px; }
+    & .acro-letter { grid-row: 1 / span 3; font-size: 2.25rem; margin: 0; }
+    & .markers, & .demo-grid { grid-template-columns: 1fr; }
+    & .values { grid-template-columns: 1fr; }
+    & .value { flex-direction: row; align-items: center; gap: 16px; padding: 16px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .acro-letter { transition: none; }
+  }
+}

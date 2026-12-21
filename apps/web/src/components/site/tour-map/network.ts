@@ -17,9 +17,10 @@ export function placeStops(stops: TourStop[]): PlacedStop[] {
   return stops
     .map((s, i) => ({ s, i }))
     .sort((a, b) => {
-      const da = a.s.visitDate ?? "9999";
-      const db = b.s.visitDate ?? "9999";
-      return da === db ? a.i - b.i : da < db ? -1 : 1;
+      const da = a.s.visitDate || "9999";
+      const db = b.s.visitDate || "9999";
+      if (da === db) return a.i - b.i;
+      return da < db ? -1 : 1;
     })
     .map(({ s }, order) => {
       // Round so server and browser maths produce identical markup.

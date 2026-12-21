@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Ga_Maamli, Ojuju } from "next/font/google";
+import { Barlow_Condensed, Ga_Maamli, Geist } from "next/font/google";
 import "./globals.css";
 
-// Display: Ojuju, a variable Afro-grotesque by Chisaokwu Joboson.
-const ojuju = Ojuju({
+// Display: Barlow Condensed, a condensed grotesque that echoes the logo wordmark.
+const barlow = Barlow_Condensed({
+  weight: ["500", "600", "700", "800"],
   subsets: ["latin", "latin-ext"],
-  variable: "--font-ojuju",
+  variable: "--font-barlow",
   display: "swap",
 });
 
-// Body and UI: Atkinson Hyperlegible Next, designed for low-vision readers.
-const atkinson = Atkinson_Hyperlegible_Next({
+// Body and UI: Geist.
+const geist = Geist({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-atkinson",
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-GH"
-      className={`${ojuju.variable} ${atkinson.variable} ${gaMaamli.variable}`}
+      className={`${barlow.variable} ${geist.variable} ${gaMaamli.variable}`}
     >
       <body className="min-h-dvh">{children}</body>
     </html>

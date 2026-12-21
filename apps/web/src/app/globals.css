@@ -105,3 +105,12 @@ html {
     animation: none !important;
   }
 }
+
+/* v6 type: Barlow Condensed reads best at 600 with open spacing; keeps headings calm site-wide. */
+.font-display.font-extrabold,
+.font-display.font-bold {
+  font-weight: 600;
+}
+.font-display {
+  letter-spacing: 0;
+}

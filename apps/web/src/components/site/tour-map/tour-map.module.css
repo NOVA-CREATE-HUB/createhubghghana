@@ -79,3 +79,79 @@
     animation: fade 240ms var(--ease-out) calc(var(--delay) + 120ms) both;
   }
 }
+
+/*
+ * Resting and interactive states of the network lines. Pointing at a stop
+ * lights its lines in sika and quietens the rest; nothing else moves.
+ */
+.edge {
+  stroke-opacity: var(--rest-opacity, 0.9);
+  transition:
+    stroke var(--dur-quick) var(--ease-out),
+    stroke-opacity var(--dur-quick) var(--ease-out);
+}
+.map[data-active] .edge {
+  stroke-opacity: 0.3;
+}
+.map[data-active] .edge[data-lit] {
+  stroke: var(--color-sika);
+  stroke-opacity: 1;
+}
+
+/*
+ * The living network: after the draw, a short gold signal travels each tour
+ * route in order, then the map rests. Paused off-screen; absent for reduced
+ * motion and before the draw has finished.
+ */
+.pulse {
+  stroke-dasharray: 0.14 2;
+  stroke-dashoffset: 0.14;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes travel {
+  0% {
+    stroke-dashoffset: 0.14;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 1;
+  }
+  26% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+@keyframes halo {
+  from {
+    box-shadow: 0 0 0 0 rgb(242 182 48 / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 10px rgb(242 182 48 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map[data-state="drawn"] .pulse {
+    animation: travel var(--pulse-cycle, 7s) linear var(--pulse-delay, 0s) infinite;
+  }
+  .map[data-visible="false"] .pulse {
+    animation-play-state: paused;
+  }
+  .map[data-active] .pulse {
+    visibility: hidden;
+  }
+  .node:hover .dot,
+  .node:focus-visible .dot {
+    animation: halo 700ms var(--ease-out) 1;
+  }
+}

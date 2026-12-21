@@ -3,6 +3,11 @@ import { PendingVerification } from "@/components/ui/pending-verification";
 import { placeStops } from "./network";
 import type { TourStop } from "./types";
 
+function StopStatus({ stop, allDemo }: { stop: TourStop; allDemo: boolean }) {
+  if (!stop.isDemo) return <PendingVerification verified={stop.verified} />;
+  return allDemo ? null : <DemoBadge />;
+}
+
 /**
  * The same stops as the map, as an ordered list (visit order). This is the
  * keyboard- and screen-reader-friendly view of the tour, and it is useful to
@@ -63,11 +68,7 @@ export function TourStopList({
               </p>
             </div>
             <div className="col-start-2 sm:col-start-3 sm:justify-self-end">
-              {s.isDemo && !allDemo ? (
-                <DemoBadge />
-              ) : !s.isDemo ? (
-                <PendingVerification verified={s.verified} />
-              ) : null}
+              <StopStatus stop={s} allDemo={allDemo} />
             </div>
           </li>
         ))}

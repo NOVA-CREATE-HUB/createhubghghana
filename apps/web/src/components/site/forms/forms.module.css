@@ -1,0 +1,337 @@
+/*
+ * Guardian details appear only when the visitor says they are under 18.
+ * Pure CSS (:has), so it works before and without JavaScript.
+ */
+.guardian {
+  display: none;
+}
+form:has(input[name="ageGroup"][value="under_18"]:checked) .guardian {
+  display: flex;
+}
+
+/*
+ * v6 look for every public form (contact, get involved, programme and event pages).
+ * Unlayered, so these rules sit above the Tailwind utilities the shared field
+ * components carry. Solid colours, 8px controls, 12px panels, calm motion.
+ */
+.form {
+  --f-night: #161138;
+  --f-ink: #3d3a57;
+  --f-ink-3: #575470;
+  --f-paper: #f5f3ec;
+  --f-band: #e3f2ee;
+  --f-line-2: #cfcbbe;
+  --f-teal: #04b19a;
+  --f-teal-deep: #03705f;
+  --f-teal-light: #5fe3cf;
+  --f-danger: #b42318;
+  --f-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  gap: 20px;
+  color: var(--f-ink);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+.form label,
+.form legend {
+  color: var(--f-night);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.form label > span,
+.form legend > span {
+  color: var(--f-ink-3);
+}
+
+.form p[id$="-hint"] {
+  color: var(--f-ink-3);
+  font-size: 0.875rem;
+}
+
+.form input:not([type="checkbox"], [type="radio"]),
+.form select,
+.form textarea {
+  border: 1px solid var(--f-line-2);
+  border-radius: 8px;
+  background: var(--f-paper);
+  color: var(--f-night);
+  font-size: 1rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+
+.form input:not([type="checkbox"], [type="radio"]):hover,
+.form select:hover,
+.form textarea:hover {
+  border-color: var(--f-night);
+}
+
+.form input:not([type="checkbox"], [type="radio"]):focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible {
+  outline: 2px solid var(--f-teal-deep);
+  outline-offset: 1px;
+  border-color: var(--f-teal-deep);
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--f-band);
+}
+
+.form [aria-invalid="true"]:is(input, select, textarea) {
+  border: 2px solid var(--f-danger);
+  background: #fff;
+}
+
+.form input[type="checkbox"],
+.form input[type="radio"] {
+  accent-color: var(--f-teal-deep);
+}
+
+.form input[type="checkbox"]:focus-visible,
+.form input[type="radio"]:focus-visible {
+  outline: 2px solid var(--f-teal-deep);
+  outline-offset: 2px;
+}
+
+/* Choice options become calm, tappable tiles. */
+.form fieldset > div > div {
+  padding: 10px 12px;
+  border: 1px solid var(--f-line-2);
+  border-radius: 8px;
+  background: #fff;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.form fieldset > div > div:hover {
+  border-color: var(--f-night);
+}
+
+.form fieldset > div > div:has(input:checked) {
+  border-color: var(--f-teal-deep);
+  background: var(--f-band);
+}
+
+.form fieldset > div > div label {
+  font-weight: 500;
+}
+
+.form fieldset > div > div:not(:has(label > span)) {
+  align-items: center;
+}
+
+.form fieldset > div > div:not(:has(label > span)) input {
+  margin-top: 0;
+}
+
+.form fieldset > div {
+  gap: 8px;
+}
+
+.form fieldset[aria-invalid="true"] > div > div {
+  border-color: var(--f-danger);
+}
+
+/* Consent and guardian sub-block */
+.form .guardian {
+  border-left: 3px solid #f2b630;
+  border-radius: 0;
+}
+
+/* Error summary */
+.summary {
+  border: 2px solid var(--f-danger);
+  border-radius: 12px;
+  background: #fff;
+  padding: 18px 20px;
+}
+
+.summary h3 {
+  margin: 0;
+  color: var(--f-night);
+  font-family: var(--font-barlow), var(--font-geist), sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+/* Submit: arrow block + label, as on the home page. */
+.submit {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: stretch;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--f-night);
+  font: 600 1rem/1 var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.submitIcon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  flex: none;
+  border-radius: 8px 0 0 8px;
+  background: var(--f-teal);
+  color: var(--f-night);
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-radius 0.25s;
+}
+
+.submitIcon svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.3s var(--f-ease);
+}
+
+.submitLabel {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px 8px 16px;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.25;
+  text-align: left;
+  background: var(--f-teal);
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.submit:hover:not(:disabled) .submitIcon,
+.submit:focus-visible .submitIcon {
+  background: var(--f-night);
+  color: var(--f-teal-light);
+}
+
+.submit:hover:not(:disabled) .submitIcon svg {
+  transform: translateX(3px);
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--f-teal-deep);
+  outline-offset: 3px;
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Success panel */
+.done {
+  --f-night: #161138;
+  --f-band: #e3f2ee;
+  --f-teal-deep: #03705f;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--f-teal-deep);
+  border-radius: 12px;
+  background: var(--f-band);
+  color: #3d3a57;
+}
+
+.done h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--f-night);
+  font-family: var(--font-barlow), var(--font-geist), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.done h3:focus {
+  outline: none;
+}
+
+.done svg {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.done path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 0.6s 0.15s var(--f-ease, ease) forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.again {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--f-night);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #f2b630;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+.again:focus-visible {
+  outline: 2px solid var(--f-teal-deep);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form *,
+  .submit,
+  .submit *,
+  .done path {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .done path {
+    stroke-dashoffset: 0;
+  }
+
+  .spinner {
+    animation-duration: 2s !important;
+  }
+}
+
+/* Keep summary links red even inside pages that reset link colour. */
+.summary ul a,
+.summary ul span {
+  color: var(--f-danger);
+}

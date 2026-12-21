@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CREATE Hub Ghana · design prototype v2</title>
+<meta name="description" content="CREATE Hub Ghana brings hands-on STEM, career guidance and leadership programmes to schools across Ghana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js" defer></script>
+<script src="ghana.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Liquid glass filter (21st.dev · designali-in liquid-glass-button) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="container-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="turbulence"/>
+      <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="70" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur"/>
+      <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+    </filter>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#top" aria-label="CREATE Hub Ghana, home">
+      <svg viewBox="0 0 69 100" class="brand-mark" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161138"/><stop offset="1" stop-color="#04B19A"/></linearGradient></defs><path class="mark-path" fill="url(#bm)"/></svg>
+      <span class="brand-name">CREATE Hub <span class="brand-sub">Ghana</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#programmes">Programmes</a>
+      <a href="#about">About</a>
+      <a href="#partners">Partners</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="lg-btn lg-sm header-cta" href="#contact"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Partner with us</span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" hidden>
+    <a href="#programmes">Programmes</a>
+    <a href="#about">About</a>
+    <a href="#partners">Partners</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">Youth tech nonprofit · Bibiani, Western North</p>
+        <h1 class="reveal">Helping young Ghanaians <span class="tone">lead in technology.</span></h1>
+        <p class="lede reveal">Hands-on STEM, career guidance and leadership programmes for schools across Ghana.</p>
+        <div class="actions reveal">
+          <a class="lg-btn primary" href="#programmes"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Explore programmes</span></a>
+          <a class="lg-btn" href="#contact"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Book a school visit</span></a>
+        </div>
+      </div>
+      <figure class="hero-map">
+        <canvas id="dots" aria-hidden="true"></canvas>
+        <figcaption class="map-caption"><span class="dot-gold" aria-hidden="true"></span>CHSSET tour stops <span class="muted">(sample)</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="mission" id="about">
+    <div class="wrap">
+      <p class="eyebrow">Our mission</p>
+      <p class="fill-text">We deliver world-class education, mentorship and resources through hands-on learning and community-driven initiatives, so every young Ghanaian can lead in technology, innovation and social development.</p>
+      <ul class="values reveal" aria-label="Our values">
+        <li>Pan-Africanism</li><li>Innovation</li><li>Empowerment</li><li>Sustainability</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="programmes" id="programmes">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Programmes</p>
+        <h2 class="reveal">Something for every <span class="tone">stage of school.</span></h2>
+      </div>
+      <div class="cards">
+        <a class="card card-teal reveal" href="#programmes">
+          <svg class="card-art" data-art="route" aria-hidden="true"></svg>
+          <span class="card-tag">Senior high</span>
+          <h3>CHSSET</h3>
+          <p>A touring summit and exhibition that brings STEM, career guidance and workshops to high schools.</p>
+          <span class="card-link">Learn more <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card card-gold reveal" href="#programmes">
+          <svg class="card-art" data-art="circuit" aria-hidden="true"></svg>
+          <span class="card-tag">Junior high</span>
+          <h3>STEMeep</h3>
+          <p>Hands-on robotics and coding that connects the JHS curriculum to the real world.</p>
+          <span class="card-link">Learn more <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card card-indigo reveal" href="#programmes">
+          <svg class="card-art" data-art="rings" aria-hidden="true"></svg>
+          <span class="card-tag">Young leaders</span>
+          <h3>RAU-PAM</h3>
+          <p>Debates, dialogue and community action that build Pan-African leadership.</p>
+          <span class="card-link">Learn more <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="card card-paper reveal" href="#contact">
+          <svg class="card-art" data-art="lab" aria-hidden="true"></svg>
+          <span class="card-tag">Planned</span>
+          <h3>CREATE Labs</h3>
+          <p>A hands-on lab space for young builders. We'll share details when it opens.</p>
+          <span class="card-link">Get updates <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <div>
+          <h2>Bring CREATE Hub <span class="tone">to your school.</span></h2>
+          <p class="lede">Headteachers can book a CHSSET visit. Companies and funders can sponsor a programme.</p>
+        </div>
+        <div class="actions">
+          <a class="lg-btn primary" href="mailto:info@createhubghana.org?subject=CHSSET%20visit"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Book a school visit</span></a>
+          <a class="lg-btn" href="mailto:info@createhubghana.org?subject=Partnership"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Partner with us</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="partners" id="partners">
+    <div class="wrap">
+      <p class="eyebrow">Partners and supporters</p>
+      <ul class="partner-list reveal">
+        <li>Absa</li><li>Access Bank</li><li>COD</li><li>Cyprep</li><li>ESA</li><li>Firefly</li><li>GCTU</li><li>GET</li><li>IoT Network Hub</li><li>Konov</li><li>Reset Global People</li><li>Soko</li><li>Stemaide</li><li>Such As I Have</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" id="contact">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <svg class="footer-mark" aria-hidden="true"></svg>
+      <p>CREATE Hub Ghana<br><span class="muted">Career readiness through education, applications, technology and empowerment.</span></p>
+    </div>
+    <div>
+      <p class="eyebrow">Contact</p>
+      <a href="mailto:info@createhubghana.org">info@createhubghana.org</a><br>
+      <a href="tel:+233594849077">+233 59 484 9077</a>
+    </div>
+    <div>
+      <p class="eyebrow">Visit</p>
+      <p>Dk Koranye Avenue<br>Bibiani, Western North</p>
+    </div>
+    <div>
+      <p class="eyebrow">Explore</p>
+      <a href="#programmes">Programmes</a><br><a href="#about">About</a><br><a href="#partners">Partners</a>
+    </div>
+  </div>
+  <div class="wrap footer-base"><span>© 2026 CREATE Hub Ghana</span></div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/*
+ * Programme filter without JavaScript: the radios live inside .scope, and
+ * :has() hides rows that don't match the checked option.
+ */
+.scope:has(input[value="students"]:checked) li[data-aud]:not([data-aud~="students"]),
+.scope:has(input[value="schools"]:checked) li[data-aud]:not([data-aud~="schools"]),
+.scope:has(input[value="volunteers"]:checked) li[data-aud]:not([data-aud~="volunteers"]),
+.scope:has(input[value="partners"]:checked) li[data-aud]:not([data-aud~="partners"]),
+.scope:has(input[value="planned"]:checked) li[data-status]:not([data-status="planned"]) {
+  display: none;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* v6 look: white chip, 8px radius, night when checked. Colours fall back outside .v6. */
+.chip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-2, #cfcbbe);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--night, #161138);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.chip label::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.chip input:hover + label {
+  border-color: var(--night, #161138);
+}
+.chip input:checked + label {
+  background: var(--night, #161138);
+  border-color: var(--night, #161138);
+  color: #fff;
+}
+.chip input:checked + label::before {
+  background: var(--teal-light, #5fe3cf);
+  box-shadow: none;
+}
+.chip input:focus-visible + label {
+  outline: 2px solid var(--teal-deep, #03705f);
+  outline-offset: 3px;
+}

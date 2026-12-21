@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-type="b">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CREATE Hub Ghana · design prototype</title>
+<meta name="description" content="Design prototype for the CREATE Hub Ghana website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js" defer></script>
+<script src="ghana.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Liquid glass filter (after 21st.dev / designali-in liquid-glass-button) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="container-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="turbulence"/>
+      <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="70" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur"/>
+      <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+    </filter>
+  </defs>
+</svg>
+
+
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" data-theme="dark">
+  <a class="brand" href="#top" aria-label="CREATE Hub Ghana, home">
+    <svg viewBox="0 0 69 100" class="brand-mark" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2470"/><stop offset="1" stop-color="#04B19A"/></linearGradient></defs><path class="mark-path" fill="url(#bm)"/></svg>
+    <span class="brand-name">CREATE Hub <span class="brand-sub">Ghana</span></span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#programmes">Programmes</a>
+    <a href="#top">CHSSET tour</a>
+    <a href="#mission">About</a>
+    <a href="#partners">Partners</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="lg-btn lg-sm header-cta" href="#contact"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Partner with us</span></a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="mobile-nav"><span class="mono">Menu</span><span class="menu-lines" aria-hidden="true"></span></button>
+</header>
+
+<div class="mobile-nav" id="mobile-nav" hidden>
+  <nav aria-label="Mobile">
+    <a href="#programmes"><span class="mono">01</span>Programmes</a>
+    <a href="#top"><span class="mono">02</span>CHSSET tour</a>
+    <a href="#mission"><span class="mono">03</span>About</a>
+    <a href="#partners"><span class="mono">04</span>Partners</a>
+    <a href="#contact"><span class="mono">05</span>Contact</a>
+  </nav>
+</div>
+
+<main id="main">
+
+<!-- 1. Story: pinned dot map with chapters scrolling over it -->
+<section class="story" id="top" data-theme="dark" aria-label="Where CREATE Hub Ghana works">
+  <div class="stage" aria-hidden="true">
+    <canvas id="dots"></canvas>
+    <ul class="legend mono">
+      <li data-k="0"><i style="--c:#CFEFEA"></i>Ghana</li>
+      <li data-k="1"><i style="--c:#F2B630"></i>Bibiani hub</li>
+      <li data-k="2"><i style="--c:#F2B630"></i>Tour stops <em>(demo)</em></li>
+      <li data-k="3"><i style="--c:#04B19A"></i>Students reached</li>
+    </ul>
+    <ol class="ticks"><li></li><li></li><li></li><li></li></ol>
+  </div>
+
+  <div class="chapters">
+    <div class="chapter chapter-hero">
+      <div class="chapter-inner">
+        <p class="mono eyebrow">Youth tech nonprofit · Bibiani, Western North</p>
+        <h1 class="display split">Helping young Ghanaians <em class="rot" data-words="lead,build,create,code"><span class="sr-only">lead</span><span class="rot-track" aria-hidden="true"></span></em> in technology.</h1>
+        <p class="lede">CREATE Hub Ghana brings hands-on STEM, career guidance and leadership programmes to schools across Ghana, from our hub in Bibiani.</p>
+        <div class="actions">
+          <a class="lg-btn primary" href="#programmes"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Explore programmes</span><span class="lg-arrow" aria-hidden="true">→</span></a>
+          <a class="lg-btn" href="#contact"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Book the CHSSET tour</span></a>
+        </div>
+      </div>
+      <p class="mono scroll-cue"><span class="cue-line" aria-hidden="true"></span>Scroll to see where we work</p>
+    </div>
+
+    <div class="chapter" data-ch="1">
+      <div class="chapter-inner">
+        <p class="mono eyebrow"><span class="rule" aria-hidden="true"></span>01 · Where we start</p>
+        <h2 class="display split">We start in <em>Bibiani,</em> Western North.</h2>
+        <p class="lede">Our hub is on Dk Koranye Avenue. From here we take STEM, career and leadership programmes to young people across the region and beyond.</p>
+      </div>
+    </div>
+
+    <div class="chapter" data-ch="2">
+      <div class="chapter-inner">
+        <p class="mono eyebrow"><span class="rule" aria-hidden="true"></span>02 · The CHSSET tour</p>
+        <h2 class="display split">A summit that travels <em>to the school.</em></h2>
+        <p class="lede">Technology demonstrations, career guidance and entrepreneurship workshops, brought straight to senior high schools.</p>
+        <p class="mono note">Gold dots show tour stops. Demo data until the team confirms the list.</p>
+      </div>
+    </div>
+
+    <div class="chapter" data-ch="3">
+      <div class="chapter-inner">
+        <p class="mono eyebrow"><span class="rule" aria-hidden="true"></span>03 · The students</p>
+        <h2 class="display"><span class="count odo" data-value="000" aria-label="800">000</span>+ students. <em>One dot each.</em></h2>
+        <p class="lede">Every point on the grid is one young person a CREATE Hub programme has reached so far.</p>
+        <p class="mono note">Figure from the current site, awaiting verification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Mission: light panel slides over, words fill as you scroll -->
+<section class="panel panel-light" id="mission" data-theme="light">
+  <div class="wrap">
+    <p class="mono eyebrow dark">Our mission</p>
+    <p class="fill-text">We deliver world-class education, mentorship and resources through experiential learning and community-driven initiatives, so every young Ghanaian can lead in technology, innovation and social development.</p>
+
+    <ul class="values">
+      <li class="reveal"><span class="mono">01</span><span class="value-name">Pan-Africanism</span></li>
+      <li class="reveal"><span class="mono">02</span><span class="value-name">Innovation</span></li>
+      <li class="reveal"><span class="mono">03</span><span class="value-name">Empowerment</span></li>
+      <li class="reveal"><span class="mono">04</span><span class="value-name">Sustainability</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. Programmes: sticky stacking cards -->
+<section class="programmes" id="programmes" data-theme="light">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="mono eyebrow dark">Programmes</p>
+      <h2 class="display split">Something for every <em>stage of school.</em></h2>
+    </div>
+
+    <div class="stack">
+      <article class="card card-teal" style="--i:0">
+        <div class="card-shade" aria-hidden="true"></div>
+        <div class="card-body">
+          <p class="mono card-meta"><span>01</span><span>Senior high · SHS</span></p>
+          <h3 class="card-title">CHSSET</h3>
+          <p class="card-full">CREATE High School Summit &amp; Exhibition Tour</p>
+          <p class="card-text">Inspiring the next generation through immersive STEM exhibitions and summits across Ghana's high schools.</p>
+          <dl class="stats">
+            <div><dt>Students</dt><dd class="odo" data-value="5,000">5,000</dd></div>
+            <div><dt>Schools</dt><dd class="odo" data-value="45">45</dd></div>
+            <div><dt>Clubs</dt><dd class="odo" data-value="12">12</dd></div>
+          </dl>
+          <p class="mono unverified">Figures awaiting verification</p>
+          <a class="lg-btn on-light" href="#top"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">About CHSSET</span><span class="lg-arrow" aria-hidden="true">→</span></a>
+        </div>
+        <svg class="card-art" data-art="route" aria-hidden="true"></svg>
+      </article>
+
+      <article class="card card-gold" style="--i:1">
+        <div class="card-shade" aria-hidden="true"></div>
+        <div class="card-body">
+          <p class="mono card-meta"><span>02</span><span>Junior high · JHS</span></p>
+          <h3 class="card-title">STEMeep</h3>
+          <p class="card-full">STEM Empowerment Project</p>
+          <p class="card-text">Hands-on STEM education for junior high school students, bridging the gap between curriculum and real-world application.</p>
+          <dl class="stats">
+            <div><dt>Students</dt><dd class="odo" data-value="3,500">3,500</dd></div>
+            <div><dt>Schools</dt><dd class="odo" data-value="30">30</dd></div>
+            <div><dt>Projects</dt><dd class="odo" data-value="150">150</dd></div>
+          </dl>
+          <p class="mono unverified">Figures awaiting verification</p>
+          <a class="lg-btn on-light" href="#programmes"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">About STEMeep</span><span class="lg-arrow" aria-hidden="true">→</span></a>
+        </div>
+        <svg class="card-art" data-art="circuit" aria-hidden="true"></svg>
+      </article>
+
+      <article class="card card-indigo" style="--i:2">
+        <div class="card-shade" aria-hidden="true"></div>
+        <div class="card-body">
+          <p class="mono card-meta"><span>03</span><span>Young leaders</span></p>
+          <h3 class="card-title">RAU-PAM</h3>
+          <p class="card-full">Real African Union – Pan-African Mandate</p>
+          <p class="card-text">Building Pan-African consciousness and leadership through education, dialogue and community action.</p>
+          <dl class="stats">
+            <div><dt>Members</dt><dd class="odo" data-value="1,200">1,200</dd></div>
+            <div><dt>Chapters</dt><dd class="odo" data-value="8">8</dd></div>
+            <div><dt>Events</dt><dd class="odo" data-value="30">30</dd></div>
+          </dl>
+          <p class="mono unverified">Figures awaiting verification</p>
+          <a class="lg-btn" href="#programmes"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">About RAU-PAM</span><span class="lg-arrow" aria-hidden="true">→</span></a>
+        </div>
+        <svg class="card-art" data-art="rings" aria-hidden="true"></svg>
+      </article>
+
+      <article class="card card-paper" style="--i:3">
+        <div class="card-shade" aria-hidden="true"></div>
+        <div class="card-body">
+          <p class="mono card-meta"><span>04</span><span class="tag">Planned</span></p>
+          <h3 class="card-title">CREATE Labs</h3>
+          <p class="card-full">A hands-on lab space</p>
+          <p class="card-text">We're planning a space where young people can build, test and learn with real tools. We'll share details here when it opens.</p>
+          <a class="lg-btn on-light" href="#contact"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Get updates</span><span class="lg-arrow" aria-hidden="true">→</span></a>
+        </div>
+        <svg class="card-art" data-art="lab" aria-hidden="true"></svg>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Book a visit: steps along a route (after 21st.dev taxiing-jet-steps) -->
+<section class="steps" id="book" data-theme="dark">
+  <div class="steps-pin">
+    <div class="wrap steps-grid">
+      <div class="steps-copy">
+        <p class="mono eyebrow">Book a CHSSET visit</p>
+        <h2 class="display split">From first message to <em>summit day.</em></h2>
+        <ol class="step-list">
+          <li class="step" data-step="0"><span class="mono">01 · Enquire</span><h3>Tell us about your school</h3><p>Send the school's name, region and the dates that suit you.</p></li>
+          <li class="step" data-step="1"><span class="mono">02 · Plan</span><h3>We plan the visit together</h3><p>The team confirms the programme, timing and what your school needs to prepare.</p></li>
+          <li class="step" data-step="2"><span class="mono">03 · Summit</span><h3>The summit comes to you</h3><p>Exhibitions, career guidance and hands-on workshops for your students.</p></li>
+        </ol>
+        <a class="lg-btn primary" href="#contact"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Start an enquiry</span><span class="lg-arrow" aria-hidden="true">→</span></a>
+        <p class="mono note">Prototype steps. To confirm with the CREATE Hub team.</p>
+      </div>
+      <div class="route" aria-hidden="true">
+        <svg class="route-svg" viewBox="0 0 200 1000" preserveAspectRatio="none"><path class="route-base" d="M100,0 C150,160 40,330 100,500 C160,670 50,840 100,1000"/><path class="route-lit" d="M100,0 C150,160 40,330 100,500 C160,670 50,840 100,1000"/></svg>
+        <span class="route-stop" style="--t:.18"></span><span class="route-stop" style="--t:.5"></span><span class="route-stop" style="--t:.84"></span>
+        <span class="route-dot"></span>
+        <span class="route-num mono">01</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Partners: scatter list (after 21st.dev / reacthive scatter-list, without wheel capture) -->
+<section class="partners" id="partners" data-theme="dark">
+  <div class="scatter" data-scatter>
+    <div class="scatter-head">
+      <p class="mono eyebrow">Partners and supporters</p>
+      <h2 class="display split">Built with people who <em>believe in it.</em></h2>
+      <p class="mono scatter-hint"><span class="hint-fine">Scroll or tap the field to shuffle</span></p>
+    </div>
+    <div class="scatter-switch" role="group" aria-label="Partner layout">
+      <button type="button" data-mode="scatter" aria-pressed="true">Scatter</button>
+      <button type="button" data-mode="list" aria-pressed="false">List</button>
+    </div>
+    <ul class="scatter-list" aria-label="Partner organisations">
+        <li data-entry><span class="se-index mono">P/01</span><span class="se-name">Absa</span></li>
+        <li data-entry><span class="se-index mono">P/02</span><span class="se-name">Access Bank</span></li>
+        <li data-entry><span class="se-index mono">P/03</span><span class="se-name">COD</span></li>
+        <li data-entry><span class="se-index mono">P/04</span><span class="se-name">Cyprep</span></li>
+        <li data-entry><span class="se-index mono">P/05</span><span class="se-name">ESA</span></li>
+        <li data-entry><span class="se-index mono">P/06</span><span class="se-name">Firefly</span></li>
+        <li data-entry><span class="se-index mono">P/07</span><span class="se-name">GCTU</span></li>
+        <li data-entry><span class="se-index mono">P/08</span><span class="se-name">GET</span></li>
+        <li data-entry><span class="se-index mono">P/09</span><span class="se-name">IoT Network Hub</span></li>
+        <li data-entry><span class="se-index mono">P/10</span><span class="se-name">Konov</span></li>
+        <li data-entry><span class="se-index mono">P/11</span><span class="se-name">Reset Global People</span></li>
+        <li data-entry><span class="se-index mono">P/12</span><span class="se-name">Soko</span></li>
+        <li data-entry><span class="se-index mono">P/13</span><span class="se-name">Stemaide</span></li>
+        <li data-entry><span class="se-index mono">P/14</span><span class="se-name">Such As I Have</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. CTA + footer: teal panel -->
+<footer class="panel panel-teal" id="contact" data-theme="teal">
+  <div class="wrap footer-grid">
+    <div class="footer-cta">
+      <p class="mono eyebrow ink">Get involved</p>
+      <h2 class="display split">Bring CREATE Hub to <em>your school.</em></h2>
+      <p class="lede ink">Headteachers can book a CHSSET visit. Companies and funders can sponsor a programme or a school.</p>
+      <div class="actions">
+        <a class="lg-btn on-light" href="mailto:info@createhubghana.org?subject=CHSSET%20booking"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Book the CHSSET tour</span><span class="lg-arrow" aria-hidden="true">→</span></a>
+        <a class="lg-btn on-light" href="mailto:info@createhubghana.org?subject=Partnership"><span class="lg-glass" aria-hidden="true"></span><span class="lg-label">Partner with us</span></a>
+      </div>
+    </div>
+    <svg class="footer-mark" aria-hidden="true"></svg>
+  </div>
+  <div class="wrap footer-cols">
+    <div>
+      <p class="mono ink-soft">Write</p>
+      <a href="mailto:info@createhubghana.org">info@createhubghana.org</a>
+    </div>
+    <div>
+      <p class="mono ink-soft">Call</p>
+      <a href="tel:+233594849077">+233 59 484 9077</a>
+    </div>
+    <div>
+      <p class="mono ink-soft">Visit</p>
+      <p>Dk Koranye Avenue<br>Bibiani, Western North</p>
+    </div>
+    <div>
+      <p class="mono ink-soft">Explore</p>
+      <a href="#programmes">Programmes</a><br><a href="#mission">About</a><br><a href="#partners">Partners</a>
+    </div>
+  </div>
+  <div class="wrap footer-base mono">
+    <span>© 2026 CREATE Hub Ghana</span>
+    <span>Career readiness through education, applications, technology and empowerment</span>
+  </div>
+</footer>
+</main>
+
+<div class="proto-bar" role="group" aria-label="Prototype heading style">
+  <span class="mono">Prototype · headings</span>
+  <button type="button" data-set="a" aria-pressed="false">A · Serif</button>
+  <button type="button" data-set="b" aria-pressed="true">B · Sans</button>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>

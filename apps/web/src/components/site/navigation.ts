@@ -1,39 +1,65 @@
 /**
- * Site navigation and contact details, hard-coded until the CMS
- * `navigation` and `site_settings` singletons are wired in. Shape mirrors
- * those payloads (label + href links, header CTA).
+ * Fallback navigation and contact details, used only when the API cannot be
+ * reached. The live values come from the CMS `navigation` and
+ * `site_settings` singletons (see site-data.ts). Facts from docs/CONTENT.md.
  */
 export type NavLink = { label: string; href: string };
+export type NavItem = NavLink & { children: NavLink[] };
 
-export const primaryNav: NavLink[] = [
-  { label: "About", href: "/about" },
-  { label: "Programmes", href: "/programmes" },
-  { label: "Events", href: "/events" },
-  { label: "Impact", href: "/impact" },
-  { label: "News", href: "/news" },
-  { label: "Partners", href: "/partners" },
-  { label: "Contact", href: "/contact" },
-];
+const ORG = "CREATE Hub Ghana";
 
-export const headerCta: NavLink = { label: "Get involved", href: "/get-involved" };
+export const fallbackNav = {
+  header: [
+    { label: "About", href: "/about", children: [] },
+    { label: "Programmes", href: "/programmes", children: [] },
+    { label: "Events", href: "/events", children: [] },
+    { label: "Impact", href: "/impact", children: [] },
+    { label: "News", href: "/news", children: [] },
+    { label: "Partners", href: "/partners", children: [] },
+    { label: "Contact", href: "/contact", children: [] },
+  ] as NavItem[],
+  cta: { label: "Get involved", href: "/get-involved" },
+  footer: [
+    {
+      heading: "Take part",
+      links: [
+        { label: "Get involved", href: "/get-involved" },
+        { label: "Programmes", href: "/programmes" },
+        { label: "Events", href: "/events" },
+      ],
+    },
+    {
+      heading: "About",
+      links: [
+        { label: "About us", href: "/about" },
+        { label: "Contact us", href: "/contact" },
+      ],
+    },
+  ],
+  legal: [] as NavLink[],
+};
 
-export const footerNav: NavLink[] = [
-  ...primaryNav,
-  { label: "Get involved", href: "/get-involved" },
-];
-
-export const siteSettings = {
-  orgName: "CREATE Hub Ghana",
-  expansion:
-    "Career Readiness through Education, Applications, Technology, and Empowerment",
+export const fallbackSettings = {
+  orgName: ORG,
+  tagline: "Career Readiness through Education, Applications, Technology, and Empowerment",
   description:
-    "A youth nonprofit in Bibiani, Western North, preparing young Ghanaians for work and enterprise.",
+    "A not-for-profit, youth-focused organisation in Bibiani, Western North, preparing young Ghanaians for work and enterprise.",
   email: "info@createhubghana.org",
   phone: "+233 59 484 9077",
   phoneHref: "tel:+233594849077",
-  address: ["CREATE Hub Ghana", "Dk Koranye Avenue", "Bibiani, Western North Region", "Ghana"],
-  /** Empty until the sponsoring institution's approved branding arrives. */
-  sponsor: null as null | { name: string; href: string | null },
-  socialLinks: [] as NavLink[],
-  demoNoticeHref: "/sample-content",
+  addressLines: ["CREATE Hub Ghana, Dk Koranye Avenue", "Bibiani, Western North Region, Ghana"],
+  mapUrl: "",
+  social: [] as { platform: string; url: string }[],
+  sponsor: { name: "", url: "", isDemo: true, logo: null },
+  logo: null,
+  seo: {
+    titleTemplate: `%s · ${ORG}`,
+    defaultTitle: ORG,
+    description:
+      "Programmes, events and resources that give young people in Ghana practical skills in STEM, technology, enterprise and leadership.",
+    ogImage: null,
+  },
 };
+
+/** Always-available routes that are not in the CMS menus. */
+export const SAMPLE_CONTENT_HREF = "/sample-content";

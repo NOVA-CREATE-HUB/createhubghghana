@@ -43,18 +43,7 @@ function FieldShell({
         </p>
       ) : null}
       {children}
-      {error ? (
-        <p
-          id={`${id}-error`}
-          className="flex items-start gap-1.5 text-step--1 font-semibold text-danger"
-        >
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0">
-            <circle cx="8" cy="8" r="7" fill="currentColor" />
-            <path d="M8 4.5v4.5M8 11.2v.3" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          <span>{error}</span>
-        </p>
-      ) : null}
+      {error ? <ErrorText id={`${id}-error`} message={error} /> : null}
     </div>
   );
 }
@@ -173,5 +162,120 @@ export function SelectField({
         </svg>
       </div>
     </FieldShell>
+  );
+}
+
+type CheckboxProps = Omit<Common, "required"> &
+  Omit<ComponentPropsWithoutRef<"input">, "name" | "id" | "className" | "type"> & {
+    required?: boolean;
+  };
+
+/** A single checkbox with its label beside it (consent, yes/no). */
+export function CheckboxField({ label, name, id = name, hint, error, required, className, ...props }: CheckboxProps) {
+  return (
+    <div className={cx("flex flex-col gap-1.5", className)}>
+      <div className="flex items-start gap-3">
+        <input
+          id={id}
+          name={name}
+          type="checkbox"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, hint, error)}
+          aria-required={required || undefined}
+          className="mt-0.5 size-6 shrink-0 cursor-pointer rounded-mark border-[1.5px] border-control accent-night aria-invalid:outline-2 aria-invalid:outline-danger"
+          {...props}
+        />
+        <label htmlFor={id} className="cursor-pointer leading-snug font-semibold">
+          {label}
+          {required ? <span className="font-normal text-muted"> (required)</span> : null}
+        </label>
+      </div>
+      {hint ? (
+        <p id={`${id}-hint`} className="pl-9 text-step--1 text-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? <ErrorText id={`${id}-error`} message={error} className="pl-9" /> : null}
+    </div>
+  );
+}
+
+type ChoiceGroupProps = Omit<Common, "label"> & {
+  legend: ReactNode;
+  type?: "radio" | "checkbox";
+  options: ReadonlyArray<{ value: string; label: string; hint?: string }>;
+  defaultValue?: string | string[];
+  /** Lay options out in columns from `sm` up. */
+  columns?: 1 | 2 | 3;
+};
+
+/** Radios or checkboxes in a fieldset with a legend. */
+export function ChoiceGroup({
+  legend,
+  name,
+  id = name,
+  hint,
+  error,
+  required,
+  className,
+  type = "radio",
+  options,
+  defaultValue,
+  columns = 1,
+}: ChoiceGroupProps) {
+  const defaults = Array.isArray(defaultValue) ? defaultValue : [defaultValue];
+  const cols = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" }[columns];
+  return (
+    <fieldset
+      id={id}
+      tabIndex={-1}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy(id, hint, error)}
+      className={cx("flex flex-col gap-2 focus:outline-none", className)}
+    >
+      <legend className="mb-1.5 leading-snug font-semibold">
+        {legend}
+        {required ? <span className="font-normal text-muted"> (required)</span> : null}
+      </legend>
+      {hint ? (
+        <p id={`${id}-hint`} className="-mt-1 text-step--1 text-muted">
+          {hint}
+        </p>
+      ) : null}
+      <div className={cx("grid gap-x-(--space-m) gap-y-1", cols)}>
+        {options.map((o) => {
+          const optionId = `${id}-${o.value}`;
+          return (
+            <div key={o.value} className="flex min-h-11 items-start gap-3 py-1">
+              <input
+                id={optionId}
+                name={name}
+                type={type}
+                value={o.value}
+                defaultChecked={defaults.includes(o.value)}
+                className="mt-0.5 size-6 shrink-0 cursor-pointer accent-night"
+              />
+              <label htmlFor={optionId} className="cursor-pointer leading-snug">
+                {o.label}
+                {o.hint ? <span className="block text-step--1 text-muted">{o.hint}</span> : null}
+              </label>
+            </div>
+          );
+        })}
+      </div>
+      {error ? <ErrorText id={`${id}-error`} message={error} /> : null}
+    </fieldset>
+  );
+}
+
+function ErrorText({ id, message, className }: { id: string; message: string; className?: string }) {
+  return (
+    <p id={id} className={cx("flex items-start gap-1.5 text-step--1 font-semibold text-danger", className)}>
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0">
+        <circle cx="8" cy="8" r="7" fill="currentColor" />
+        <path d="M8 4.5v4.5M8 11.2v.3" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+      <span>{message}</span>
+    </p>
   );
 }
