@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { HomepagePayload, HomepageSectionKey } from "@create/contract";
 import { Container } from "@/components/ui/container";
 import { DemoBadge } from "@/components/ui/demo-badge";
-import { ImageSlot } from "@/components/ui/image-slot";
 import { CalmNotice, EmptyState } from "@/components/site/calm-notice";
 import { HomeV6 } from "@/components/site/home-v6/home";
 import { EventRow, NewsList } from "@/components/site/lists";
@@ -55,24 +54,22 @@ export default async function HomePage() {
   const home = homeRes.data;
   const cfg = sectionConfig(home);
 
-  const [programmes, stats, stops, events, stories, posts, partners] = await Promise.all([
+  const [programmes, stats, stops, events, posts, partners] = await Promise.all([
     listContent("programme", home?.featuredProgrammeIds.length ? { ids: home.featuredProgrammeIds } : {}),
     listContent("impact_stat", { ids: home?.impactStatIds ?? [] }),
     listContent("tour_stop"),
     listContent("event", home?.featuredEventIds.length ? { ids: home.featuredEventIds } : { upcoming: true, limit: 3 }),
-    listContent("story", home?.featuredStoryIds.length ? { ids: home.featuredStoryIds } : { limit: 1 }),
     listContent("post", { limit: 3 }),
     listContent("partner"),
   ]);
   const upcomingIds = new Set((await listContent("event", { upcoming: true })).items.map((e) => e.id));
   const programmeNames = new Map(programmes.items.map((p) => [p.id, shortNameOf(p.data)]));
 
-  // Events, stories and news keep their own layouts and follow the CMS order and switches.
+  // Events and news keep their own layouts and follow the CMS order and switches.
   const extraBlocks: Partial<Record<HomepageSectionKey, (s: Section) => ReactNode>> = {
     events: (s) => (
       <HomeEvents key="events" heading={cfg.heading("events")} intro={s.intro} items={events.items.filter((e) => upcomingIds.has(e.id))} programmeNames={programmeNames} />
     ),
-    stories: (s) => <HomeStory key="stories" heading={cfg.heading("stories")} intro={s.intro} story={stories.items[0]} />,
     news: (s) => <HomeNews key="news" heading={cfg.heading("news")} intro={s.intro} posts={posts.items} />,
   };
   const extra = cfg.all.map((s) => extraBlocks[s.key]?.(s) ?? null);
@@ -141,38 +138,6 @@ function HomeEvents({
               .
             </EmptyState>
           )}
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-function HomeStory({ heading, intro, story }: { heading: string; intro?: string; story?: Item<"story"> }) {
-  if (!story) return null;
-  return (
-    <section aria-labelledby="stories-title" className="bg-mist py-(--space-section)">
-      <Container className="grid items-center gap-(--space-l) md:grid-cols-12 md:gap-(--space-gutter)">
-        <ImageSlot
-          media={story.data.heroMediaId ? story.media[story.data.heroMediaId] : null}
-          seed={story.slug}
-          tone="night"
-          ratio="5 / 4"
-          className="md:col-span-5"
-        />
-        <div className="group relative flex flex-col gap-(--space-s) md:col-span-7 md:pl-(--space-l)">
-          <h2 id="stories-title" className="text-step-0 font-semibold text-teal-ink">
-            {heading}
-          </h2>
-          {story.isDemo ? <DemoBadge className="relative z-10 self-start" /> : null}
-          <p className="max-w-[22ch] font-display text-step-4 leading-[1.06] font-extrabold tracking-[-0.02em]">
-            <Link href={`/stories/${story.slug}`} className="decoration-[3px] underline-offset-[0.12em] after:absolute after:inset-0 group-hover:underline">
-              {story.data.title}
-            </Link>
-          </p>
-          <p className="max-w-(--measure-lead) text-step-1 text-muted">{intro || story.data.summary}</p>
-          <Link href="/impact#stories" className="link relative z-10 self-start font-semibold">
-            All impact stories
-          </Link>
         </div>
       </Container>
     </section>

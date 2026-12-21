@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /* Programmes hero: one large photo viewer that flips through the programmes.
-   The next photo grows out of the corner slot into the viewer while the current one
-   shrinks back, then the caption swaps. Autoplay ring around the pause button (WCAG 2.2.2),
+   Photos crossfade, then the caption fades in. Autoplay ring around the pause button (WCAG 2.2.2),
    pauses off-screen, on hover/focus, and never autoplays under reduced motion. */
 
 export type FlipSlide = {
@@ -20,7 +19,7 @@ export type FlipSlide = {
 };
 
 const DWELL = 6500;
-const EASE = "cubic-bezier(.65,0,.35,1)";
+const EASE = "ease-in-out";
 
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -64,36 +63,22 @@ export function FlipHero({ slides, heading }: { slides: FlipSlide[]; heading: st
   }, []);
 
   const go = useCallback(
-    (to: number, dir: 1 | -1) => {
+    (to: number) => {
       if (busy.current || to === index) return;
       const next = (to + count) % count;
       const inImg = layers.current[next];
       const outImg = layers.current[index];
-      const box = viewer.current?.getBoundingClientRect();
       setCycle((c) => c + 1);
-      if (!inImg || !outImg || !box || reducedMotion()) {
+      if (!inImg || !outImg || reducedMotion()) {
         setIndex(next);
         return;
       }
       busy.current = true;
-      // The slot the incoming photo grows from: a small card in the lower corner.
-      const w = Math.min(220, box.width * 0.34);
-      const h = w * 0.68;
-      const m = 20;
-      const top = box.height - h - m;
-      const side = box.width - w - m;
-      const from = dir === 1 ? `inset(${top}px ${m}px ${m}px ${side}px round 12px)` : `inset(${top}px ${side}px ${m}px ${m}px round 12px)`;
+      // Plain crossfade: the next photo fades in over the current one.
       inImg.style.zIndex = "2";
       outImg.style.zIndex = "1";
       inImg.style.opacity = "1";
-      const grow = inImg.animate(
-        [
-          { clipPath: from, transform: "scale(1.08)" },
-          { clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "scale(1)" },
-        ],
-        { duration: 950, easing: EASE },
-      );
-      outImg.animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }], { duration: 950, easing: EASE });
+      const grow = inImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: EASE });
       setIndex(next);
       grow.onfinish = () => {
         layers.current.forEach((img, i) => {
@@ -168,7 +153,7 @@ export function FlipHero({ slides, heading }: { slides: FlipSlide[]; heading: st
             <span className="fh-count" aria-hidden="true">
               <b>{String(index + 1).padStart(2, "0")}</b> / {String(count).padStart(2, "0")}
             </span>
-            <button type="button" className="fh-ctl" onClick={() => go(index - 1, -1)} aria-label="Previous programme">
+            <button type="button" className="fh-ctl" onClick={() => go(index - 1)} aria-label="Previous programme">
               <Chevron dir="prev" />
             </button>
             <button
@@ -186,7 +171,7 @@ export function FlipHero({ slides, heading }: { slides: FlipSlide[]; heading: st
                   r="22"
                   className="fh-ring-bar"
                   style={{ animationDuration: `${DWELL}ms`, animationPlayState: running ? "running" : "paused" }}
-                  onAnimationEnd={() => go(index + 1, 1)}
+                  onAnimationEnd={() => go(index + 1)}
                 />
               </svg>
               {paused ? (
@@ -199,7 +184,7 @@ export function FlipHero({ slides, heading }: { slides: FlipSlide[]; heading: st
                 </svg>
               )}
             </button>
-            <button type="button" className="fh-ctl" onClick={() => go(index + 1, 1)} aria-label="Next programme">
+            <button type="button" className="fh-ctl" onClick={() => go(index + 1)} aria-label="Next programme">
               <Chevron dir="next" />
             </button>
           </div>

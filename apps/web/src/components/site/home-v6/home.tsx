@@ -412,20 +412,6 @@ export function HomeV6({ hero, heading, show, programmes, stats, partners, stops
         </section>
       ) : null}
 
-      <section className="commit" aria-labelledby="commit-h">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="bg" src={`${P}/commit-schoolgirl.webp`} srcSet={`${P}/commit-schoolgirl-sm.webp 800w, ${P}/commit-schoolgirl.webp 2000w`} sizes="100vw" alt="" loading="lazy" />
-        <div className="wrap">
-          <h2 className="kicker" id="commit-h">
-            Our commitments
-          </h2>
-          <p className="statement">
-            Driven by purpose. Focused on young people. Fuelled by opportunity. CREATE Hub Ghana exists to prepare Ghana’s next generation for work and
-            enterprise.
-          </p>
-        </div>
-      </section>
-
       {show.impact && stats.length ? (
         <section className="impact" id="impact" aria-labelledby="impact-h">
           {/* eslint-disable-next-line @next/next/no-img-element */}
