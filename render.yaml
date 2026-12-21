@@ -23,9 +23,8 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    # Migrate, then seed (idempotent: only missing rows are created, CMS edits survive),
-    # then serve. A seed failure is logged but does not keep the API down.
-    dockerCommand: sh -c "node dist/scripts/migrate.js && (node dist/scripts/seed.js || echo 'seed failed, starting anyway') && node dist/src/index.js"
+    # Uses the Dockerfile's CMD: apply migrations, then serve. The database was seeded once
+    # from a workstation; re-seed with `pnpm --filter api db:seed` against DATABASE_URL.
     envVars:
       - fromGroup: createhub-shared
       - key: SEED_ADMIN_EMAIL
