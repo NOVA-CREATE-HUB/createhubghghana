@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Ga_Maamli, Geist } from "next/font/google";
+import { Ga_Maamli, Hind, Montserrat } from "next/font/google";
 import "./globals.css";
 
-// Display: Barlow Condensed, a condensed grotesque that echoes the logo wordmark.
-const barlow = Barlow_Condensed({
-  weight: ["500", "600", "700", "800"],
+// Headings: Hind. Only 500 and 700 are loaded, so the 600 used across the CSS renders as Hind Bold.
+const heading = Hind({
+  weight: ["500", "700"],
   subsets: ["latin", "latin-ext"],
-  variable: "--font-barlow",
+  variable: "--font-heading",
   display: "swap",
 });
 
-// Body and UI: Geist.
-const geist = Geist({
+// Body and UI: Montserrat.
+const text = Montserrat({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-geist",
+  variable: "--font-text",
   display: "swap",
 });
 
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-GH"
-      className={`${barlow.variable} ${geist.variable} ${gaMaamli.variable}`}
+      className={`${heading.variable} ${text.variable} ${gaMaamli.variable}`}
     >
       <body className="min-h-dvh">{children}</body>
     </html>

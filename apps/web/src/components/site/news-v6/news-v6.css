@@ -34,7 +34,7 @@
 .nv-tag { display: inline-flex; align-items: center; gap: 6px; font: 500 .72rem/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-night); padding: 6px 9px; border-radius: 6px; background: var(--nv-band); white-space: nowrap; }
 
 /* ---------- arrow-block buttons ---------- */
-.nv-btn.nv-btn { display: inline-flex; align-items: stretch; min-height: 48px; border-radius: 8px; color: var(--nv-night); font: 600 1rem/1 var(--font-geist), system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.nv-btn.nv-btn { display: inline-flex; align-items: stretch; min-height: 48px; border-radius: 8px; color: var(--nv-night); font: 600 1rem/1 var(--font-text), system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
 .nv-btn .nv-bi { display: grid; place-items: center; width: 48px; flex: none; border-radius: 8px; background: var(--nv-teal); color: var(--nv-night); transition: background-color .25s, color .25s, border-radius .25s; }
 .nv-btn .nv-bi svg { width: 18px; height: 18px; transition: transform .3s var(--nv-ease); }
 .nv-btn .nv-bl { display: inline-flex; align-items: center; padding: 0 18px 0 14px; border-radius: 0 8px 8px 0; transition: background-color .25s; }

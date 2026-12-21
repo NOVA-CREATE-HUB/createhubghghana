@@ -373,7 +373,9 @@ export function HomeV6({ hero, pathways, heading, show, programmes, stats, partn
             ))}
           </div>
           <div className="split split-low">
-            <p className="statement">Young people deserve practical routes into work.</p>
+            <p className="statement statement-lg">
+              Young people deserve <span className="tt">practical routes into work.</span>
+            </p>
             <div className="split-copy">
               <p>
                 We bring STEM, technology and enterprise skills to students and schools, so more of them can start building the future they want. Our

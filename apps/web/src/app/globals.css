@@ -106,7 +106,7 @@ html {
   }
 }
 
-/* v6 type: Barlow Condensed reads best at 600 with open spacing; keeps headings calm site-wide. */
+/* Headings: Hind at 600 (renders as Hind Bold), normal spacing, site-wide. */
 .font-display.font-extrabold,
 .font-display.font-bold {
   font-weight: 600;

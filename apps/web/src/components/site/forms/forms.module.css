@@ -28,7 +28,7 @@ form:has(input[name="ageGroup"][value="under_18"]:checked) .guardian {
   --f-ease: cubic-bezier(0.22, 1, 0.36, 1);
   gap: 20px;
   color: var(--f-ink);
-  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-text), ui-sans-serif, system-ui, sans-serif;
 }
 
 .form label,
@@ -151,7 +151,7 @@ form:has(input[name="ageGroup"][value="under_18"]:checked) .guardian {
 .summary h3 {
   margin: 0;
   color: var(--f-night);
-  font-family: var(--font-barlow), var(--font-geist), sans-serif;
+  font-family: var(--font-heading), var(--font-text), sans-serif;
   font-size: 1.375rem;
   font-weight: 600;
 }
@@ -167,7 +167,7 @@ form:has(input[name="ageGroup"][value="under_18"]:checked) .guardian {
   border-radius: 8px;
   background: none;
   color: var(--f-night);
-  font: 600 1rem/1 var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font: 600 1rem/1 var(--font-text), ui-sans-serif, system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -264,7 +264,7 @@ form:has(input[name="ageGroup"][value="under_18"]:checked) .guardian {
   gap: 12px;
   margin: 0;
   color: var(--f-night);
-  font-family: var(--font-barlow), var(--font-geist), sans-serif;
+  font-family: var(--font-heading), var(--font-text), sans-serif;
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.1;

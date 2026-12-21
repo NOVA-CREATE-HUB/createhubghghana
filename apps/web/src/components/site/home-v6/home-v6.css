@@ -11,10 +11,10 @@
   --teal: #04B19A; --teal-deep: #03705F; --teal-light: #5FE3CF; --gold: #F2B630;
   --ink-2: #3D3A57; --ink-3: #575470; --line: #E2DFD5; --line-2: #CFCBBE; --panel: #FBFAF6;
   --r-sm: 6px; --r: 8px; --r-lg: 12px; --ease: cubic-bezier(.22, 1, .36, 1);
-  --font: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --display: var(--font-barlow), var(--font-geist), ui-sans-serif, sans-serif;
+  --font: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --display: var(--font-heading), var(--font-text), ui-sans-serif, sans-serif;
   --mono: ui-monospace, Menlo, monospace;
-  --h1: clamp(2.25rem, 1.7rem + 2vw, 3.125rem); --h2: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem);
+  --h1: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); --h2: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem);
   background: var(--paper); color: var(--ink-2); font: 400 1.0625rem/1.6 var(--font);
 
   & h1, & h2, & h3, & h4 { margin: 0; color: var(--night); font-family: var(--display); font-weight: 600; letter-spacing: 0; line-height: 1.02; text-wrap: balance; }
@@ -157,7 +157,7 @@
   & .dot-gold { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   
   /* ---------- Home sections (team Figma order, our left-aligned layout) ---------- */
-  & .two-tone { font-size: clamp(2.125rem, 1.6rem + 2vw, 3rem); }
+  & .two-tone { font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem); }
   & .two-tone span { display: block; }
   & .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
   & .split-copy > * + * { margin-top: 16px; }
@@ -168,7 +168,10 @@
   & .photo-row img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
   & .photo-row figure:hover img { transform: scale(1.03); }
   & .statement { font: 600 clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem)/1.2 var(--display); color: var(--night); text-wrap: pretty; }
-  & .split-low { padding-top: 40px; border-top: 1.5px solid var(--night); }
+  & .split-low { padding-top: 40px; border-top: 1.5px solid var(--night); grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
+  & .statement-lg { margin: 0; max-width: 15ch; font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); line-height: 1.08; text-wrap: balance; }
+  & .statement-lg .tt { color: var(--teal-deep); }
+  & .split-low .split-copy p { font-size: clamp(1.0625rem, 1rem + .3vw, 1.1875rem); line-height: 1.6; }
   & .note { margin-top: 16px; font-size: .875rem; color: var(--ink-3); }
   
   & .featured { position: relative; min-height: min(720px, 88svh); background: var(--night); color: #E4E2F0; overflow: hidden; isolation: isolate; }

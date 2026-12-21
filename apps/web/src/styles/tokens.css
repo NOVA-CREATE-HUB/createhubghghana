@@ -76,9 +76,9 @@
 /* Font families come from next/font CSS variables set on <html>. */
 @theme inline {
   --font-*: initial;
-  --font-display: var(--font-barlow), "Arial Narrow", system-ui, sans-serif;
-  --font-body: var(--font-geist), system-ui, sans-serif;
-  --font-poster: var(--font-ga-maamli), var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-heading), system-ui, sans-serif;
+  --font-body: var(--font-text), system-ui, sans-serif;
+  --font-poster: var(--font-ga-maamli), var(--font-heading), system-ui, sans-serif;
 }
 
 :root {

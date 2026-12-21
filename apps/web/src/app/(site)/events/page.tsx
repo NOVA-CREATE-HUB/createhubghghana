@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container } from "@/components/ui/container";
-import { DemoBadge } from "@/components/ui/demo-badge";
-import { CalmNotice, EmptyState } from "@/components/site/calm-notice";
-import { dateParts, formatShortDate } from "@/components/site/format";
-import { EventRow } from "@/components/site/lists";
-import { NvIntro, NvJumps } from "@/components/site/news-v6/bits";
+import { CalmNotice } from "@/components/site/calm-notice";
+import { EventCard, EventsEmpty } from "@/components/site/events-v6/cards";
+import { Pager } from "@/components/site/events-v6/pager";
+import { fallbackPhoto } from "@/components/site/news-v6/bits";
+import { programmePhotoList } from "@/components/site/programme-photos";
 import { pageMetadata } from "@/components/site/site-data";
 import { shortNameOf } from "@/components/site/view";
 import { listContent, type Item } from "@/lib/public-api";
@@ -16,14 +15,13 @@ export const metadata: Metadata = pageMetadata({
   path: "/events",
 });
 
-function byMonth(events: Item<"event">[]) {
-  const groups = new Map<string, Item<"event">[]>();
-  for (const e of events) {
-    const key = e.data.startsAt ? dateParts(e.data.startsAt).month : "Date to be confirmed";
-    groups.set(key, [...(groups.get(key) ?? []), e]);
-  }
-  return [...groups.entries()];
-}
+const ARROW = (
+  <span className="bi" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  </span>
+);
 
 export default async function EventsPage() {
   const [upcoming, past, programmes] = await Promise.all([
@@ -31,89 +29,61 @@ export default async function EventsPage() {
     listContent("event", { upcoming: false }),
     listContent("programme"),
   ]);
-  const names = new Map(programmes.items.map((p) => [p.id, shortNameOf(p.data)]));
+  const progs = new Map(programmes.items.map((p) => [p.id, p]));
   const pastNewestFirst = [...past.items].reverse();
 
-  return (
-    <div className="nv-scope">
-      <NvIntro kicker="Summits, workshops and tour stops" title="Events" lead="Register for an upcoming event, or see where we have been.">
-        <NvJumps
-          label="On this page"
-          links={[
-            { href: "#upcoming", text: "Upcoming", count: upcoming.items.length },
-            { href: "#past", text: "Past", count: past.items.length },
-          ]}
-        />
-      </NvIntro>
+  const card = (e: Item<"event">, isPast: boolean) => {
+    const prog = e.data.programmeId ? progs.get(e.data.programmeId) : undefined;
+    const hero = e.data.heroMediaId ? e.media[e.data.heroMediaId] : null;
+    const photo = hero?.url ?? (prog ? programmePhotoList(prog)[0].src : fallbackPhoto(e.slug));
+    return <EventCard key={e.id} e={e} past={isPast} photo={photo} programme={prog ? shortNameOf(prog.data) : undefined} />;
+  };
 
-      <section id="upcoming" aria-labelledby="upcoming-title" className="nv-section scroll-mt-20">
-        <Container>
-          <div className="nv-head">
-            <div>
-              <p className="nv-kicker">Coming up</p>
-              <h2 id="upcoming-title" className="nv-h2">
-                Upcoming events
-              </h2>
-            </div>
-          </div>
+  return (
+    <div className="v6 ev6">
+      <section id="upcoming" aria-labelledby="upcoming-title" className="ev-sec">
+        <div className="wrap">
+          <h1 id="upcoming-title" className="ev-h">
+            Upcoming events
+          </h1>
+          <p className="ev-lede">Summits, workshops and tour stops coming up across Ghana. Pick one to see the details and how to register.</p>
           {upcoming.unavailable ? <CalmNotice what="upcoming events" /> : null}
-          {upcoming.items.length === 0 && !upcoming.unavailable ? (
-            <EmptyState>
-              No events are open for registration right now. Schools can{" "}
-              <Link className="link" href="/get-involved#schools">
-                ask us to bring CHSSET to them
-              </Link>
-              .
-            </EmptyState>
+          {upcoming.items.length ? (
+            <Pager label="upcoming">{upcoming.items.map((e) => card(e, false))}</Pager>
           ) : null}
-          {byMonth(upcoming.items).map(([month, events]) => (
-            <div key={month}>
-              <h3 className="nv-month">{month}</h3>
-              <ul className="nv-rows">
-                {events.map((e) => (
-                  <EventRow
-                    key={e.id}
-                    event={e}
-                    past={false}
-                    headingLevel={3}
-                    programmeName={e.data.programmeId ? names.get(e.data.programmeId) : undefined}
-                  />
-                ))}
-              </ul>
-            </div>
-          ))}
-        </Container>
+          {!upcoming.items.length && !upcoming.unavailable ? (
+            <EventsEmpty
+              title="Nothing on the calendar just yet"
+              actions={
+                <>
+                  <Link className="btn btn-solid" href="/get-involved#schools">
+                    <span className="bl">Bring CHSSET to your school</span>
+                    {ARROW}
+                  </Link>
+                  <Link className="text-link" href="/news">
+                    Read the latest news
+                  </Link>
+                </>
+              }>
+              We are planning the next summits and workshops now. New dates appear here as soon as they are confirmed, so check back soon, or ask us to
+              bring a session to your school.
+            </EventsEmpty>
+          ) : null}
+        </div>
       </section>
 
-      <section id="past" aria-labelledby="past-title" className="nv-section scroll-mt-20 border-t border-[#CFCBBE]">
-        <Container>
-          <div className="nv-head">
-            <div>
-              <p className="nv-kicker">Where we have been</p>
-              <h2 id="past-title" className="nv-h2">
-                Past events
-              </h2>
-            </div>
-          </div>
-          {pastNewestFirst.length ? (
-            <ul className="nv-past">
-              {pastNewestFirst.map((e) => (
-                <li key={e.id}>
-                  <time dateTime={e.data.startsAt} className="nv-muted">
-                    {formatShortDate(e.data.startsAt)}
-                  </time>
-                  <Link href={`/events/${e.slug}`}>{e.data.title}</Link>
-                  <span className="nv-muted flex items-center gap-2">
-                    {e.data.town}
-                    {e.isDemo ? <DemoBadge /> : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState>Past events will be listed here after they take place.</EmptyState>
-          )}
-        </Container>
+      <section id="past" aria-labelledby="past-title" className="ev-sec">
+        <div className="wrap">
+          <h2 id="past-title" className="ev-h">
+            Past events
+          </h2>
+          <p className="ev-lede">A look back at the summits, workshops and tour stops we have already run.</p>
+          {past.unavailable ? <CalmNotice what="past events" /> : null}
+          {pastNewestFirst.length ? <Pager label="past">{pastNewestFirst.map((e) => card(e, true))}</Pager> : null}
+          {!pastNewestFirst.length && !past.unavailable ? (
+            <EventsEmpty title="Our first events are still ahead">Once an event has taken place, you will find its recap and photos here.</EventsEmpty>
+          ) : null}
+        </div>
       </section>
     </div>
   );
