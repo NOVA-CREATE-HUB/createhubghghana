@@ -69,30 +69,33 @@ export function Dialog({
         if (event.target === ref.current) onClose();
       }}
       className={cx(
-        "m-auto max-h-[min(92dvh,60rem)] w-[calc(100%-1.5rem)] overflow-hidden rounded-panel border border-night bg-surface p-0 text-night shadow-float backdrop:bg-night/60",
+        "m-auto max-h-[min(92dvh,60rem)] w-[calc(100%-1.5rem)] overflow-hidden rounded-panel border border-line bg-surface p-0 text-night shadow-float backdrop:bg-night/45",
         widths[size],
       )}
     >
       {open ? (
         <div className="flex max-h-[min(92dvh,60rem)] flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-            <div>
-              <h2 id={titleId} className="font-body text-step-1 font-bold">
+          <div className="flex items-start justify-between gap-4 border-b border-line py-5 pr-4 pl-6">
+            <div className="min-w-0 pt-1">
+              <h2 id={titleId} className="font-display text-step-1 font-bold">
                 {title}
               </h2>
-              {description ? <div className="mt-0.5 text-step--1 text-muted">{description}</div> : null}
+              {description ? <div className="mt-1 text-step--1 text-muted">{description}</div> : null}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="-mr-1 shrink-0 rounded-control px-2 py-1 text-step--1 font-semibold underline-offset-2 hover:underline"
+              aria-label="Close"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-(--cms-hover) hover:text-night"
             >
-              Close
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-[1.125rem]">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+              </svg>
             </button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">{children}</div>
           {footer ? (
-            <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-paper px-5 py-3">{footer}</div>
+            <div className="flex flex-wrap justify-end gap-3 border-t border-line bg-paper/60 px-6 py-4">{footer}</div>
           ) : null}
         </div>
       ) : null}
@@ -144,7 +147,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           </>
         }
       >
-        <div className="text-step-0">{state?.body}</div>
+        <div className="text-step-0 text-night">{state?.body}</div>
       </Dialog>
     </ConfirmContext.Provider>
   );

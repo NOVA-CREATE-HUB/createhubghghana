@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 function Loading() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-paper text-muted" role="status">
+    <div className="flex min-h-dvh items-center justify-center bg-paper text-[0.875rem] text-muted" role="status">
       Loading the CMS…
     </div>
   );

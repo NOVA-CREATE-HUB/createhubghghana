@@ -12,14 +12,16 @@ import {
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { cx } from "@/components/ui/cx";
 import { ApiClientError, contentApi, messageOf, type ContentListParams } from "@/lib/api-client";
 import { Dialog } from "../dialog";
 import { SITE_HOST } from "../editor/editor-layout";
-import { SelectInput, TextInput, Toggle } from "../fields";
+import { TextInput, Toggle } from "../fields";
 import { CONTENT_CONFIG } from "../form/content-specs";
 import { invalidateRefs } from "../reference-picker";
 import { useResource } from "../use-resource";
 import { useSession } from "../session";
+import { CARD } from "../editor/sections";
 import { useToast } from "../toast";
 import {
   Btn,
@@ -140,10 +142,13 @@ function ContentList({ type }: { type: ContentType }) {
         actions={
           <>
             {orderable && can("content.publish") ? (
-              <Btn onClick={() => setOrdering(true)}>Change order on the site</Btn>
+              <Btn size="sm" onClick={() => setOrdering(true)}>
+                Change order on the site
+              </Btn>
             ) : null}
             {can("content.edit") ? (
-              <Btn variant="primary" onClick={() => setCreating(true)}>
+              <Btn size="sm" variant="primary" onClick={() => setCreating(true)}>
+                <PlusIcon />
                 New {labels.singular.toLowerCase()}
               </Btn>
             ) : null}
@@ -151,40 +156,41 @@ function ContentList({ type }: { type: ContentType }) {
         }
       />
 
-      <form
-        role="search"
-        aria-label={`Filter ${labels.plural.toLowerCase()}`}
-        onSubmit={(e) => e.preventDefault()}
-        className="mb-4 grid gap-3 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] md:items-end"
-      >
-        <TextInput label="Search" type="search" value={q} onValue={setQ} placeholder={`Search ${labels.plural.toLowerCase()}`} />
-        <SelectInput label="Status" value={status} onValue={(v) => set({ status: v || null })} options={STATUS_OPTIONS} emptyLabel="All but archived" />
-        <SelectInput
-          label="Sample content"
-          value={demo}
-          onValue={(v) => set({ demo: v || null })}
-          options={[
-            { value: "sample", label: "Sample content only" },
-            { value: "real", label: "Real content only" },
-          ]}
-          emptyLabel="Real and sample"
-        />
-        <SelectInput label="Sort by" value={sort ?? "updated_desc"} onValue={(v) => set({ sort: v === "updated_desc" ? null : v })} options={SORTS} />
-      </form>
-
-      {error ? <ErrorBlock message={error} onRetry={load} /> : null}
-      {!data && !error ? <LoadingBlock /> : null}
-      {data ? (
-        <ListResults
+      <section aria-label={labels.plural} className={CARD}>
+        <ListToolbar
           type={type}
-          data={data}
+          q={q}
+          onQ={setQ}
+          status={status}
+          demo={demo}
+          sort={sort ?? "updated_desc"}
+          set={set}
           filtered={filtered}
-          page={page}
-          onPage={(p) => set({ page: String(p) })}
           onClear={clearFilters}
-          onCreate={can("content.edit") ? () => setCreating(true) : undefined}
+          total={data?.total ?? null}
         />
-      ) : null}
+
+        {error ? (
+          <div className="px-5 pb-6 sm:px-7">
+            <ErrorBlock message={error} onRetry={load} />
+          </div>
+        ) : null}
+        {!data && !error ? (
+          <div className="px-5 sm:px-7">
+            <LoadingBlock />
+          </div>
+        ) : null}
+        {data ? (
+          <ListResults
+            type={type}
+            data={data}
+            filtered={filtered}
+            onClear={clearFilters}
+            onCreate={can("content.edit") ? () => setCreating(true) : undefined}
+          />
+        ) : null}
+      </section>
+      {data ? <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={(p) => set({ page: String(p) })} /> : null}
 
       <CreateDialog type={type} open={creating} onClose={() => setCreating(false)} />
       {orderable && ordering ? <OrderDialog type={type} open={ordering} onClose={() => setOrdering(false)} onSaved={load} /> : null}
@@ -192,12 +198,127 @@ function ContentList({ type }: { type: ContentType }) {
   );
 }
 
+/** Search, status, sample and sort on one 36px row, with the count at the right. */
+function ListToolbar({
+  type,
+  q,
+  onQ,
+  status,
+  demo,
+  sort,
+  set,
+  filtered,
+  onClear,
+  total,
+}: {
+  type: ContentType;
+  q: string;
+  onQ: (q: string) => void;
+  status: string;
+  demo: string;
+  sort: string;
+  set: (patch: Record<string, string | null>) => void;
+  filtered: boolean;
+  onClear: () => void;
+  total: number | null;
+}) {
+  const labels = CONTENT_TYPE_LABELS[type];
+  return (
+    <form
+      role="search"
+      aria-label={`Filter ${labels.plural.toLowerCase()}`}
+      onSubmit={(e) => e.preventDefault()}
+      className="flex flex-wrap items-center gap-2.5 px-5 pt-5 pb-5 sm:px-7 sm:pt-6"
+    >
+      <label className="relative w-full sm:w-auto sm:min-w-[12rem] sm:flex-[1_1_18rem]">
+        <span className="sr-only">Search</span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted">
+          <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => onQ(e.target.value)}
+          placeholder={`Search ${labels.plural.toLowerCase()}`}
+          className={cx(TOOL, "w-full pr-3 pl-10")}
+        />
+      </label>
+      <ToolSelect label="Status" value={status} onValue={(v) => set({ status: v || null })} options={STATUS_OPTIONS} emptyLabel="All but archived" />
+      <ToolSelect
+        label="Sample content"
+        value={demo}
+        onValue={(v) => set({ demo: v || null })}
+        options={[
+          { value: "sample", label: "Sample only" },
+          { value: "real", label: "Real only" },
+        ]}
+        emptyLabel="Real and sample"
+      />
+      <ToolSelect label="Sort by" value={sort} onValue={(v) => set({ sort: v === "updated_desc" ? null : v })} options={SORTS} />
+      {filtered ? (
+        <button type="button" onClick={onClear} className="rounded-[4px] px-1 text-step--1 font-semibold text-teal-ink underline underline-offset-2">
+          Clear filters
+        </button>
+      ) : null}
+      {total === null ? null : (
+        <p className="ml-auto text-step--1 text-muted tabular-nums" aria-live="polite">
+          {total} {total === 1 ? labels.singular.toLowerCase() : labels.plural.toLowerCase()}
+          {filtered ? " match" : ""}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** Toolbar controls: 36px high, 13px text, the same border as form fields. */
+const TOOL =
+  "h-11 rounded-control border border-control/85 bg-surface text-step--1 text-night placeholder:text-muted/80 " +
+  "transition-colors duration-(--dur-feedback) hover:border-control focus-visible:border-teal-ink";
+
+function ToolSelect({
+  label,
+  value,
+  onValue,
+  options,
+  emptyLabel,
+}: {
+  label: string;
+  value: string;
+  onValue: (v: string) => void;
+  options: ReadonlyArray<{ value: string; label: string }>;
+  emptyLabel?: string;
+}) {
+  return (
+    <label className="relative min-w-0 grow basis-full min-[26rem]:basis-[calc(50%-0.4rem)] sm:grow-0 sm:basis-auto">
+      <span className="sr-only">{label}</span>
+      <select value={value} onChange={(e) => onValue(e.target.value)} className={cx(TOOL, "w-full appearance-none truncate pr-9 pl-4 font-semibold")}>
+        {emptyLabel === undefined ? null : <option value="">{emptyLabel}</option>}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3.5 size-3.5 -translate-y-1/2 text-muted">
+        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </label>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+      <path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function ListResults(props: {
   type: ContentType;
   data: { items: ContentSummary[]; total: number };
   filtered: boolean;
-  page: number;
-  onPage: (page: number) => void;
   onClear: () => void;
   onCreate?: () => void;
 }) {
@@ -213,95 +334,121 @@ function ListResults(props: {
       </Btn>
     );
   }
-  const noun = data.total === 1 ? labels.singular.toLowerCase() : plural;
+  if (data.items.length === 0) {
+    return (
+      <div className="px-5 pb-6 sm:px-7 sm:pb-7">
+        <EmptyState title={filtered ? `No ${plural} match these filters` : `No ${plural} yet`} action={emptyAction} />
+      </div>
+    );
+  }
+  return <ContentTable type={type} items={data.items} />;
+}
+
+const HEAD = "h-12 px-4 text-step--1 font-medium text-muted first:pl-5 sm:first:pl-7 last:pr-5 sm:last:pr-7";
+const CELL = "px-4 py-3 first:pl-5 sm:first:pl-7 last:pr-5 sm:last:pr-7";
+
+/** A tinted square with the content type's icon: mint once it's on the site, neutral before. */
+function TypeTile({ type, status }: { type: ContentType; status: ContentStatus }) {
+  const live = status === "published" || status === "changed";
   return (
-    <>
-      <p className="mb-2 text-step--1 text-muted" aria-live="polite">
-        {data.total} {noun}
-        {filtered ? " match your filters" : ""}
-      </p>
-      {data.items.length === 0 ? (
-        <EmptyState title={filtered ? `No ${plural} match these filters` : `No ${plural} yet`} action={emptyAction}>
-          {filtered ? "Try another search or status." : CONTENT_CONFIG[type].description}
-        </EmptyState>
-      ) : (
-        <ContentTable type={type} items={data.items} />
+    <span
+      aria-hidden="true"
+      className={cx(
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-[10px]",
+        live ? "bg-(--cms-mint) text-teal-ink" : "bg-(--cms-quiet) text-muted",
       )}
-      <Pagination page={props.page} pageSize={PAGE_SIZE} total={data.total} onPage={props.onPage} />
-    </>
+    >
+      <svg viewBox="0 0 20 20" className="size-5">
+        <path d={TYPE_ICON[type]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
+
+const TYPE_ICON: Record<ContentType, string> = {
+  programme: "M3.5 4.5h5v5h-5zM11.5 4.5h5v5h-5zM3.5 12.5h5v3h-5zM11.5 12.5h5v3h-5z",
+  event: "M4 5.5h12v10.5H4zM4 9h12M7.5 3.5v3M12.5 3.5v3",
+  story: "M4 5h12v8H9l-3.5 3v-3H4z",
+  post: "M4.5 4h11v12h-11zM7 7.5h6M7 10.5h6M7 13.5h4",
+  resource: "M10 3.5v9M6.5 9l3.5 3.5L13.5 9M4.5 16h11",
+  report: "M5.5 3.5h6l3 3v10h-9zM8 10h4M8 13h4",
+  partner: "M7 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM13.5 9.5a2 2 0 100-4 2 2 0 000 4zM2.5 16c.6-2.6 2.3-4 4.5-4s3.9 1.4 4.5 4M12 12.2c2.4-.4 4.4.9 5 3.3",
+  impact_stat: "M4 16V10M8 16V6M12 16v-4M16 16V4",
+  tour_stop: "M10 17s5-4.6 5-8.5a5 5 0 00-10 0C5 12.4 10 17 10 17zM10 10.5a2 2 0 100-4 2 2 0 000 4z",
+  team_member: "M10 9.5a3 3 0 100-6 3 3 0 000 6zM4.5 16.5c.7-3 2.9-4.5 5.5-4.5s4.8 1.5 5.5 4.5",
+  page: "M5.5 3.5h6l3 3v10h-9zM11.5 3.5v3h3",
+};
 
 function ContentTable({ type, items }: { type: ContentType; items: ContentSummary[] }) {
   const config = CONTENT_CONFIG[type];
   return (
     <>
       {/* Phones: stacked rows. */}
-      <ul className="flex flex-col border border-line bg-surface md:hidden">
+      <ul className="flex flex-col border-t border-line md:hidden">
         {items.map((item) => (
           <li key={item.id} className="border-b border-line last:border-b-0">
-            <Link href={`/admin/content/${type}/${item.id}`} className="flex flex-col gap-1.5 px-4 py-3 no-underline hover:bg-mist">
-              <span className="font-semibold text-night underline-offset-2">{item.title || "Untitled"}</span>
-              <span className="flex flex-wrap gap-1.5">
-                <StatusPill status={item.status} />
-                <FlagChips item={item} />
-              </span>
-              <span className="text-step--1 text-muted">
-                Edited {formatWhen(item.updatedAt)}
-                {item.updatedBy ? ` by ${item.updatedBy.name}` : ""}
+            <Link
+              href={`/admin/content/${type}/${item.id}`}
+              className="flex items-start gap-3 px-5 py-4 no-underline hover:bg-(--cms-hover) focus-visible:-outline-offset-2"
+            >
+              <TypeTile type={type} status={item.status} />
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="text-step-0 font-semibold text-night">{item.title || "Untitled"}</span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-step--1 text-muted">
+                  <StatusPill status={item.status} />
+                  <span>{formatWhen(item.updatedAt)}</span>
+                  <FlagChips item={item} />
+                </span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
       {/* Tablets and up: a table. */}
-      <div className="hidden overflow-x-auto border border-line bg-surface md:block">
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">{CONTENT_TYPE_LABELS[type].plural}</caption>
-          <thead className="border-b border-line bg-paper text-step--1">
-            <tr>
-              <th scope="col" className="px-4 py-2.5 font-semibold">
-                {config.titleLabel}
-              </th>
-              <th scope="col" className="px-4 py-2.5 font-semibold">
-                Status
-              </th>
-              <th scope="col" className="px-4 py-2.5 font-semibold">
-                Last edited
-              </th>
-              {config.routable ? (
-                <th scope="col" className="px-4 py-2.5 font-semibold">
-                  Web address
-                </th>
-              ) : null}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id} className="border-b border-line last:border-b-0 hover:bg-paper">
-                <td className="max-w-[28rem] px-4 py-3 align-top">
-                  <Link href={`/admin/content/${type}/${item.id}`} className="font-semibold text-night underline decoration-line underline-offset-4 hover:decoration-night">
-                    {item.title || "Untitled"}
-                  </Link>
-                  <span className="mt-1 flex flex-wrap gap-1.5">
+      <table className="hidden w-full border-collapse text-left md:table">
+        <caption className="sr-only">{CONTENT_TYPE_LABELS[type].plural}</caption>
+        <thead className="border-y border-line">
+          <tr>
+            <th scope="col" className={HEAD}>
+              {config.titleLabel}
+            </th>
+            <th scope="col" className={cx(HEAD, "w-[13rem]")}>
+              Status
+            </th>
+            <th scope="col" className={cx(HEAD, "w-[10rem]")}>
+              Updated
+            </th>
+            <th scope="col" className={cx(HEAD, "hidden w-[12rem] lg:table-cell")}>
+              Edited by
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id} className="relative border-b border-line transition-colors duration-(--dur-feedback) last:border-b-0 hover:bg-(--cms-hover)">
+              <td className={cx(CELL, "h-[4.25rem]")}>
+                <span className="flex items-center gap-3.5">
+                  <TypeTile type={type} status={item.status} />
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <Link
+                      href={`/admin/content/${type}/${item.id}`}
+                      className="text-step-0 font-semibold text-night no-underline after:absolute after:inset-0 hover:underline hover:underline-offset-2 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-(--focus-color)"
+                    >
+                      {item.title || "Untitled"}
+                    </Link>
                     <FlagChips item={item} />
                   </span>
-                </td>
-                <td className="px-4 py-3 align-top">
-                  <StatusPill status={item.status} />
-                </td>
-                <td className="px-4 py-3 align-top text-step--1 whitespace-nowrap">
-                  {formatWhen(item.updatedAt)}
-                  {item.updatedBy ? <span className="block text-muted">by {item.updatedBy.name}</span> : null}
-                </td>
-                {config.routable ? (
-                  <td className="px-4 py-3 align-top text-step--1 text-muted">{item.path ?? config.previewPath(item.slug)}</td>
-                ) : null}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </span>
+              </td>
+              <td className={CELL}>
+                <StatusPill status={item.status} />
+              </td>
+              <td className={cx(CELL, "text-step--1 whitespace-nowrap text-muted")}>{formatWhen(item.updatedAt)}</td>
+              <td className={cx(CELL, "hidden truncate text-step--1 text-muted lg:table-cell")}>{item.updatedBy?.name ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   );
 }
@@ -341,7 +488,7 @@ function CreateDialog({ type, open, onClose }: { type: ContentType; open: boolea
       open={open}
       onClose={onClose}
       title={`New ${labels.singular.toLowerCase()}`}
-      description="It starts as a draft. Nothing appears on the site until you publish."
+      description="Starts as a draft. Nothing goes on the site until you publish."
       size="sm"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
@@ -358,17 +505,17 @@ function CreateDialog({ type, open, onClose }: { type: ContentType; open: boolea
           required
         />
         {config.routable ? (
-          <p className="text-step--1 text-muted">
-            Web address: {SITE_HOST}
+          <p className="-mt-2 text-[0.8125rem] break-all text-muted">
+            {SITE_HOST}
             {config.previewPath(slug || "…")}
-            <br />
-            You can change it later.
           </p>
         ) : null}
         <Toggle label="This is sample content" help="Shows a “Sample content” marker on the site." checked={isDemo} onChecked={setIsDemo} />
-        <div className="flex justify-end gap-2">
-          <Btn onClick={onClose}>Cancel</Btn>
-          <Btn type="submit" variant="primary" loading={busy}>
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <Btn size="sm" onClick={onClose}>
+            Cancel
+          </Btn>
+          <Btn size="sm" type="submit" variant="primary" loading={busy}>
             Create draft
           </Btn>
         </div>
@@ -420,23 +567,25 @@ function OrderDialog({ type, open, onClose, onSaved }: { type: ContentType; open
       open={open}
       onClose={onClose}
       title={`Order of ${labels.plural.toLowerCase()} on the site`}
-      description="Move items up or down. The new order goes live as soon as you save it."
+      description="The new order goes live when you save it."
       size="md"
       footer={
         <>
-          <Btn onClick={onClose}>Cancel</Btn>
-          <Btn variant="primary" loading={busy} onClick={() => void save()} disabled={!items}>
+          <Btn size="sm" onClick={onClose}>
+            Cancel
+          </Btn>
+          <Btn size="sm" variant="primary" loading={busy} onClick={() => void save()} disabled={!items}>
             Save order
           </Btn>
         </>
       }
     >
       {items ? (
-        <ol className="flex flex-col border border-line">
+        <ol className="flex flex-col rounded-[8px] border border-line">
           {items.map((item, i) => (
-            <li key={item.id} className="flex items-center gap-2 border-b border-line px-3 py-2 last:border-b-0">
-              <span className="w-6 text-step--1 font-semibold text-muted">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate font-semibold">{item.title || "Untitled"}</span>
+            <li key={item.id} className="flex items-center gap-2 border-b border-line px-3 py-1.5 last:border-b-0">
+              <span className="w-6 text-[0.8125rem] font-semibold text-muted tabular-nums">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate text-step-0 font-semibold">{item.title || "Untitled"}</span>
               <StatusPill status={item.status} className="hidden sm:inline-flex" />
               <Btn size="sm" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move ${item.title} up`}>
                 ↑

@@ -4,9 +4,9 @@ import { useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "
 import { cx } from "@/components/ui/cx";
 
 export const controlClass =
-  "block w-full rounded-control border-[1.5px] border-control bg-surface px-3 text-step-0 text-night " +
-  "placeholder:text-muted transition-colors duration-(--dur-feedback) hover:border-night focus-visible:border-night " +
-  "aria-invalid:border-2 aria-invalid:border-danger disabled:cursor-not-allowed disabled:bg-mist disabled:text-muted read-only:bg-paper";
+  "block w-full rounded-control border border-control/85 bg-surface px-3.5 text-step-0 text-night shadow-[inset_0_1px_1px_rgb(22_17_56/0.04)] " +
+  "placeholder:text-muted/80 transition-colors duration-(--dur-feedback) hover:border-control focus-visible:border-teal-ink " +
+  "aria-invalid:border-danger aria-invalid:bg-(--cms-danger-tint)/40 disabled:cursor-not-allowed disabled:bg-paper disabled:text-muted [&:is(input,textarea):read-only]:bg-paper";
 
 export type FieldChrome = {
   label: ReactNode;
@@ -18,7 +18,7 @@ export type FieldChrome = {
   aside?: ReactNode;
 };
 
-/** Label above, help under the label, the control, then the error. Wires ids for assistive tech. */
+/** Label above, the control, then a short muted help line and the error. Wires ids for assistive tech. */
 export function FieldShell({
   id,
   label,
@@ -39,20 +39,24 @@ export function FieldShell({
     ? { "aria-labelledby": `${id}-label`, "aria-describedby": help ? `${id}-help` : undefined }
     : {};
   return (
-    <Tag className={cx("flex min-w-0 flex-col gap-1.5", className)} data-field-id={id} {...groupProps}>
+    <Tag className={cx("flex min-w-0 flex-col gap-2", className)} data-field-id={id} {...groupProps}>
       <div className="flex items-baseline justify-between gap-3">
-        <Label id={group ? `${id}-label` : undefined} {...(group ? {} : { htmlFor: id })} className="font-semibold leading-snug">
+        <Label
+          id={group ? `${id}-label` : undefined}
+          {...(group ? {} : { htmlFor: id })}
+          className="text-step--1 leading-snug font-semibold text-night"
+        >
           {label}
-          {required ? <span className="font-normal text-muted"> (required to publish)</span> : null}
+          {required ? <span className="text-[0.8125rem] font-normal text-muted"> (required to publish)</span> : null}
         </Label>
         {aside}
       </div>
+      {children}
       {help ? (
-        <p id={`${id}-help`} className="-mt-0.5 text-step--1 text-muted">
+        <p id={`${id}-help`} className="-mt-0.5 text-[0.8125rem] leading-snug text-muted">
           {help}
         </p>
       ) : null}
-      {children}
       {error ? <FieldError id={`${id}-error`} message={error} /> : null}
     </Tag>
   );
@@ -60,8 +64,8 @@ export function FieldShell({
 
 export function FieldError({ id, message }: { id?: string; message: string }) {
   return (
-    <p id={id} className="flex items-start gap-1.5 text-step--1 font-semibold text-danger">
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0">
+    <p id={id} className="flex items-start gap-1.5 text-[0.8125rem] leading-snug font-semibold text-danger">
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-px size-4 shrink-0">
         <circle cx="8" cy="8" r="7" fill="currentColor" />
         <path d="M8 4.5v4.5M8 11.2v.3" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
@@ -79,7 +83,7 @@ function Counter({ length, max }: { length: number; max?: number }) {
   if (!max) return null;
   const near = length > max * 0.85;
   return (
-    <span className={cx("text-step--1 tabular-nums", length > max ? "font-semibold text-danger" : "text-muted")} aria-live={near ? "polite" : "off"}>
+    <span className={cx("text-[0.8125rem] tabular-nums", length > max ? "font-semibold text-danger" : "text-muted")} aria-live={near ? "polite" : "off"}>
       {length}/{max}
     </span>
   );
@@ -135,7 +139,7 @@ export function TextArea({ label, help, error, required, className, value, onVal
         onChange={(e) => onValue(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(fieldId, help, error)}
-        className={cx(controlClass, "py-2 leading-normal")}
+        className={cx(controlClass, "py-2.5 leading-relaxed")}
         {...props}
       />
     </FieldShell>
@@ -164,7 +168,7 @@ export function SelectInput({ label, help, error, required, className, value, on
           onChange={(e) => onValue(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, help, error)}
-          className={cx(controlClass, "min-h-11 appearance-none py-2 pr-9")}
+          className={cx(controlClass, "min-h-11 appearance-none py-2 pr-10")}
           {...props}
         >
           {emptyLabel === undefined ? null : <option value="">{emptyLabel}</option>}
@@ -174,8 +178,8 @@ export function SelectInput({ label, help, error, required, className, value, on
             </option>
           ))}
         </select>
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2">
-          <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" strokeWidth="2" />
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted">
+          <path d="M4 6.5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
     </FieldShell>
@@ -204,7 +208,7 @@ export function Toggle({
   return (
     <div className={cx("flex flex-col gap-1", className)} data-field-id={id}>
       <label htmlFor={id} className={cx("flex items-start gap-3", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
-        <span className="relative mt-0.5 inline-flex shrink-0">
+        <span className="relative mt-px inline-flex shrink-0">
           <input
             id={id}
             type="checkbox"
@@ -217,15 +221,15 @@ export function Toggle({
           />
           <span
             aria-hidden="true"
-            className="flex h-6 w-11 items-center rounded-node border-[1.5px] border-control bg-mist px-0.5 transition-colors peer-checked:border-teal-ink peer-checked:bg-teal peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-night peer-disabled:opacity-60 [&>span]:transition-transform peer-checked:[&>span]:translate-x-5"
+            className="flex h-6 w-11 items-center rounded-node border border-control/85 bg-mist px-0.5 transition-colors peer-checked:border-teal-ink peer-checked:bg-teal-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-ink peer-disabled:opacity-60 [&>span]:transition-transform peer-checked:[&>span]:translate-x-5"
           >
-            <span className="size-4 rounded-node bg-surface ring-1 ring-night" />
+            <span className="size-4.5 rounded-node bg-surface shadow-[0_1px_2px_rgb(22_17_56/0.3)]" />
           </span>
         </span>
         <span className="flex flex-col">
-          <span className="font-semibold leading-snug">{label}</span>
+          <span className="text-step--1 leading-snug font-semibold">{label}</span>
           {help ? (
-            <span id={`${id}-help`} className="text-step--1 text-muted">
+            <span id={`${id}-help`} className="mt-0.5 text-[0.8125rem] leading-snug text-muted">
               {help}
             </span>
           ) : null}
@@ -256,17 +260,17 @@ export function CheckboxGroup({
   const id = useId();
   return (
     <FieldShell id={id} as="fieldset" label={label} help={help} error={error}>
-      <div className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
         {options.map((o) => {
           const checked = value.includes(o.value);
           return (
-            <label key={o.value} className="flex min-h-9 items-start gap-2.5">
+            <label key={o.value} className="flex min-h-10 items-center gap-2.5 text-step-0">
               <input
                 type="checkbox"
                 checked={checked}
                 disabled={disabled}
                 onChange={() => onValue(checked ? value.filter((v) => v !== o.value) : [...value, o.value])}
-                className="mt-1 size-5 shrink-0 accent-night"
+                className="size-[1.125rem] shrink-0 accent-teal-ink"
               />
               <span>{o.label}</span>
             </label>

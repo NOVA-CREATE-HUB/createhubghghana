@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui/cx";
-import { Btn } from "../ui";
+import { Spinner } from "../ui";
 
 const DESKTOP_WIDTH = 1280;
 const PHONE_WIDTH = 390;
@@ -16,7 +16,18 @@ export function previewUrl(path: string, nonce = 0) {
  * the form. It reloads after each autosave and keeps its scroll position.
  * "Desktop" renders a 1280px-wide page scaled to fit; "Phone" a 390px page.
  */
-export function PreviewPane({ path, nonce, className }: { path: string; nonce: number; className?: string }) {
+export function PreviewPane({
+  path,
+  nonce,
+  className,
+  framed = true,
+}: {
+  path: string;
+  nonce: number;
+  className?: string;
+  /** False inside the phone dialog, which has its own frame and "Preview" title. */
+  framed?: boolean;
+}) {
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [box, setBox] = useState({ width: 0, height: 0 });
   const [bump, setBump] = useState(0);
@@ -58,30 +69,60 @@ export function PreviewPane({ path, nonce, className }: { path: string; nonce: n
   const frameHeight = scale ? box.height / scale : box.height;
 
   return (
-    <section aria-label="Preview" className={cx("flex min-h-0 flex-col border border-line bg-surface", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
+    <section
+      aria-label="Preview"
+      className={cx("flex min-h-0 flex-col overflow-hidden bg-surface", framed && "rounded-[16px] border border-line", className)}
+    >
+      <div className={cx("flex flex-wrap items-center justify-between gap-2 py-2", framed ? "border-b border-line pr-2 pl-5" : "pb-2")}>
         <p className="flex items-center gap-2 text-step--1 font-semibold">
-          Preview of your draft
-          {loading ? <span className="font-normal text-muted">Updating…</span> : null}
+          {framed ? "Preview of your draft" : <span className="text-muted">Your draft</span>}
+          {loading ? (
+            <span className="flex items-center gap-1 font-normal text-muted">
+              <Spinner className="size-3" />
+              Updating…
+            </span>
+          ) : null}
         </p>
-        <div className="flex flex-wrap items-center gap-1">
-          <div role="group" aria-label="Preview width" className="flex gap-1">
-            <Btn size="sm" variant={device === "desktop" ? "primary" : "secondary"} aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>
-              Desktop
-            </Btn>
-            <Btn size="sm" variant={device === "phone" ? "primary" : "secondary"} aria-pressed={device === "phone"} onClick={() => setDevice("phone")}>
-              Phone
-            </Btn>
+        <div className="flex items-center gap-1">
+          <div role="group" aria-label="Preview width" className="inline-flex rounded-control border border-line bg-paper p-0.5">
+            {(["desktop", "phone"] as const).map((d) => (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={device === d}
+                onClick={() => setDevice(d)}
+                className="h-7 rounded-[6px] px-2.5 text-[0.8125rem] font-semibold text-muted transition-colors duration-(--dur-feedback) hover:text-night aria-pressed:bg-surface aria-pressed:text-night aria-pressed:shadow-[0_1px_2px_rgb(22_17_56/0.12)]"
+              >
+                {d === "desktop" ? "Desktop" : "Phone"}
+              </button>
+            ))}
           </div>
-          <Btn size="sm" variant="quiet" onClick={() => setBump((b) => b + 1)}>
-            Reload
-          </Btn>
-          <a href={previewUrl(path, nonce)} target="_blank" rel="noreferrer" className="px-1 text-step--1 font-semibold text-teal-ink underline underline-offset-2">
-            Open in new tab
+          <button
+            type="button"
+            aria-label="Reload"
+            title="Reload"
+            onClick={() => setBump((b) => b + 1)}
+            className="inline-flex size-8 items-center justify-center rounded-[6px] text-muted hover:bg-(--cms-hover) hover:text-night"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+              <path d="M13 8a5 5 0 11-1.5-3.6M13 2.5v2.5h-2.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <a
+            href={previewUrl(path, nonce)}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open in new tab"
+            title="Open in new tab"
+            className="inline-flex size-8 items-center justify-center rounded-[6px] text-muted hover:bg-(--cms-hover) hover:text-night"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+              <path d="M9.5 2.5h4v4M13.5 2.5L8 8M6.5 3.5h-3v9h9v-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </a>
         </div>
       </div>
-      <div ref={wrapRef} className="relative min-h-0 flex-1 overflow-hidden bg-mist">
+      <div ref={wrapRef} className={cx("relative min-h-0 flex-1 overflow-hidden bg-mist", !framed && "rounded-control border border-line")}>
         {box.width ? (
           <iframe
             ref={frameRef}

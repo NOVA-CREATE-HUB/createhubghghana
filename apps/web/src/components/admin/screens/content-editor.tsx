@@ -11,13 +11,17 @@ import {
 } from "@create/contract";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { cx } from "@/components/ui/cx";
 import { ApiClientError, contentApi, messageOf } from "@/lib/api-client";
 import { useConfirm } from "../dialog";
 import {
+  CardRow,
   ConflictDialog,
+  DisclosureCard,
+  EditorBar,
   focusField,
   MoreMenu,
-  PublishChecklist,
+  PublishCard,
   PublishedBanner,
   RevisionsDialog,
   SaveIndicator,
@@ -26,17 +30,18 @@ import {
   type PublishOutcome,
 } from "../editor/editor-chrome";
 import { EditorLayout, SITE_HOST, usePublishIssues } from "../editor/editor-layout";
+import { CONTENT_SECTION_BREAKS, FormSections, splitSections } from "../editor/sections";
 import { useAutosave, type SaveResult } from "../editor/use-autosave";
-import { Toggle } from "../fields";
+import { FieldError, Toggle } from "../fields";
 import { CONTENT_CONFIG } from "../form/content-specs";
 import { Fields } from "../form/renderer";
-import type { Json } from "../form/spec";
+import type { FieldSpec, Json } from "../form/spec";
 import { invalidateRefs } from "../reference-picker";
 import { useResource } from "../use-resource";
 import { useSession, WHY_NOT } from "../session";
 import { useNavigationGuard } from "../shell";
 import { useToast } from "../toast";
-import { Btn, ErrorBlock, LoadingBlock, Notice, Panel, StatusPill } from "../ui";
+import { ErrorBlock, LoadingBlock, Notice } from "../ui";
 import { isContentType, NotFoundType } from "./content-list";
 
 type Doc = { draft: Json; slug: string; isDemo: boolean };
@@ -131,6 +136,10 @@ function ContentEditor({ type, detail }: { type: ContentType; detail: ContentDet
   const loadRevisions = useCallback(() => contentApi.revisions(type, detail.id).then((r) => r.items), [type, detail.id]);
   useNavigationGuard(canEdit ? guard : null);
 
+  const { sections, aside: asideSpecs } = useMemo(
+    () => splitSections(config.fields, { breaks: CONTENT_SECTION_BREAKS[type], aside: ["seo"] }),
+    [config.fields, type],
+  );
   const publishSchema = useMemo(() => contentSchema(type, "publish"), [type]);
   const issues = usePublishIssues(publishSchema, doc.draft, config.fields);
   const title = String(doc.draft.title ?? "");
@@ -282,7 +291,7 @@ function ContentEditor({ type, detail }: { type: ContentType; detail: ContentDet
 
   const bar = (previewToggle: ReactNode) => (
     <EditorBar
-      back={{ href: `/admin/content/${type}`, label: `All ${labels.plural.toLowerCase()}` }}
+      back={{ href: `/admin/content/${type}`, label: labels.plural }}
       title={title || `Untitled ${labels.singular.toLowerCase()}`}
       status={meta.status}
       indicator={
@@ -299,44 +308,53 @@ function ContentEditor({ type, detail }: { type: ContentType; detail: ContentDet
     />
   );
 
+  const aside = (
+    <ContentAside
+      type={type}
+      draft={doc.draft}
+      onDraft={onDraft}
+      seoSpecs={asideSpecs}
+      errors={errors}
+      readOnly={readOnly}
+      publish={{ live: isLive, publishedAt: meta.publishedAt, livePath: publicPath, issues, reason: publishReason }}
+      webAddress={
+        config.routable ? (
+          <WebAddress
+            prefix={config.previewPath("").replace(/\/$/, "/")}
+            slug={doc.slug}
+            onSlug={onSlug}
+            auto={slugAuto}
+            onAuto={onAutoSlug}
+            error={errors.slug ?? null}
+            readOnly={lockLive}
+            live={isLive}
+          />
+        ) : null
+      }
+      sample={
+        <Toggle
+          label="Sample content"
+          help="Shows a “Sample content” marker on the site."
+          checked={doc.isDemo}
+          onChecked={(isDemo) => setDoc((d) => ({ ...d, isDemo }))}
+          disabled={lockLive}
+        />
+      }
+    />
+  );
+
   return (
     <>
       <EditorLayout
         bar={bar}
+        aside={aside}
         previewPath={previewPath}
         previewNonce={nonce}
         banner={outcome ? <PublishedBanner outcome={outcome} onDismiss={() => setOutcome(null)} /> : null}
       >
         {readOnly ? <ReadOnlyNotice archived={detail.status === "archived"} /> : null}
         {autosave.error && autosave.state === "error" ? <SaveErrorNotice message={autosave.error} onRetry={() => void autosave.retry()} /> : null}
-
-        <PublishingPanel
-          publishReason={publishReason}
-          issues={issues}
-          webAddress={
-            config.routable ? (
-              <WebAddress
-                prefix={config.previewPath("").replace(/\/$/, "/")}
-                slug={doc.slug}
-                onSlug={onSlug}
-                auto={slugAuto}
-                onAuto={onAutoSlug}
-                error={errors.slug ?? null}
-                readOnly={lockLive}
-                live={isLive}
-                livePath={publicPath}
-              />
-            ) : null
-          }
-          isDemo={doc.isDemo}
-          onDemo={(isDemo) => setDoc((d) => ({ ...d, isDemo }))}
-          locked={lockLive}
-        />
-
-        <div className="flex flex-col gap-6 pb-10">
-          <Fields specs={config.fields} value={doc.draft} onChange={onDraft} errors={errors} readOnly={readOnly} />
-          {config.routable ? <ItemLinkPreview draft={doc.draft} host={`${SITE_HOST}${publicPath ?? ""}`} /> : null}
-        </div>
+        <FormSections sections={sections} value={doc.draft} onChange={onDraft} errors={errors} readOnly={readOnly} />
       </EditorLayout>
 
       <ConflictDialog
@@ -373,6 +391,39 @@ function ContentEditor({ type, detail }: { type: ContentType; detail: ContentDet
   );
 }
 
+/** The side panel: publishing state, web address, sample flag, then Search and sharing (collapsed). */
+function ContentAside(props: {
+  type: ContentType;
+  draft: Json;
+  onDraft: (draft: Json) => void;
+  seoSpecs: FieldSpec[];
+  errors: Record<string, string>;
+  readOnly: boolean;
+  publish: Omit<Parameters<typeof PublishCard>[0], "children">;
+  webAddress: ReactNode;
+  sample: ReactNode;
+}) {
+  const config = CONTENT_CONFIG[props.type];
+  const publicPath = props.publish.livePath ?? "";
+  const seoOpen = Object.keys(props.errors).some((k) => k.startsWith("seo."));
+  return (
+    <>
+      <PublishCard {...props.publish}>
+        {props.webAddress ? <CardRow>{props.webAddress}</CardRow> : null}
+        <CardRow>{props.sample}</CardRow>
+      </PublishCard>
+      {props.seoSpecs.length || config.routable ? (
+        <DisclosureCard title="Search and sharing" summary="Optional" forceOpen={seoOpen}>
+          <div className="flex flex-col gap-4">
+            <Fields specs={props.seoSpecs} value={props.draft} onChange={props.onDraft} errors={props.errors} readOnly={props.readOnly} bare />
+            {config.routable ? <ItemLinkPreview draft={props.draft} host={`${SITE_HOST}${publicPath}`} /> : null}
+          </div>
+        </DisclosureCard>
+      ) : null}
+    </>
+  );
+}
+
 /** Why the Publish button is unavailable, worded for the person's role; undefined when they can publish. */
 function publishBlock(canPublish: boolean, canEdit: boolean): string | undefined {
   if (canPublish) return undefined;
@@ -401,32 +452,6 @@ function contentMenuActions(opts: {
   ];
 }
 
-function PublishingPanel(props: {
-  publishReason: string | undefined;
-  issues: Parameters<typeof PublishChecklist>[0]["issues"];
-  webAddress: ReactNode;
-  isDemo: boolean;
-  onDemo: (isDemo: boolean) => void;
-  locked: boolean;
-}) {
-  return (
-    <Panel title="Publishing" className="mb-5">
-      <div className="flex flex-col gap-4">
-        {props.publishReason ? <p className="hidden text-step--1 text-muted xl:block">{props.publishReason}</p> : null}
-        <PublishChecklist issues={props.issues} />
-        {props.webAddress}
-        <Toggle
-          label="Sample content"
-          help="Mark anything that isn't real yet. The site shows a “Sample content” marker on it."
-          checked={props.isDemo}
-          onChecked={props.onDemo}
-          disabled={props.locked}
-        />
-      </div>
-    </Panel>
-  );
-}
-
 /** Validation errors highlight fields and jump to the first one; anything else is a toast. */
 export function reportActionError(e: unknown, setFieldErrors: (f: Record<string, string>) => void, showError: (m: string) => void) {
   if (e instanceof ApiClientError && e.isValidation) {
@@ -442,14 +467,14 @@ export function reportActionError(e: unknown, setFieldErrors: (f: Record<string,
 const ARCHIVED_NOTE = "This item is archived. Restore it from the archive to edit it.";
 
 function ReadOnlyNotice({ archived }: { archived: boolean }) {
-  return <Notice className="mb-4">{archived ? ARCHIVED_NOTE : WHY_NOT.viewOnly}</Notice>;
+  return <Notice>{archived ? ARCHIVED_NOTE : WHY_NOT.viewOnly}</Notice>;
 }
 
 export function SaveErrorNotice({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <Notice tone="error" className="mb-4">
+    <Notice tone="error">
       <p className="font-semibold">Couldn&apos;t save: {message}</p>
-      <p>Your changes are still here. Fix any highlighted fields or check your connection, then press Retry.</p>
+      <p>Your changes are still here. Fix the highlighted fields or check your connection, then retry.</p>
       <button type="button" className="mt-1 text-teal-ink underline underline-offset-2" onClick={onRetry}>
         Retry saving
       </button>
@@ -461,90 +486,12 @@ function ItemLinkPreview({ draft, host }: { draft: Json; host: string }) {
   const seo = (draft.seo ?? {}) as Json;
   const pick = (...values: unknown[]) => values.find((v) => typeof v === "string" && v.length > 0) as string | undefined;
   return (
-    <Panel title="Link preview">
-      <div className="max-w-md">
-        <SharePreview
-          title={pick(seo.title, draft.title) ?? ""}
-          description={pick(seo.description, draft.summary) ?? ""}
-          imageId={pick(seo.ogImageMediaId, draft.heroMediaId, draft.coverMediaId) ?? null}
-          host={host}
-        />
-      </div>
-    </Panel>
-  );
-}
-
-export function EditorBar({
-  back,
-  title,
-  status,
-  indicator,
-  previewToggle,
-  onSave,
-  saving,
-  onPublish,
-  publishing,
-  publishLabel,
-  publishBlockedReason,
-  menu,
-  description,
-}: {
-  back?: { href: string; label: string };
-  title: string;
-  status: ContentStatus;
-  indicator: ReactNode;
-  previewToggle: ReactNode;
-  onSave?: () => void;
-  saving: boolean;
-  onPublish?: () => void;
-  publishing: boolean;
-  publishLabel: string;
-  publishBlockedReason?: string;
-  menu?: ReactNode;
-  description?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
-      <div className="min-w-0">
-        {back ? (
-          <a href={back.href} className="text-step--1 text-teal-ink underline underline-offset-2">
-            {back.label}
-          </a>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="truncate font-display text-[1.5rem] leading-tight font-bold">{title}</h1>
-          <StatusPill status={status} />
-          {indicator}
-        </div>
-        {description ? <p className="text-step--1 text-muted">{description}</p> : null}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {previewToggle}
-        {onSave ? (
-          <Btn onClick={onSave} loading={saving}>
-            Save draft
-          </Btn>
-        ) : null}
-        {onPublish ? (
-          <Btn
-            variant="primary"
-            onClick={() => (publishBlockedReason ? undefined : onPublish())}
-            aria-disabled={publishBlockedReason ? true : undefined}
-            aria-describedby={publishBlockedReason ? "publish-why" : undefined}
-            loading={publishing}
-            title={publishBlockedReason}
-          >
-            {publishLabel}
-          </Btn>
-        ) : null}
-        {menu}
-      </div>
-      {publishBlockedReason ? (
-        <p id="publish-why" className="text-step--1 text-muted xl:hidden">
-          {publishBlockedReason}
-        </p>
-      ) : null}
-    </div>
+    <SharePreview
+      title={pick(seo.title, draft.title) ?? ""}
+      description={pick(seo.description, draft.summary) ?? ""}
+      imageId={pick(seo.ogImageMediaId, draft.heroMediaId, draft.coverMediaId) ?? null}
+      host={host}
+    />
   );
 }
 
@@ -557,7 +504,6 @@ function WebAddress({
   error,
   readOnly,
   live,
-  livePath,
 }: {
   prefix: string;
   slug: string;
@@ -567,19 +513,30 @@ function WebAddress({
   error: string | null;
   readOnly: boolean;
   live: boolean;
-  livePath: string | null;
 }) {
+  let help: string | null = null;
+  if (live && !readOnly) help = "Changing it breaks links people have already shared.";
+  else if (auto && !readOnly) help = "Follows the title until you edit it.";
   return (
-    <div className="flex flex-col gap-1.5" data-path="slug">
-      <label htmlFor="slug-input" className="font-semibold">
-        Web address
-      </label>
-      <p id="slug-help" className="-mt-0.5 text-step--1 text-muted">
-        The end of the page&apos;s link. Lowercase letters, numbers and hyphens.{" "}
-        {auto ? "It follows the title until you change it." : null}
-      </p>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1.5 rounded-control border-[1.5px] border-control bg-surface px-3 py-1.5 focus-within:border-night">
-        <span className="text-step--1 text-muted">
+    <div className="flex flex-col gap-2" data-path="slug">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor="slug-input" className="text-step--1 font-semibold">
+          Web address
+        </label>
+        {!auto && !readOnly ? (
+          <button type="button" onClick={onAuto} className="rounded-[4px] text-[0.8125rem] font-semibold text-teal-ink underline underline-offset-2">
+            Match the title
+          </button>
+        ) : null}
+      </div>
+      <div
+        className={cx(
+          "flex min-w-0 flex-col rounded-control border bg-surface px-3.5 py-2 focus-within:border-teal-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-(--focus-color)",
+          error ? "border-danger" : "border-control/85 hover:border-control",
+          readOnly && "bg-paper",
+        )}
+      >
+        <span aria-hidden="true" className="truncate text-[0.8125rem] leading-snug text-muted">
           {SITE_HOST}
           {prefix}
         </span>
@@ -589,31 +546,17 @@ function WebAddress({
           readOnly={readOnly}
           onChange={(e) => onSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))}
           aria-invalid={error ? true : undefined}
-          aria-describedby={`slug-help${error ? " slug-error" : ""}`}
-          className="min-h-9 min-w-[8rem] flex-1 bg-transparent font-semibold outline-none"
+          aria-describedby={[help ? "slug-help" : "", error ? "slug-error" : ""].filter(Boolean).join(" ") || undefined}
+          className="min-w-0 bg-transparent text-step-0 leading-7 font-semibold outline-none focus-visible:outline-none"
           spellCheck={false}
           autoCapitalize="none"
         />
       </div>
-      {error ? (
-        <p id="slug-error" className="text-step--1 font-semibold text-danger">
-          {error}
+      {error ? <FieldError id="slug-error" message={error} /> : null}
+      {help ? (
+        <p id="slug-help" className="text-[0.8125rem] leading-snug text-muted">
+          {help}
         </p>
-      ) : null}
-      <div className="flex flex-wrap gap-x-4 text-step--1">
-        {!auto && !readOnly ? (
-          <button type="button" onClick={onAuto} className="text-teal-ink underline underline-offset-2">
-            Make it match the title
-          </button>
-        ) : null}
-        {live && livePath ? (
-          <a href={`/preview/disable?path=${encodeURIComponent(livePath)}`} target="_blank" rel="noreferrer" className="text-teal-ink underline underline-offset-2">
-            Open the live page<span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ) : null}
-      </div>
-      {live && !readOnly ? (
-        <p className="text-step--1 text-muted">Changing the address of a live page breaks links people have already shared.</p>
       ) : null}
     </div>
   );

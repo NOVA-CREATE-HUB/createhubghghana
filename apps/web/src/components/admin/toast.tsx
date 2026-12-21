@@ -45,30 +45,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed inset-x-3 bottom-3 z-[60] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:items-end"
+        className="pointer-events-none fixed inset-x-3 bottom-3 z-[60] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:items-end"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role={toast.tone === "error" ? "alert" : "status"}
             className={cx(
-              "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-panel border px-4 py-3 shadow-float sm:w-auto",
-              toast.tone === "error" ? "border-danger bg-surface text-night" : "border-night bg-night text-paper on-night",
+              "pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-panel border py-3 pr-2 pl-4 shadow-float sm:w-auto",
+              toast.tone === "error" ? "border-danger/40 bg-surface text-night" : "border-night bg-night text-paper on-night",
             )}
           >
             <span
               aria-hidden="true"
               className={cx(
-                "mt-1.5 size-2.5 shrink-0 rounded-node",
+                "mt-[0.55rem] size-2 shrink-0 rounded-node",
                 toast.tone === "error" ? "bg-danger" : "bg-teal",
               )}
             />
-            <p className="flex-1 text-step--1 font-semibold">
+            <p className="flex-1 py-0.5 text-step-0 font-medium">
               {toast.message}
               {toast.action ? (
                 <>
                   {" "}
-                  <a href={toast.action.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                  <a href={toast.action.href} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
                     {toast.action.label}
                   </a>
                 </>
@@ -77,9 +77,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
-              className="-mr-1 rounded-control px-1.5 text-step--1 underline-offset-2 hover:underline"
+              aria-label="Dismiss"
+              className={cx(
+                "inline-flex size-8 shrink-0 items-center justify-center rounded-full",
+                toast.tone === "error" ? "text-muted hover:bg-(--cms-hover) hover:text-night" : "text-on-night-muted hover:bg-night-hover hover:text-paper",
+              )}
             >
-              Dismiss
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+              </svg>
             </button>
           </div>
         ))}

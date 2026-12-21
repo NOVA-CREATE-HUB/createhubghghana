@@ -81,13 +81,12 @@ export function LocationField({
   };
 
   return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="font-semibold">
-        {label} <span className="font-normal text-muted">(required to publish)</span>
+    <fieldset className="@container flex min-w-0 flex-col gap-2">
+      <legend className="mb-1 text-step--1 font-semibold">
+        {label} <span className="text-[0.8125rem] font-normal text-muted">(required to publish)</span>
       </legend>
-      {help ? <p className="-mt-1 text-step--1 text-muted">{help}</p> : null}
-      <div className="grid gap-4 md:grid-cols-[minmax(0,15rem)_1fr]">
-        <div className="relative mx-auto w-full max-w-[15rem]">
+      <div className="grid gap-4 @min-[32rem]:grid-cols-[minmax(0,12.5rem)_1fr]">
+        <div className="relative mx-auto w-full max-w-[12.5rem]">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${GHANA_VIEWBOX.width} ${GHANA_VIEWBOX.height}`}
@@ -97,34 +96,37 @@ export function LocationField({
             tabIndex={readOnly ? -1 : 0}
             onClick={onClick}
             onKeyDown={onKey}
-            className="w-full cursor-crosshair rounded-panel border border-line bg-surface"
+            className="w-full cursor-crosshair rounded-control border border-line bg-paper"
           >
-            <path d={GHANA_PATH} fill="var(--color-mist)" stroke="var(--color-night)" strokeWidth="2" />
+            <path d={GHANA_PATH} fill="var(--color-surface)" stroke="var(--color-night)" strokeWidth="2" />
             {pin ? (
               <g transform={`translate(${pin.x} ${pin.y})`}>
                 <circle r="22" fill="var(--color-sika)" stroke="var(--color-night)" strokeWidth="6" />
               </g>
             ) : null}
           </svg>
-          <p id={hintId} className="mt-1 text-center text-step--1 text-muted" aria-live="polite">
+          <p id={hintId} className="mt-1 text-center text-[0.8125rem] text-muted tabular-nums" aria-live="polite">
             {hasPin ? `Pin at ${value.lat}, ${value.lng}` : "No pin yet"}
           </p>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3">
+          {help ? <p className="text-[0.8125rem] text-muted">{help}</p> : null}
           {readOnly ? null : (
-            <div className="flex flex-wrap items-end gap-2">
-              <SelectInput
-                label="Find a town"
-                help="Drops the pin on the town centre. Then click the map to move it to the school."
-                className="min-w-[12rem] flex-1"
-                value={town}
-                onValue={setTown}
-                options={GHANA_TOWNS.map((t) => ({ value: t.name, label: `${t.name}, ${t.region}` }))}
-                emptyLabel="Choose a town"
-              />
-              <Btn onClick={useTown} disabled={!town}>
-                Place pin
-              </Btn>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-end gap-2">
+                <SelectInput
+                  label="Find a town"
+                  className="min-w-0 flex-1"
+                  value={town}
+                  onValue={setTown}
+                  options={GHANA_TOWNS.map((t) => ({ value: t.name, label: `${t.name}, ${t.region}` }))}
+                  emptyLabel="Choose a town"
+                />
+                <Btn onClick={useTown} disabled={!town}>
+                  Place pin
+                </Btn>
+              </div>
+              <p className="text-[0.8125rem] text-muted">Drops the pin on the town. Then click the map, or use the arrow keys, to fine-tune.</p>
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">

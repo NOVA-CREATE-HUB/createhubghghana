@@ -5,14 +5,18 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { ApiClientError, messageOf, singletonApi } from "@/lib/api-client";
 import {
   ConflictDialog,
+  DisclosureCard,
+  EditorBar,
   focusField,
-  PublishChecklist,
+  MoreMenu,
+  PublishCard,
   PublishedBanner,
   RevisionsDialog,
   SaveIndicator,
   type PublishOutcome,
 } from "../editor/editor-chrome";
 import { EditorLayout, usePublishIssues } from "../editor/editor-layout";
+import { FormSections, splitSections } from "../editor/sections";
 import { useAutosave, type SaveResult } from "../editor/use-autosave";
 import { Fields } from "../form/renderer";
 import type { FieldSpec, Json } from "../form/spec";
@@ -20,18 +24,21 @@ import { useSession, WHY_NOT } from "../session";
 import { useNavigationGuard } from "../shell";
 import { useToast } from "../toast";
 import { useResource } from "../use-resource";
-import { EditorBar, SaveErrorNotice } from "./content-editor";
-import { Btn, ErrorBlock, LoadingBlock, Notice, Panel } from "../ui";
+import { SaveErrorNotice } from "./content-editor";
+import { ErrorBlock, LoadingBlock } from "../ui";
 
 type Props = {
   singletonKey: SingletonKey;
   title: string;
-  description: string;
   fields: FieldSpec[];
   previewPath: string;
-  /** Extra panel below the form, given the current draft. */
+  /** Extra card in the side panel, given the current draft. */
   extra?: (draft: Json) => ReactNode;
   normalise?: (draft: Json) => Json;
+  /** Field keys that start a new titled card, e.g. { orgName: "Organisation" }. */
+  breaks?: Record<string, string>;
+  /** Top-level groups shown in the side panel as a collapsed card (Search and sharing). */
+  aside?: string[];
 };
 
 export function SingletonEditorScreen(props: Props) {
@@ -48,7 +55,7 @@ const EDIT_CAP = {
   site_settings: "singleton.editSettings",
 } as const;
 
-function SingletonEditor({ singletonKey, title, description, fields, previewPath, extra, normalise, detail }: Props & { detail: SingletonDetail }) {
+function SingletonEditor({ singletonKey, title, fields, previewPath, extra, normalise, breaks, aside: asideKeys, detail }: Props & { detail: SingletonDetail }) {
   const { can } = useSession();
   const toast = useToast();
   const canEdit = can(EDIT_CAP[singletonKey]);
@@ -79,6 +86,7 @@ function SingletonEditor({ singletonKey, title, description, fields, previewPath
 
   const schema = useMemo(() => singletonSchema(singletonKey, "publish"), [singletonKey]);
   const issues = usePublishIssues(schema, doc, fields);
+  const { sections, aside: asideSpecs } = useMemo(() => splitSections(fields, { breaks, aside: asideKeys }), [fields, breaks, asideKeys]);
 
   const reload = async () => {
     const fresh = await singletonApi.get(singletonKey);
@@ -125,46 +133,50 @@ function SingletonEditor({ singletonKey, title, description, fields, previewPath
   const bar = (toggle: ReactNode) => (
     <EditorBar
       title={title}
-      description={description}
       status={status}
       indicator={
         <SaveIndicator state={autosave.state} lastSavedAt={autosave.lastSavedAt} error={autosave.error} onRetry={() => void autosave.retry()} readOnly={readOnly} />
       }
-      previewToggle={
-        <>
-          {toggle}
-          <Btn onClick={() => setRevisionsOpen(true)}>Versions</Btn>
-        </>
-      }
+      previewToggle={toggle}
       onSave={canEdit ? () => void saveDraft() : undefined}
       saving={busy === "save"}
       onPublish={() => void publish()}
       publishing={busy === "publish"}
       publishLabel={status === "changed" ? "Publish changes" : "Publish"}
       publishBlockedReason={reason}
+      menu={<MoreMenu actions={[{ label: "Published versions", onSelect: () => setRevisionsOpen(true) }]} />}
     />
+  );
+
+  const errors = autosave.fieldErrors;
+  const live = status === "published" || status === "changed";
+  const aside = (
+    <>
+      <PublishCard live={live} livePath={previewPath} issues={issues} reason={reason} />
+      {asideSpecs.length ? (
+        <DisclosureCard
+          title="Search and sharing"
+          summary="Optional"
+          forceOpen={Object.keys(errors).some((k) => asideSpecs.some((s) => k.startsWith(`${s.key}.`)))}
+        >
+          <Fields specs={asideSpecs} value={doc} onChange={(next) => setDoc(next)} errors={errors} readOnly={readOnly} bare />
+        </DisclosureCard>
+      ) : null}
+      {extra?.(doc)}
+    </>
   );
 
   return (
     <>
       <EditorLayout
         bar={bar}
+        aside={aside}
         previewPath={previewPath}
         previewNonce={nonce}
         banner={outcome ? <PublishedBanner outcome={outcome} onDismiss={() => setOutcome(null)} /> : null}
       >
-        {reason ? <Notice className="mb-4">{reason}</Notice> : null}
         {autosave.state === "error" && autosave.error ? <SaveErrorNotice message={autosave.error} onRetry={() => void autosave.retry()} /> : null}
-        <Panel title="Publishing" className="mb-5">
-          <PublishChecklist issues={issues} />
-          <p className="mt-2 text-step--1 text-muted">
-            Changes save as a draft automatically and show in the preview. Visitors see them only after you publish.
-          </p>
-        </Panel>
-        <div className="flex flex-col gap-6 pb-10">
-          <Fields specs={fields} value={doc} onChange={(next) => setDoc(next)} errors={autosave.fieldErrors} readOnly={readOnly} />
-          {extra?.(doc)}
-        </div>
+        <FormSections sections={sections} value={doc} onChange={(next) => setDoc(next)} errors={errors} readOnly={readOnly} />
       </EditorLayout>
       <ConflictDialog conflict={autosave.conflict} onReload={() => void reload()} onKeepMine={() => void autosave.keepMine()} />
       <RevisionsDialog

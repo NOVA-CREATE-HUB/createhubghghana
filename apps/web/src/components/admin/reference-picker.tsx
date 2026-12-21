@@ -4,6 +4,7 @@ import { CONTENT_TYPE_LABELS, type ContentSummary, type ContentType } from "@cre
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { contentApi } from "@/lib/api-client";
 import { FieldShell, SelectInput } from "./fields";
+import { IconBtn } from "./editor/controls";
 import { Btn, StatusPill } from "./ui";
 
 const cache = new Map<ContentType, Promise<ContentSummary[]>>();
@@ -123,47 +124,41 @@ export function ReferenceListField({
   return (
     <FieldShell id={id} as="fieldset" label={label} help={help} error={error}>
       {value.length ? (
-        <ol className="flex flex-col border border-line bg-surface">
+        <ol className="flex flex-col rounded-[12px] border border-line bg-surface">
           {value.map((refId, i) => {
             const item = byId.get(refId);
             const title = item?.title || (items ? "Item no longer exists" : "Loading…");
             return (
-              <li key={refId} className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 last:border-b-0">
-                <span className="w-5 text-step--1 font-semibold text-muted">{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate font-semibold">{title}</span>
-                {item ? <StatusPill status={item.status} /> : null}
+              <li key={refId} className="flex min-h-14 items-center gap-3 border-b border-line py-1.5 pr-2 pl-4 last:border-b-0">
+                <span aria-hidden="true" className="w-4 text-[0.8125rem] font-semibold text-muted tabular-nums">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-step-0 font-semibold">{title}</span>
+                {item ? <StatusPill status={item.status} className="hidden sm:inline-flex" /> : null}
                 {readOnly ? null : (
-                  <span className="flex gap-1">
-                    <Btn size="sm" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move ${title} up`}>
-                      Up
-                    </Btn>
-                    <Btn size="sm" onClick={() => move(i, i + 1)} disabled={i === value.length - 1} aria-label={`Move ${title} down`}>
-                      Down
-                    </Btn>
-                    <Btn size="sm" variant="quiet" onClick={() => onValue(value.filter((v) => v !== refId))} aria-label={`Remove ${title}`}>
-                      Remove
-                    </Btn>
+                  <span className="flex shrink-0">
+                    <IconBtn icon="up" label={`Move ${title} up`} onClick={() => move(i, i - 1)} disabled={i === 0} />
+                    <IconBtn icon="down" label={`Move ${title} down`} onClick={() => move(i, i + 1)} disabled={i === value.length - 1} />
+                    <IconBtn icon="remove" danger label={`Remove ${title}`} onClick={() => onValue(value.filter((v) => v !== refId))} />
                   </span>
                 )}
               </li>
             );
           })}
         </ol>
-      ) : (
-        <p className="text-step--1 text-muted">None chosen yet.</p>
-      )}
+      ) : null}
+      {!value.length && readOnly ? <p className="text-step--1 text-muted">None chosen.</p> : null}
       {readOnly || value.length >= max ? null : (
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex items-end gap-2">
           <SelectInput
             label={<span className="sr-only">Add {article} {noun}</span>}
-            className="min-w-[14rem] flex-1"
+            className="min-w-0 flex-1"
             value={adding}
             onValue={setAdding}
             options={available.map((i) => ({ value: i.id, label: optionLabel(i) }))}
             emptyLabel={`Choose ${article} ${noun} to add`}
           />
           <Btn
-            size="md"
             disabled={!adding}
             onClick={() => {
               if (adding) onValue([...value, adding]);

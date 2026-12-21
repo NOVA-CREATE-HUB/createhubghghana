@@ -5,7 +5,7 @@ import { useId, useState, type ReactNode } from "react";
 import { mediaApi, messageOf } from "@/lib/api-client";
 import { Dialog } from "../dialog";
 import { FieldError, FieldShell, TextArea } from "../fields";
-import { Btn, Notice } from "../ui";
+import { Btn } from "../ui";
 import { MediaBrowser } from "./media-browser";
 import { ALT_WHY, KIND_LABELS, MediaThumb, needsAlt, rememberMedia, useMediaItem } from "./media-shared";
 
@@ -92,21 +92,27 @@ function AltPrompt({ media, onCancel, onSaved }: { media: Media; onCancel: () =>
   };
 
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(0,18rem)_1fr]">
-      <div className="aspect-[4/3] overflow-hidden border border-line bg-mist">
-        <MediaThumb media={media} className="object-contain" />
+    <div className="grid gap-6 md:grid-cols-[minmax(0,18rem)_1fr]">
+      <div className="flex flex-col gap-3">
+        <div className="aspect-square overflow-hidden rounded-[12px] border border-[#E4E1D8] bg-surface">
+          <MediaThumb media={media} fit="contain" />
+        </div>
+        <p className="truncate text-[15px] font-semibold">{media.originalFilename}</p>
       </div>
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
       >
-        <Notice tone="warn">
-          <p className="font-semibold">This image needs a description before you can use it.</p>
-          <p>{ALT_WHY}</p>
-        </Notice>
+        <div className="flex items-start gap-3 rounded-[12px] bg-[#FBEBC4] px-5 py-4 text-[15px]">
+          <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-night" />
+          <div>
+            <p className="font-semibold">This image needs a description before you can use it.</p>
+            <p className="mt-0.5 text-[14px]">{ALT_WHY}</p>
+          </div>
+        </div>
         <TextArea
           label="Image description (alt text)"
           help="For example: “Students from Bibiani SHS testing a line-following robot.” Don't start with “Image of”."
@@ -120,11 +126,13 @@ function AltPrompt({ media, onCancel, onSaved }: { media: Media; onCancel: () =>
           error={error}
           autoFocus
         />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <Btn type="submit" variant="primary" loading={saving}>
             Save description and use image
           </Btn>
-          <Btn onClick={onCancel}>Back to files</Btn>
+          <Btn onClick={onCancel}>
+            Back to files
+          </Btn>
         </div>
       </form>
     </div>
@@ -134,16 +142,18 @@ function AltPrompt({ media, onCancel, onSaved }: { media: Media; onCancel: () =>
 function SelectedMedia({ id, onMissing }: { id: string; onMissing?: ReactNode }) {
   const { media, missing } = useMediaItem(id);
   if (missing) return <>{onMissing ?? <FieldError message="That file no longer exists in the media library. Choose another." />}</>;
-  if (!media) return <div className="h-20 w-28 animate-pulse bg-mist motion-reduce:animate-none" />;
+  if (!media) return <div className="h-16 w-24 animate-pulse rounded-[8px] bg-[#F1EFE8] motion-reduce:animate-none" />;
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <span className="block h-20 w-28 shrink-0 overflow-hidden border border-line bg-mist">
-        <MediaThumb media={media} />
+    <div className="flex min-w-0 items-center gap-4">
+      <span className="block h-16 w-24 shrink-0 overflow-hidden rounded-[8px] border border-[#E4E1D8] bg-surface">
+        <MediaThumb media={media} fit="auto" />
       </span>
-      <span className="min-w-0 text-step--1">
+      <span className="min-w-0 text-[15px]">
         <span className="block truncate font-semibold">{media.originalFilename || media.key}</span>
         {media.kind === "image" ? (
-          <span className="line-clamp-2 text-muted">{media.alt ? `Description: ${media.alt}` : "No description yet"}</span>
+          <span className={media.alt ? "line-clamp-2 text-[14px] text-muted" : "text-[14px] font-semibold text-danger"}>
+            {media.alt ? `Description: ${media.alt}` : "No description yet"}
+          </span>
         ) : null}
       </span>
     </div>
@@ -175,8 +185,8 @@ export function MediaField({
   const noun = kind ? KIND_LABELS[kind].toLowerCase() : "file";
   return (
     <FieldShell id={id} as="fieldset" label={label} help={help} error={error} required={required}>
-      <div className="flex flex-wrap items-center gap-3 border border-dashed border-control bg-paper p-3">
-        {value ? <SelectedMedia id={value} /> : <span className="text-step--1 text-muted">No {noun} chosen</span>}
+      <div className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#E4E1D8] bg-surface p-3">
+        {value ? <SelectedMedia id={value} /> : <span className="px-2 text-[15px] text-muted">No {noun} chosen</span>}
         {readOnly ? null : (
           <div className="ml-auto flex gap-2">
             <Btn size="sm" onClick={() => setOpen(true)}>
@@ -235,8 +245,8 @@ export function MediaListField({
       {value.length ? (
         <ol className="flex flex-col gap-2">
           {value.map((mediaId, i) => (
-            <li key={mediaId} className="flex flex-wrap items-center gap-2 border border-line bg-surface p-2">
-              <span className="w-6 text-center text-step--1 font-semibold text-muted">{i + 1}</span>
+            <li key={mediaId} className="flex flex-wrap items-center gap-3 rounded-[12px] border border-[#E4E1D8] bg-surface p-3">
+              <span className="w-6 text-center text-[14px] font-semibold text-muted tabular-nums">{i + 1}</span>
               <SelectedMedia id={mediaId} />
               {readOnly ? null : (
                 <div className="ml-auto flex gap-1">
@@ -255,7 +265,7 @@ export function MediaListField({
           ))}
         </ol>
       ) : (
-        <p className="text-step--1 text-muted">No files yet.</p>
+        <p className="text-[15px] text-muted">No files yet.</p>
       )}
       {readOnly || value.length >= max ? null : (
         <div>

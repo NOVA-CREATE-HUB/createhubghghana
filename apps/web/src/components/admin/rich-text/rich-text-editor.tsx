@@ -96,24 +96,24 @@ export function RichTextEditor({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span id={labelId} className="font-semibold leading-snug">
+      <span id={labelId} className="text-step--1 leading-snug font-semibold text-night">
         {label}
       </span>
-      {help ? (
-        <p id={helpId} className="-mt-0.5 text-step--1 text-muted">
-          {help}
-        </p>
-      ) : null}
       <div
         className={cx(
-          "rt overflow-hidden rounded-control border-[1.5px] bg-surface focus-within:border-night",
-          error ? "border-2 border-danger" : "border-control",
+          "rt overflow-hidden rounded-control border bg-surface focus-within:border-teal-ink",
+          error ? "border-danger" : "border-control/85 hover:border-control",
           readOnly && "bg-paper",
         )}
       >
         {editor && !readOnly ? <Toolbar editor={editor} /> : null}
         <EditorContent editor={editor} />
       </div>
+      {help ? (
+        <p id={helpId} className="text-[0.8125rem] leading-snug text-muted">
+          {help}
+        </p>
+      ) : null}
       {error ? <FieldError message={error} /> : null}
     </div>
   );
@@ -142,12 +142,20 @@ function ToolButton({
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cx(
-        "inline-flex min-h-9 min-w-9 items-center justify-center rounded-control px-2 text-step--1 font-semibold",
-        "hover:bg-mist disabled:opacity-40 aria-pressed:bg-night aria-pressed:text-paper",
+        "inline-flex size-9 items-center justify-center rounded-[8px] text-night transition-colors duration-(--dur-feedback)",
+        "hover:bg-surface disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-night aria-pressed:text-paper",
       )}
     >
       {children}
     </button>
+  );
+}
+
+function ToolIcon({ d }: { d: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -184,7 +192,7 @@ function Toolbar({ editor }: { editor: Editor }) {
 
   return (
     <div className="border-b border-line bg-paper">
-      <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap items-center gap-0.5 px-1.5 py-1">
+      <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap items-center gap-1 px-1.5 py-1.5">
         <label className="sr-only" htmlFor={`${editor.instanceId}-style`}>
           Text style
         </label>
@@ -192,38 +200,38 @@ function Toolbar({ editor }: { editor: Editor }) {
           id={`${editor.instanceId}-style`}
           value={blockStyle}
           onChange={(e) => setBlock(e.target.value as BlockStyle)}
-          className="min-h-9 rounded-control border border-control bg-surface px-2 text-step--1"
+          className="h-9 rounded-[8px] border border-line bg-surface px-2 text-step--1 font-semibold hover:border-control"
         >
           <option value="paragraph">Normal text</option>
           <option value="h2">Heading</option>
           <option value="h3">Subheading</option>
         </select>
-        <span aria-hidden="true" className="mx-1 h-6 w-px bg-line" />
+        <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
         <ToolButton label="Bold" pressed={state.bold} onClick={() => editor.chain().focus().toggleBold().run()}>
-          <b>B</b>
+          <ToolIcon d="M5 3h4a2.5 2.5 0 010 5H5zM5 8h4.6a2.5 2.5 0 010 5H5z" />
         </ToolButton>
         <ToolButton label="Italic" pressed={state.italic} onClick={() => editor.chain().focus().toggleItalic().run()}>
-          <i className="font-serif">I</i>
+          <ToolIcon d="M10 3H6.5M9.5 13H6M8.8 3L7.2 13" />
         </ToolButton>
         <ToolButton label="Link" pressed={state.link || linkOpen} onClick={() => setLinkOpen((o) => !o)}>
-          Link
+          <ToolIcon d="M6.8 9.2a2.6 2.6 0 003.7 0l2-2a2.6 2.6 0 00-3.7-3.7l-.8.8M9.2 6.8a2.6 2.6 0 00-3.7 0l-2 2a2.6 2.6 0 003.7 3.7l.8-.8" />
         </ToolButton>
-        <span aria-hidden="true" className="mx-1 h-6 w-px bg-line" />
+        <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
         <ToolButton label="Bulleted list" pressed={state.bullet} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-          • List
+          <ToolIcon d="M6.5 4.5H13M6.5 8H13M6.5 11.5H13M3.2 4.5h.1M3.2 8h.1M3.2 11.5h.1" />
         </ToolButton>
         <ToolButton label="Numbered list" pressed={state.ordered} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-          1. List
+          <ToolIcon d="M7 4.5h6M7 8h6M7 11.5h6M3 3.5l1-.5v3M2.8 9.2c.3-.5 1.7-.6 1.7.3 0 .7-1.7 1.3-1.7 2h1.8" />
         </ToolButton>
         <ToolButton label="Quote" pressed={state.quote} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
-          “ Quote
+          <ToolIcon d="M3.5 4v8M7 5h6M7 8h6M7 11h4" />
         </ToolButton>
-        <span aria-hidden="true" className="mx-1 h-6 w-px bg-line" />
+        <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
         <ToolButton label="Undo" disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()}>
-          Undo
+          <ToolIcon d="M5.5 4L3 6.5 5.5 9M3 6.5h6.5a3.5 3.5 0 010 7H7" />
         </ToolButton>
         <ToolButton label="Redo" disabled={!state.canRedo} onClick={() => editor.chain().focus().redo().run()}>
-          Redo
+          <ToolIcon d="M10.5 4L13 6.5 10.5 9M13 6.5H6.5a3.5 3.5 0 000 7H9" />
         </ToolButton>
       </div>
       {linkOpen ? <LinkBar editor={editor} initial={state.href} onDone={() => setLinkOpen(false)} /> : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Revision } from "@create/contract";
+import type { ContentStatus, Revision } from "@create/contract";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { messageOf } from "@/lib/api-client";
 import { cx } from "@/components/ui/cx";
@@ -9,7 +9,7 @@ import { Fields } from "../form/renderer";
 import type { FieldSpec, Json } from "../form/spec";
 import { useMediaItem } from "../media/media-shared";
 import { useResource } from "../use-resource";
-import { Btn, ErrorBlock, formatDateTime, formatTime, LoadingBlock, Notice, Spinner } from "../ui";
+import { Btn, ErrorBlock, formatDateTime, formatTime, LoadingBlock, Spinner, StatusPill } from "../ui";
 import type { Conflict, SaveState } from "./use-autosave";
 
 export function SaveIndicator({
@@ -25,7 +25,7 @@ export function SaveIndicator({
   onRetry: () => void;
   readOnly?: boolean;
 }) {
-  if (readOnly) return <span className="text-step--1 text-muted">View only</span>;
+  if (readOnly) return <span className="text-step--1 whitespace-nowrap text-muted">View only</span>;
   let body: ReactNode;
   switch (state) {
     case "saving":
@@ -53,12 +53,96 @@ export function SaveIndicator({
       body = <span className="font-semibold text-danger">Not saved: someone else changed this</span>;
       break;
     default:
-      body = <span className="text-muted">{lastSavedAt ? `Saved ${formatTime(lastSavedAt)}` : "All changes saved"}</span>;
+      body = <span className="text-muted">{lastSavedAt ? `Saved ${formatTime(lastSavedAt)}` : "Saved"}</span>;
   }
   return (
-    <span role="status" aria-live="polite" className="text-step--1">
+    <span role="status" aria-live="polite" className="text-step--1 whitespace-nowrap">
       {body}
     </span>
+  );
+}
+
+/**
+ * The editor's sticky bar, in one row on desktop: where you are, the title,
+ * its status and save state, then Preview, Save draft, Publish and the
+ * overflow menu. On phones it wraps onto a second row.
+ */
+export function EditorBar({
+  back,
+  title,
+  status,
+  indicator,
+  previewToggle,
+  onSave,
+  saving,
+  onPublish,
+  publishing,
+  publishLabel,
+  publishBlockedReason,
+  menu,
+}: {
+  back?: { href: string; label: string };
+  title: string;
+  status: ContentStatus;
+  indicator: ReactNode;
+  previewToggle: ReactNode;
+  onSave?: () => void;
+  saving: boolean;
+  onPublish?: () => void;
+  publishing: boolean;
+  publishLabel: string;
+  publishBlockedReason?: string;
+  menu?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="flex min-w-0 flex-[1_0_18rem] items-center gap-3 max-sm:basis-full">
+        {back ? (
+          <>
+            <a
+              href={back.href}
+              title={`Back to ${back.label.toLowerCase()}`}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-night no-underline hover:bg-(--cms-hover)"
+            >
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+                <path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="sr-only">Back to {back.label.toLowerCase()}</span>
+            </a>
+          </>
+        ) : null}
+        <h1 className="min-w-0 truncate font-display text-[1.5rem] leading-tight font-bold tracking-[-0.01em] lg:text-[1.75rem] xl:text-[1.875rem]">{title}</h1>
+        <StatusPill status={status} className="shrink-0" />
+      </div>
+      <span className="max-sm:order-1 max-sm:basis-full max-sm:pl-[3.25rem] sm:mr-1">{indicator}</span>
+      <div className="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-2 max-sm:order-2 max-sm:w-full">
+        {previewToggle}
+        {onSave ? (
+          <Btn onClick={onSave} loading={saving} className="max-sm:px-3.5">
+            Save draft
+          </Btn>
+        ) : null}
+        {onPublish ? (
+          <Btn
+            variant="primary"
+            className="max-sm:px-3.5"
+            onClick={() => (publishBlockedReason ? undefined : onPublish())}
+            aria-disabled={publishBlockedReason ? true : undefined}
+            aria-describedby={publishBlockedReason ? "publish-why" : undefined}
+            loading={publishing}
+            title={publishBlockedReason}
+          >
+            {publishLabel}
+          </Btn>
+        ) : null}
+        {menu}
+      </div>
+      {publishBlockedReason ? (
+        <span id="publish-why" className="sr-only">
+          {publishBlockedReason}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -107,43 +191,53 @@ export type PublishOutcome = { revalidated: boolean; path: string | null };
 export function PublishedBanner({ outcome, onDismiss }: { outcome: PublishOutcome; onDismiss: () => void }) {
   const live = outcome.path ? `/preview/disable?path=${encodeURIComponent(outcome.path)}` : null;
   return (
-    <Notice tone="success" className="mb-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold">
-          {outcome.revalidated ? "Live on the site." : "Publishing… the site will update within a minute."}{" "}
-          {live ? (
-            <a href={live} target="_blank" rel="noreferrer" className="text-teal-ink underline underline-offset-2">
-              View the live page<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          ) : null}
-        </p>
-        <button type="button" onClick={onDismiss} className="text-step--1 underline underline-offset-2">
-          Dismiss
-        </button>
-      </div>
-    </Notice>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-teal-ink/40 bg-(--cms-mint) px-5 py-3.5 text-step-0">
+      <p className="flex flex-wrap items-center gap-x-2 font-semibold">
+        <span aria-hidden="true" className="size-2 rounded-node bg-teal-ink" />
+        {outcome.revalidated ? "Live on the site." : "Publishing… the site will update within a minute."}
+        {live ? (
+          <a href={live} target="_blank" rel="noreferrer" className="text-teal-ink underline underline-offset-2">
+            View the live page<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : null}
+      </p>
+      <button type="button" onClick={onDismiss} className="rounded-[4px] px-1 text-muted underline underline-offset-2 hover:text-night">
+        Dismiss
+      </button>
+    </div>
   );
 }
 
 /** "To publish, finish: …" from the contract's publish schema. Each item jumps to its field. */
-export function PublishChecklist({ issues }: { issues: { path: string; label: string; message: string }[] }) {
+export function PublishChecklist({
+  issues,
+  readyLabel = "Ready to publish",
+}: {
+  issues: { path: string; label: string; message: string }[];
+  readyLabel?: string;
+}) {
   if (!issues.length) {
     return (
       <p className="flex items-center gap-2 text-step--1 font-semibold text-teal-ink">
-        <span aria-hidden="true" className="size-2.5 rounded-node bg-teal-ink" />
-        Ready to publish
+        <span aria-hidden="true" className="size-2 rounded-node bg-teal-ink" />
+        {readyLabel}
       </p>
     );
   }
   return (
     <div className="text-step--1">
-      <p className="font-semibold">
-        {issues.length} {issues.length === 1 ? "thing" : "things"} to finish before publishing:
+      <p className="flex items-center gap-2 font-semibold">
+        <span aria-hidden="true" className="size-2 rounded-node border-[1.5px] border-night" />
+        {issues.length} to finish before publishing
       </p>
-      <ul className="mt-1 flex flex-col gap-0.5">
+      <ul className="mt-2 flex flex-col gap-1.5 pl-4">
         {issues.slice(0, 8).map((issue) => (
-          <li key={issue.path}>
-            <button type="button" onClick={() => focusField(issue.path)} className="text-left text-teal-ink underline underline-offset-2">
+          <li key={issue.path} className="leading-snug">
+            <button
+              type="button"
+              onClick={() => focusField(issue.path)}
+              className="rounded-[4px] text-left font-semibold text-teal-ink underline decoration-1 underline-offset-2"
+            >
               {issue.label}
             </button>
             <span className="text-muted">: {issue.message}</span>
@@ -154,12 +248,97 @@ export function PublishChecklist({ issues }: { issues: { path: string; label: st
   );
 }
 
+/**
+ * The top of the side panel: whether it's on the site, what's left to do
+ * before publishing, and why publishing is unavailable for this role.
+ * `children` adds rows below (web address, sample content).
+ */
+export function PublishCard({
+  live,
+  publishedAt,
+  livePath,
+  issues,
+  reason,
+  children,
+}: {
+  live: boolean;
+  publishedAt?: string | null;
+  livePath?: string | null;
+  issues: { path: string; label: string; message: string }[];
+  reason?: string;
+  children?: ReactNode;
+}) {
+  const href = livePath ? `/preview/disable?path=${encodeURIComponent(livePath)}` : null;
+  const since = publishedAt ? ` since ${formatDateTime(publishedAt)}` : "";
+  const where = live ? `On the site${since}.` : "Not on the site yet.";
+  return (
+    <section aria-labelledby="publish-card-title" className="rounded-[16px] border border-line bg-surface shadow-[0_1px_2px_rgb(22_17_56/0.04),0_12px_32px_-20px_rgb(22_17_56/0.14)]">
+      <div className="flex flex-col gap-4 px-6 py-6">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="publish-card-title" className="font-display text-[1.375rem] leading-tight font-semibold">
+            Publishing
+          </h2>
+          {live && href ? (
+            <a href={href} target="_blank" rel="noreferrer" className="text-step--1 font-semibold text-teal-ink underline underline-offset-2">
+              View live<span className="sr-only"> page (opens in a new tab)</span>
+            </a>
+          ) : null}
+        </div>
+        <p className="-mt-3 text-step--1 text-muted">
+          {where}
+        </p>
+        <PublishChecklist issues={issues} readyLabel={reason ? "Ready for review" : undefined} />
+        {reason ? <p className="text-[0.8125rem] leading-snug text-muted">{reason}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** A row inside a side-panel card, separated by a hairline. */
+export function CardRow({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("border-t border-line px-6 py-5", className)}>{children}</div>;
+}
+
+/** A collapsible side-panel card (Search and sharing). Opens by itself when something inside needs fixing. */
+export function DisclosureCard({
+  title,
+  summary,
+  children,
+  forceOpen,
+}: {
+  title: string;
+  summary?: string;
+  children: ReactNode;
+  forceOpen?: boolean;
+}) {
+  return (
+    <details open={forceOpen || undefined} className="group rounded-[16px] border border-line bg-surface shadow-[0_1px_2px_rgb(22_17_56/0.04),0_12px_32px_-20px_rgb(22_17_56/0.14)]">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-[16px] px-6 py-5 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className="block font-display text-[1.375rem] leading-tight font-semibold">{title}</span>
+          {summary ? <span className="block text-step--1 text-muted">{summary}</span> : null}
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className="size-4 shrink-0 text-muted transition-transform duration-(--dur-quick) group-open:rotate-180 motion-reduce:transition-none"
+        >
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="border-t border-line px-6 py-6">{children}</div>
+    </details>
+  );
+}
+
 /** Scrolls to a field by its data path and focuses its first control. */
 export function focusField(path: string) {
   const parts = path.split(".");
   for (let n = parts.length; n > 0; n--) {
     const el = document.querySelector<HTMLElement>(`[data-path="${CSS.escape(parts.slice(0, n).join("."))}"]`);
     if (el) {
+      for (let d = el.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       const control = el.querySelector<HTMLElement>("input, textarea, select, [contenteditable=true], button");
       control?.focus({ preventScroll: true });
@@ -194,13 +373,17 @@ export function MoreMenu({ actions, label = "More actions" }: { actions: MenuAct
   const visible = actions.filter((a) => !a.hidden);
   return (
     <div ref={ref} className="relative">
-      <Btn aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        {label}
+      <Btn aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((o) => !o)} className="w-11 px-0!">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+          <circle cx="3.5" cy="8" r="1.4" fill="currentColor" />
+          <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+          <circle cx="12.5" cy="8" r="1.4" fill="currentColor" />
+        </svg>
       </Btn>
       {open ? (
-        <ul className="absolute right-0 z-40 mt-1 w-72 border border-night bg-surface py-1 shadow-float">
-          {visible.map((action) => (
-            <li key={action.label}>
+        <ul className="absolute right-0 z-40 mt-2 w-72 rounded-[14px] border border-line bg-surface p-1.5 shadow-float">
+          {visible.map((action, i) => (
+            <li key={action.label} className={action.danger && !visible[i - 1]?.danger && i > 0 ? "mt-1.5 border-t border-line pt-1.5" : ""}>
               <button
                 type="button"
                 aria-disabled={action.disabledReason ? true : undefined}
@@ -210,13 +393,13 @@ export function MoreMenu({ actions, label = "More actions" }: { actions: MenuAct
                   action.onSelect();
                 }}
                 className={cx(
-                  "flex w-full flex-col items-start px-4 py-2 text-left hover:bg-mist focus-visible:bg-mist",
+                  "flex w-full flex-col items-start rounded-[10px] px-3.5 py-2.5 text-left text-step-0 hover:bg-(--cms-hover) focus-visible:bg-(--cms-hover)",
                   action.danger && !action.disabledReason ? "text-danger" : "",
                   action.disabledReason ? "cursor-not-allowed" : "",
                 )}
               >
                 <span className={cx("font-semibold", action.disabledReason ? "text-muted" : "")}>{action.label}</span>
-                {action.disabledReason ? <span className="text-step--1 text-muted">{action.disabledReason}</span> : null}
+                {action.disabledReason ? <span className="text-[0.8125rem] leading-snug text-muted">{action.disabledReason}</span> : null}
               </button>
             </li>
           ))}
@@ -240,7 +423,7 @@ export function RevisionsDialog({ open, onClose, ...props }: RevisionsProps & { 
       open={open}
       onClose={onClose}
       title="Published versions"
-      description="Every time this is published, a copy is kept. Restoring copies it into your draft; it goes live only when you publish."
+      description="A copy is kept each time you publish. Restoring one puts it in your draft; publish to make it live."
       size="xl"
     >
       {open ? <RevisionsBody {...props} onClose={onClose} /> : null}
@@ -373,24 +556,24 @@ export function SharePreview({
   const { media } = useMediaItem(imageId);
   return (
     <figure className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-panel border border-line bg-surface">
+      <div className="overflow-hidden rounded-[8px] border border-line bg-surface">
         <div className="aspect-[1200/630] w-full bg-mist">
           {media?.kind === "image" ? (
             // eslint-disable-next-line @next/next/no-img-element -- preview of a CMS image as it will be shared.
             <img src={media.url} alt="" className="size-full object-cover" />
           ) : (
-            <div className="flex size-full items-center justify-center px-4 text-center text-step--1 text-muted">
-              No sharing image chosen. The site&apos;s default image is used.
+            <div className="flex size-full items-center justify-center px-4 text-center text-[0.8125rem] text-muted">
+              No image chosen: the site&apos;s default is used.
             </div>
           )}
         </div>
         <div className="flex flex-col gap-0.5 border-t border-line bg-paper px-3 py-2">
-          <span className="text-[0.8125rem] text-muted">{host}</span>
-          <span className="line-clamp-2 font-semibold leading-snug">{title || "Untitled"}</span>
+          <span className="truncate text-[0.8125rem] text-muted">{host}</span>
+          <span className="line-clamp-2 text-step-0 font-semibold leading-snug">{title || "Untitled"}</span>
           <span className="line-clamp-2 text-step--1 text-muted">{description || "No description yet."}</span>
         </div>
       </div>
-      <figcaption className="text-step--1 text-muted">How a link to this looks on WhatsApp, X and Facebook (approximately).</figcaption>
+      <figcaption className="text-[0.8125rem] text-muted">Roughly how a shared link looks on WhatsApp, X and Facebook.</figcaption>
     </figure>
   );
 }

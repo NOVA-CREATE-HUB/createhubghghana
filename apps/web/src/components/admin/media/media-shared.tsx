@@ -43,18 +43,41 @@ export function needsAlt(media: Pick<Media, "kind" | "alt">): boolean {
   return media.kind === "image" && media.alt.trim().length === 0;
 }
 
-export function MediaThumb({ media, className }: { media: Pick<Media, "url" | "kind" | "alt" | "originalFilename" | "mime">; className?: string }) {
+type ThumbMedia = Pick<Media, "url" | "kind" | "alt" | "originalFilename" | "mime"> & Partial<Pick<Media, "width" | "height">>;
+
+/**
+ * A file's preview. `fit="auto"` crops near-square images to fill the frame and
+ * shows wide or tall ones (logos, banners) whole, so nothing important is cut.
+ */
+export function MediaThumb({ media, className, fit = "cover" }: { media: ThumbMedia; className?: string; fit?: "cover" | "contain" | "auto" }) {
   if (media.kind === "image") {
+    const ratio = media.width && media.height ? media.width / media.height : 1;
+    const contain = fit === "contain" || (fit === "auto" && (ratio > 1.3 || ratio < 0.77));
     return (
       // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails come straight from the API; next/image adds nothing here.
-      <img src={media.url} alt={media.alt} loading="lazy" decoding="async" className={cx("size-full object-cover", className)} />
+      <img
+        src={media.url}
+        alt={media.alt}
+        loading="lazy"
+        decoding="async"
+        className={cx("size-full", contain ? "object-contain p-[8%]" : "object-cover", className)}
+      />
     );
   }
   const label = media.kind === "document" ? "PDF" : "Video";
   return (
-    <div className={cx("flex size-full flex-col items-center justify-center gap-1 bg-mist p-2 text-center", className)}>
-      <span className="rounded-mark border border-night bg-surface px-1.5 py-0.5 text-step--1 font-bold">{label}</span>
-      <span className="line-clamp-2 text-[0.75rem] break-all text-muted">{media.originalFilename}</span>
+    <div className={cx("flex size-full flex-col items-center justify-center gap-2 bg-[#F1EFE8] text-muted", className)}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-9">
+        {media.kind === "document" ? (
+          <path d="M6 2.75h8.5L19 7.25v14H6zM14 2.75v4.75h5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        ) : (
+          <>
+            <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="m10 9.25 5 2.75-5 2.75z" fill="currentColor" />
+          </>
+        )}
+      </svg>
+      <span className="text-[13px] font-bold text-night">{label}</span>
     </div>
   );
 }

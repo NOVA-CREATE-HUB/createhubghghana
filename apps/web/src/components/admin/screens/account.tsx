@@ -1,13 +1,11 @@
 "use client";
 
 import { PASSWORD_MIN } from "@create/contract";
-import { useCallback, useState, type FormEvent } from "react";
-import { ApiClientError, authApi, dashboardApi, hardNavigate, messageOf } from "@/lib/api-client";
-import type { AuditEntry } from "@create/contract";
+import { useState, type FormEvent } from "react";
+import { ApiClientError, authApi, hardNavigate, messageOf } from "@/lib/api-client";
 import { TextInput } from "../fields";
 import { useSession } from "../session";
-import { Btn, ErrorBlock, formatDateTime, LoadingBlock, PageHeader, Pagination, Panel } from "../ui";
-import { useResource } from "../use-resource";
+import { Btn, ErrorBlock, PageHeader, Panel } from "../ui";
 import { ROLE_DESCRIPTIONS } from "./users";
 
 export function AccountScreen() {
@@ -40,10 +38,10 @@ export function AccountScreen() {
 
   return (
     <>
-      <PageHeader title="Your account" />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Your details">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+      <PageHeader title="Your account" description="Your details and password." />
+      <div className="grid max-w-6xl items-start gap-6 lg:grid-cols-2">
+        <Panel title="Your details" description="Ask an admin to change your name, email or role.">
+          <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-6 gap-y-4 text-step-0">
             <dt className="text-muted">Name</dt>
             <dd className="font-semibold">{user.name}</dd>
             <dt className="text-muted">Email</dt>
@@ -51,19 +49,18 @@ export function AccountScreen() {
             <dt className="text-muted">Role</dt>
             <dd>
               <span className="font-semibold">{roleLabel}</span>
-              <span className="block text-step--1 text-muted">{ROLE_DESCRIPTIONS[user.role]}</span>
+              <span className="mt-1 block text-step--1 text-muted">{ROLE_DESCRIPTIONS[user.role]}</span>
             </dd>
           </dl>
-          <p className="mt-3 text-step--1 text-muted">To change your name, email or role, ask an admin.</p>
         </Panel>
-        <Panel title="Change your password" description="You'll be signed out everywhere and asked to sign in again.">
-          <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        <Panel title="Change your password" description="You'll be signed out everywhere afterwards.">
+          <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
             <input type="text" name="username" autoComplete="username" value={user.email} readOnly hidden />
             <TextInput label="Current password" type="password" autoComplete="current-password" value={current} onValue={setCurrent} error={errors.currentPassword} />
-            <TextInput label="New password" type="password" autoComplete="new-password" help={`At least ${PASSWORD_MIN} characters. A short sentence is easy to remember and hard to guess.`} value={next} onValue={setNext} error={errors.newPassword} />
+            <TextInput label="New password" type="password" autoComplete="new-password" help={`At least ${PASSWORD_MIN} characters. A short sentence works well.`} value={next} onValue={setNext} error={errors.newPassword} />
             <TextInput label="New password again" type="password" autoComplete="new-password" value={repeat} onValue={setRepeat} error={errors.repeat} />
             {errors.form ? <ErrorBlock message={errors.form} /> : null}
-            <div>
+            <div className="pt-1">
               <Btn type="submit" variant="primary" loading={busy}>
                 Change password
               </Btn>
@@ -71,43 +68,6 @@ export function AccountScreen() {
           </form>
         </Panel>
       </div>
-    </>
-  );
-}
-
-const PAGE_SIZE = 50;
-
-export function ActivityScreen() {
-  const { can } = useSession();
-  if (!can("audit.read")) return <ErrorBlock message="The activity log is available to editors and admins." />;
-  return <ActivityLog />;
-}
-
-function ActivityLog() {
-  const [page, setPage] = useState(1);
-  const fetchPage = useCallback(() => dashboardApi.audit({ page, pageSize: PAGE_SIZE }), [page]);
-  const { data, error, reload: load } = useResource<{ items: AuditEntry[]; total: number }>(fetchPage);
-
-  return (
-    <>
-      <PageHeader title="Activity log" description="Every change made in the CMS: who, what and when. Newest first." />
-      {error ? <ErrorBlock message={error} onRetry={load} /> : null}
-      {!data && !error ? <LoadingBlock /> : null}
-      {data ? (
-        <ol className="flex flex-col border border-line bg-surface">
-          {data.items.map((e) => (
-            <li key={e.id} className="grid gap-1 border-b border-line px-4 py-3 last:border-b-0 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-4">
-              <span className="text-step--1 text-muted tabular-nums">{formatDateTime(e.at)}</span>
-              <span>
-                <span className="font-semibold">{e.actor?.name ?? "System"}</span>
-                <span className="text-muted"> · </span>
-                {e.summary}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : null}
-      {data ? <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} /> : null}
     </>
   );
 }
