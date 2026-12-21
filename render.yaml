@@ -41,7 +41,7 @@ services:
       - key: API_PORT
         value: "10000"
       - key: ALLOWED_ORIGINS
-        value: https://createhub-web.onrender.com
+        value: https://createhub-web.onrender.com,https://createhub-web.vercel.app
       - key: WEB_REVALIDATE_URL
         value: https://createhub-web.onrender.com/hooks/revalidate
       - key: COOKIE_SECURE
@@ -65,4 +65,4 @@ services:
       - key: API_INTERNAL_URL
         value: https://createhub-api.onrender.com
       - key: SITE_URL
-        value: https://createhub-web.onrender.com
+        value: https://createhub-web.onrender.com,https://createhub-web.vercel.app
