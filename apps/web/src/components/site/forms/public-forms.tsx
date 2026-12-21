@@ -78,9 +78,11 @@ export function ContactForm({ id = "contact" }: { id?: string }) {
         <FText name="name" label="Your name" autoComplete="name" required />
         <FText name="email" label="Email address" type="email" autoComplete="email" hint={EMAIL_HINT} required />
       </Row>
-      <FText name="phone" label="Phone (optional)" type="tel" autoComplete="tel" hint={PHONE_HINT} className="sm:max-w-[calc(50%-var(--space-m)/2)]" />
-      <FText name="subject" label="What is it about?" required />
-      <FTextarea name="message" label="Your message" hint="At least 10 characters." rows={6} required />
+      <Row>
+        <FText name="phone" label="Phone (optional)" type="tel" autoComplete="tel" hint={PHONE_HINT} />
+        <FText name="subject" label="What is it about?" required />
+      </Row>
+      <FTextarea name="message" label="Your message" hint="At least 10 characters." rows={4} required />
       <Consent />
     </FormShell>
   );

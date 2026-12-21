@@ -7,13 +7,21 @@ import "./action-dialog.css";
 type Topic = "school" | "student" | "volunteer" | "partner" | "contact";
 type Option = { id: string; label: string };
 
-const TOPICS: { value: Topic; label: string; title: string; intro: string }[] = [
-  { value: "school", label: "Book a school visit", title: "Bring CREATE Hub to your school", intro: "Tell us about your school and we'll plan a CHSSET or STEMeep visit with you." },
-  { value: "student", label: "Join a programme", title: "Join a programme", intro: "Apply for a programme. We'll reply by email with the next steps." },
-  { value: "volunteer", label: "Volunteer", title: "Volunteer with us", intro: "Mentor students or help at events. Tell us what you'd like to do." },
-  { value: "partner", label: "Partner or sponsor", title: "Partner with us", intro: "Sponsor a programme or an event, or work with us on one." },
-  { value: "contact", label: "Something else", title: "Talk to us", intro: "Tell us what you need and we'll reply by email." },
+const TOPICS: { value: Topic; label: string; desc: string; title: string; intro: string }[] = [
+  { value: "school", label: "Book a school visit", desc: "For heads, teachers and club patrons", title: "Bring CREATE Hub to your school", intro: "Tell us about your school and we'll plan a CHSSET or STEMeep visit with you." },
+  { value: "student", label: "Join a programme", desc: "For students who want to take part", title: "Join a programme", intro: "Apply for a programme. We'll reply by email with the next steps." },
+  { value: "volunteer", label: "Volunteer", desc: "Mentor students or help at events", title: "Volunteer with us", intro: "Mentor students or help at events. Tell us what you'd like to do." },
+  { value: "partner", label: "Partner or sponsor", desc: "Fund or co-run a programme or event", title: "Partner with us", intro: "Sponsor a programme or an event, or work with us on one." },
+  { value: "contact", label: "Something else", desc: "Ask us anything", title: "Talk to us", intro: "Tell us what you need and we'll reply by email." },
 ];
+
+const TOPIC_ICON: Record<Topic, ReactNode> = {
+  school: <path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5M12 9.5v.01" />,
+  student: <path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6" />,
+  volunteer: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
+  partner: <path d="M8 12l3 3 5-5M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0" />,
+  contact: <path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5" />,
+};
 
 /** Which links open the pop-up instead of a new page, and with which form. */
 function topicFor(url: URL): Topic | null | "pick" {
@@ -114,13 +122,19 @@ export function ActionDialog({
           </ul>
         </div>
         <div className="adlg-main">
-          <fieldset className="adlg-topics">
-            <legend>What&apos;s it about?</legend>
+          <fieldset className={topic ? "adlg-topics" : "adlg-topics adlg-topics-grid"}>
+            <legend>{topic ? "What's it about?" : "What would you like to do?"}</legend>
             <div className="adlg-topic-row">
               {TOPICS.map((t) => (
                 <label key={t.value} className="adlg-topic">
                   <input type="radio" name="adlg-topic" value={t.value} checked={topic === t.value} onChange={() => setTopic(t.value)} />
-                  <span>{t.label}</span>
+                  <span className="adlg-topic-box">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">{TOPIC_ICON[t.value]}</svg>
+                    <span className="adlg-topic-text">
+                      <span className="adlg-topic-label">{t.label}</span>
+                      <span className="adlg-topic-desc">{t.desc}</span>
+                    </span>
+                  </span>
                 </label>
               ))}
             </div>
@@ -129,9 +143,7 @@ export function ActionDialog({
             <div key={`${topic}-${round}`} className="adlg-form">
               {forms[topic]}
             </div>
-          ) : (
-            <p className="adlg-hint">Pick one above to see its form.</p>
-          )}
+          ) : null}
         </div>
       </div>
     </dialog>

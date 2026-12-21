@@ -131,7 +131,8 @@
   & .cx-card > .cx-sub { padding-bottom: 18px; margin-bottom: 14px; border-bottom: 1.5px dashed var(--line); }
 
   /* globe peeks up from the bottom of the left column */
-  & .cg { position: relative; margin: 28px auto 32px; width: min(100%, 420px); }
+  /* margin-top:auto pins the globe to the bottom of the column, so it ends with the form card */
+  & .cg { position: relative; margin: auto auto 0; padding-top: 28px; width: min(100%, 420px); }
   & .cg svg { display: block; width: 100%; height: auto; }
   & .cg-sphere { fill: var(--white); stroke: rgba(22,17,56,.55); stroke-width: 1.2; }
   & .cg-grat { fill: none; stroke: rgba(22,17,56,.10); stroke-width: .8; }
