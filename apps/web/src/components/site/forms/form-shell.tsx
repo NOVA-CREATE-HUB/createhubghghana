@@ -245,8 +245,9 @@ export function FormShell({
           </p>
         </noscript>
 
-        <button type="submit" className={styles.submit} disabled={disabled || sending} aria-busy={sending || undefined}>
-          <span className={styles.submitIcon} aria-hidden="true">
+        <button type="submit" className="btn btn-solid" disabled={disabled || sending} aria-busy={sending || undefined}>
+          <span className="bl">{sending ? "Sending…" : submitLabel}</span>
+          <span className="bi" aria-hidden="true">
             {sending ? (
               <span className={styles.spinner} />
             ) : (
@@ -255,7 +256,6 @@ export function FormShell({
               </svg>
             )}
           </span>
-          <span className={styles.submitLabel}>{sending ? "Sending…" : submitLabel}</span>
         </button>
       </form>
     </FormCtx.Provider>

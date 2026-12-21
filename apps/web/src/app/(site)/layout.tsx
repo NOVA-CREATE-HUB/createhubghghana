@@ -5,6 +5,8 @@ import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { PreviewBanner } from "@/components/site/preview-banner";
 import { getSettings, SITE_URL } from "@/components/site/site-data";
+import { ActionDialog } from "@/components/site/action-dialog/action-dialog";
+import { applyingProgrammes, schoolProgrammes } from "@/components/site/programme-options";
 
 /** Site-wide SEO defaults from the CMS settings; pages override title and description. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Public site chrome. The CMS under /admin has its own layout. */
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const [s, applying, schools] = await Promise.all([getSettings(), applyingProgrammes(), schoolProgrammes()]);
   return (
     <>
       <SkipLink />
@@ -37,6 +40,14 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         </main>
       </ViewTransition>
       <Footer />
+      <ActionDialog
+        applying={applying}
+        schools={schools}
+        email={s.email}
+        phone={s.phone}
+        phoneHref={s.phoneHref ?? ""}
+        address={s.addressLines.join(", ")}
+      />
     </>
   );
 }

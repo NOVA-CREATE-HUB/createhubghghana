@@ -4,7 +4,9 @@ import styles from "@/components/site/programme-filter.module.css";
 import { AUDIENCE_LABELS, audienceLabel, isPlanned, shortNameOf } from "@/components/site/view";
 import type { Item } from "@/lib/public-api";
 import { programmePhotoList } from "@/components/site/programme-photos";
-import { Arrow, Btn, SampleTag, StatusTag, TextLink } from "./ui";
+import { FilterMenu } from "./filter-menu";
+import { ProgrammeSearch } from "./search";
+import { Btn, SampleTag, StatusTag, TextLink } from "./ui";
 
 /* Programmes page: a filterable grid of photo cards, then the five core areas and a "help me choose" band. */
 
@@ -21,13 +23,25 @@ function whoFor(p: Item<"programme">) {
   return audienceLabel(p.data) || p.data.audiences.map((a) => AUDIENCE_LABELS[a]).join(", ") || "To be confirmed";
 }
 
+function FlowArrow({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 function ProgrammeCard({ p }: { p: Item<"programme"> }) {
   const planned = isPlanned(p);
   const name = shortNameOf(p.data);
   const hero = p.data.heroMediaId ? p.media[p.data.heroMediaId] : null;
   const photo = hero ? { src: hero.url } : programmePhotoList(p)[0];
   return (
-    <li className="pc-item" id={p.slug} data-aud={p.data.audiences.join(" ")} data-status={planned ? "planned" : "active"}>
+    <li
+      className="pc-item"
+      id={p.slug}
+      data-search={[name, p.data.title, p.data.summary, whoFor(p)].join(" ").toLowerCase()}
+      data-aud={p.data.audiences.join(" ")} data-status={planned ? "planned" : "active"}>
       <Link className="pc" href={`/programmes/${p.slug}`} aria-labelledby={`pc-${p.slug}`}>
         <figure className="pc-photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -36,19 +50,22 @@ function ProgrammeCard({ p }: { p: Item<"programme"> }) {
             <StatusTag planned={planned} />
             {p.isDemo ? <SampleTag /> : null}
           </span>
+        </figure>
+        <div className="pc-body">
           <h2 className="pc-name" id={`pc-${p.slug}`}>
             {name}
           </h2>
-        </figure>
-        <div className="pc-body">
           {p.data.shortName && p.data.shortName !== p.data.title ? <p className="pc-full">{p.data.title}</p> : null}
           <p className="pc-summary">{p.data.summary}</p>
           <p className="pc-meta">
             <span className="pc-dot" aria-hidden="true" />
             {whoFor(p)}
           </p>
-          <span className="pc-more">
-            View details <Arrow />
+          <span className="flow-btn">
+            <FlowArrow className="fa fa-in" />
+            <span className="fl">View details</span>
+            <span className="fc" aria-hidden="true" />
+            <FlowArrow className="fa fa-out" />
           </span>
         </div>
       </Link>
@@ -56,24 +73,35 @@ function ProgrammeCard({ p }: { p: Item<"programme"> }) {
   );
 }
 
+const FILTER_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 7h16M7 12h10M10 17h4" />
+  </svg>
+);
+
 export function ProgrammeGrid({ items }: { items: Item<"programme">[] }) {
   return (
-    <div className={styles.scope}>
+    <div className={styles.scope} data-pc-scope>
       <div className="pc-bar">
-        <fieldset className="pv-filter">
-          <legend>Show programmes</legend>
-          <div className="pv-chips">
+        <ProgrammeSearch total={items.length} />
+        <FilterMenu
+          summary={
+            <summary className="pc-filter-btn">
+              {FILTER_ICON}
+              Filters
+            </summary>
+          }
+        >
+          <fieldset className="pc-panel">
+            <legend>Show programmes</legend>
             {FILTERS.map((f) => (
-              <span key={f.value} className={styles.chip}>
-                <input type="radio" name="programme-filter" id={`filter-${f.value}`} value={f.value} defaultChecked={f.value === "all"} />
-                <label htmlFor={`filter-${f.value}`}>{f.label}</label>
-              </span>
+              <label key={f.value} className="pc-opt">
+                <input type="radio" name="programme-filter" value={f.value} defaultChecked={f.value === "all"} />
+                <span>{f.label}</span>
+              </label>
             ))}
-          </div>
-        </fieldset>
-        <p className="pc-count">
-          {items.length} programme{items.length === 1 ? "" : "s"}
-        </p>
+          </fieldset>
+        </FilterMenu>
       </div>
       <ul className="pc-grid">
         {items.map((p) => (

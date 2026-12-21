@@ -114,3 +114,107 @@ html {
 .font-display {
   letter-spacing: 0;
 }
+
+/* Flow button (after 21st.dev "flow button"): outline pill; on hover a circle fills it, the corners soften,
+   the arrow leaves on the right and a new one comes in from the left. Every public button uses it.
+   Markup: .btn > .bl (label) + .bi (arrow). Doubled class beats the scoped `.v6 a` colour reset. */
+.btn.btn {
+  --fb-bg: transparent;
+  --fb-line: rgba(22, 17, 56, 0.35);
+  --fb-fg: #161138;
+  --fb-fill: #161138;
+  --fb-fg-hover: #ffffff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px 0 26px;
+  border: 1.5px solid var(--fb-line);
+  border-radius: 100px;
+  background: var(--fb-bg);
+  color: var(--fb-fg);
+  font: 600 0.9375rem/1 var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.6s cubic-bezier(0.23, 1, 0.32, 1), color 0.6s cubic-bezier(0.23, 1, 0.32, 1), border-radius 0.6s cubic-bezier(0.23, 1, 0.32, 1), transform 0.2s;
+}
+.btn.btn::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--fb-fill);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: width 0.8s cubic-bezier(0.19, 1, 0.22, 1), height 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.btn.btn::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: -24px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn.btn .bl {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  transition: transform 0.8s ease-out;
+}
+.btn.btn .bi {
+  order: 2;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn.btn .bi svg { width: 16px; height: 16px; transform: none; }
+.btn.btn:hover,
+.btn.btn:focus-visible { border-color: var(--fb-fill); color: var(--fb-fg-hover); border-radius: 12px; }
+.btn.btn:hover::before,
+.btn.btn:focus-visible::before { width: 320px; height: 320px; opacity: 1; }
+.btn.btn:hover .bl,
+.btn.btn:focus-visible .bl { transform: translateX(14px); }
+.btn.btn:hover .bi,
+.btn.btn:focus-visible .bi { transform: translateX(64px); }
+.btn.btn:hover::after,
+.btn.btn:focus-visible::after { left: 18px; }
+.btn.btn:active { transform: scale(0.96); }
+.btn.btn:disabled,
+.btn.btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn.btn-gold { --fb-bg: #f2b630; --fb-line: #f2b630; }
+.btn.btn-solid { --fb-bg: #161138; --fb-line: #161138; --fb-fg: #ffffff; --fb-fill: #04b19a; --fb-fg-hover: #161138; }
+.btn.btn-on-dark { --fb-line: rgba(255, 255, 255, 0.55); --fb-fg: #ffffff; --fb-fill: #ffffff; --fb-fg-hover: #161138; }
+.btn.btn-gold.btn-on-dark { --fb-bg: #f2b630; --fb-line: #f2b630; --fb-fg: #161138; }
+.btn.btn-lg { min-height: 54px; padding-inline: 30px 28px; font-size: 1rem; }
+.btn.btn-sm { min-height: 42px; padding-inline: 20px 18px; font-size: 0.875rem; }
+@media (prefers-reduced-motion: reduce) {
+  .btn.btn, .btn.btn::before, .btn.btn::after, .btn.btn .bl, .btn.btn .bi { transition: none; }
+}

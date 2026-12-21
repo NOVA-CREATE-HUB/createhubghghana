@@ -21,7 +21,7 @@ export async function Header() {
           <NavLinks links={nav.header} />
         </nav>
 
-        <ButtonLink href={nav.cta.href} className="min-h-11 rounded-[8px] px-[18px] text-[0.9375rem] whitespace-nowrap lg:ml-(--space-xs)">
+        <ButtonLink href={nav.cta.href} size="md" className="btn-sm lg:ml-(--space-xs)">
           {nav.cta.label}
         </ButtonLink>
 

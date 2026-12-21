@@ -1,0 +1,39 @@
+/* Pop-up form (the prototype's contact dialog): opens over the page for every "get involved" / "contact" action. */
+.adlg { width: min(940px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 12px; background: transparent; overflow: visible; color: #3D3A57; }
+.adlg::backdrop { background: rgba(22, 17, 56, 0.62); }
+.adlg[open] { animation: adlg-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes adlg-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+.adlg-panel { position: relative; display: grid; grid-template-columns: 0.8fr 1.2fr; max-height: calc(100dvh - 32px); overflow: auto; background: #fff; border-radius: 12px; box-shadow: 0 30px 60px -30px rgba(22, 17, 56, 0.6); }
+.adlg-side { display: flex; flex-direction: column; padding: 36px 30px; background: #E3F2EE; }
+.adlg-side h2 { margin: 0 0 10px; font: 600 clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem)/1.05 var(--font-display); color: #161138; padding-right: 24px; }
+.adlg-intro { font-size: 0.9375rem; line-height: 1.55; }
+.adlg-side ul { display: grid; gap: 12px; margin: 0; margin-top: auto; padding: 28px 0 0; list-style: none; }
+.adlg-side li { display: flex; align-items: center; gap: 12px; font-size: 0.9375rem; color: #161138; }
+.adlg-side li svg { width: 34px; height: 34px; flex: none; padding: 8px; border-radius: 8px; background: #fff; fill: none; stroke: #03705F; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.adlg-side a { color: #161138; font-weight: 500; text-decoration: none; }
+.adlg-side a:hover { text-decoration: underline; }
+.adlg-main { min-width: 0; padding: 32px 30px 28px; }
+.adlg-topics { margin: 0 0 20px; padding: 0; border: 0; }
+.adlg-topics legend { margin-bottom: 10px; padding: 0; font-weight: 600; color: #161138; }
+.adlg-topic-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.adlg-topic { position: relative; }
+.adlg-topic input { position: absolute; opacity: 0; pointer-events: none; }
+.adlg-topic span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #CFCBBE; border-radius: 8px; font-size: 0.9375rem; color: #3D3A57; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.adlg-topic span:hover { border-color: #161138; }
+.adlg-topic input:checked + span { background: #161138; border-color: #161138; color: #fff; }
+.adlg-topic input:focus-visible + span { outline: 2px solid #03705F; outline-offset: 2px; }
+.adlg-hint { padding: 24px 0; color: #575470; }
+.adlg-form { animation: adlg-form 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes adlg-form { from { opacity: 0; transform: translateY(8px); } }
+.adlg-close { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #CFCBBE; border-radius: 8px; background: #fff; color: #161138; cursor: pointer; }
+.adlg-close:hover { background: #F5F3EC; }
+.adlg-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (max-width: 760px) {
+  .adlg { width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 12px 12px 0 0; }
+  .adlg-panel { grid-template-columns: 1fr; max-height: 92dvh; border-radius: 12px 12px 0 0; }
+  .adlg-side { padding: 22px 22px 16px; }
+  .adlg-side h2 { padding-right: 52px; }
+  .adlg-intro, .adlg-side ul { display: none; }
+  .adlg-main { padding: 20px 22px 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .adlg[open], .adlg-form { animation: none; } }

@@ -23,20 +23,20 @@ export function NvDownArrow() {
 export function NvButton({ href, children, download, external }: { href: string; children: ReactNode; download?: boolean; external?: boolean }) {
   const inner = (
     <>
-      <span className="nv-bi" aria-hidden="true">
+      <span className="bi" aria-hidden="true">
         {download ? <NvDownArrow /> : <NvArrow />}
       </span>
-      <span className="nv-bl">{children}</span>
+      <span className="bl">{children}</span>
     </>
   );
   if (download || external)
     return (
-      <a className={download ? "nv-btn nv-down" : "nv-btn"} href={href} download={download || undefined} rel={external ? "noopener" : undefined}>
+      <a className={download ? "btn nv-down" : "btn"} href={href} download={download || undefined} rel={external ? "noopener" : undefined}>
         {inner}
       </a>
     );
   return (
-    <Link className="nv-btn" href={href}>
+    <Link className="btn" href={href}>
       {inner}
     </Link>
   );

@@ -26,6 +26,22 @@ const sizes: Record<ButtonSize, string> = {
   lg: "min-h-13 px-6 py-3 text-step-1",
 };
 
+const FLOW: Record<Exclude<ButtonVariant, "quiet">, string> = { primary: "btn btn-solid", join: "btn btn-gold", secondary: "btn" };
+
+/** Arrow for the flow button; the label goes in .bl, the arrow in .bi (see globals.css). */
+export function FlowInner({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <span className="bl">{children}</span>
+      <span className="bi" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </span>
+    </>
+  );
+}
+
 export function buttonClasses({
   variant = "primary",
   size = "md",
@@ -35,6 +51,7 @@ export function buttonClasses({
   size?: ButtonSize;
   className?: string;
 } = {}) {
+  if (variant !== "quiet") return cx(FLOW[variant], size === "lg" ? "btn-lg" : "", className);
   return cx(base, variants[variant], sizes[size], className);
 }
 
@@ -90,8 +107,17 @@ export function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading ? <Spinner /> : null}
-      {children}
+      {variant === "quiet" ? (
+        <>
+          {loading ? <Spinner /> : null}
+          {children}
+        </>
+      ) : (
+        <FlowInner>
+          {loading ? <Spinner /> : null}
+          {children}
+        </FlowInner>
+      )}
     </button>
   );
 }
@@ -110,6 +136,8 @@ export function ButtonLink({
   ...props
 }: ButtonLinkProps) {
   return (
-    <Link className={buttonClasses({ variant, size, className })} {...props} />
+    <Link className={buttonClasses({ variant, size, className })} {...props}>
+      {variant === "quiet" ? props.children : <FlowInner>{props.children}</FlowInner>}
+    </Link>
   );
 }

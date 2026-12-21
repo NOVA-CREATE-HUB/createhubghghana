@@ -26,24 +26,7 @@
   & .wrap { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--space-page); }
   & .kicker { font-size: .9375rem; font-weight: 500; color: var(--ink-3); margin-bottom: 14px; }
   & .lede { font-size: 1.1875rem; color: var(--ink-2); max-width: 36rem; }
-  /* ---------- Buttons: arrow block + label (team Figma), solid colours, 8px radius ---------- */
-  & .btn {
-    --bi-bg: var(--teal); --bi-fg: var(--night); --bl-hover: var(--teal); --bl-fg: var(--night); --bl-fg-hover: var(--night);
-    display: inline-flex; align-items: stretch; min-height: 50px; padding: 0; border: 0; background: none; cursor: pointer;
-    font: 600 1rem/1 var(--font); color: var(--bl-fg); text-decoration: none; white-space: nowrap; border-radius: var(--r);
-  }
-  & .bi { display: grid; place-items: center; width: 50px; flex: none; border-radius: var(--r); background: var(--bi-bg); color: var(--bi-fg); transition: background-color .25s, color .25s, border-radius .25s; }
-  & .bi svg { width: 18px; height: 18px; transition: transform .3s var(--ease); }
-  & .bl { display: inline-flex; align-items: center; padding: 0 18px 0 16px; border-radius: 0 var(--r) var(--r) 0; transition: background-color .25s, color .25s; }
-  & .btn:hover .bi, & .btn:focus-visible .bi { background: var(--night); color: var(--teal-light); border-radius: var(--r) 0 0 var(--r); }
-  & .btn:hover .bl, & .btn:focus-visible .bl { background: var(--bl-hover); color: var(--bl-fg-hover); }
-  & .btn:hover .bi svg { transform: translateX(3px); }
-  & .btn:active { transform: translateY(1px); }
-  & .btn-gold { --bi-bg: var(--gold); --bl-hover: var(--gold); }
-  & .btn-gold:hover .bi { color: var(--gold); }
-  & .btn-solid .bl { background: var(--teal); }
-  & .btn-on-dark { --bl-fg: #fff; --bl-fg-hover: var(--night); }
-  & .btn-on-dark:hover .bi { background: #fff; color: var(--night); }
+  /* Buttons: see the shared flow-button styles in app/globals.css */
   & .btn-plain { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--r); background: var(--night); color: #fff; font: 600 .9375rem var(--font); border: 0; cursor: pointer; text-decoration: none; transition: background-color .2s; }
   & .btn-plain:hover { background: var(--night-2); }
   & .btn-ghost { display: inline-flex; align-items: center; min-height: 50px; padding: 0 20px; border-radius: var(--r); background: transparent; color: var(--night); font: 600 1rem var(--font); border: 0; box-shadow: inset 0 0 0 1.5px var(--night); cursor: pointer; text-decoration: none; transition: background-color .2s, color .2s; }
@@ -209,9 +192,9 @@
   & .fs-label { font-size: .9375rem; color: #fff; font-weight: 500; }
   & .fs-count { margin-left: 12px; font-family: var(--mono); font-size: .875rem; color: #B7B3D2; }
   & .fs-arrows { display: flex; gap: 8px; }
-  & .fs-arrow { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: var(--r); border: 1px solid rgba(255,255,255,.35); background: rgba(22,17,56,.4); color: #fff; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+  & .fs-arrow { display: grid; place-items: center; width: 44px; height: 34px; padding: 0; border-radius: var(--r); border: 1px solid rgba(255,255,255,.35); background: rgba(22,17,56,.4); color: #fff; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
   & .fs-arrow:hover { background: #fff; color: var(--night); border-color: #fff; }
-  & .fs-arrow svg { width: 18px; height: 18px; }
+  & .fs-arrow svg { width: 16px; height: 16px; }
   & .fs-progress { position: absolute; left: 0; right: 0; bottom: 48px; height: 2px; background: rgba(255,255,255,.25); }
   & .fs-progress span { display: block; height: 100%; width: 25%; background: var(--gold); transition: width .5s var(--ease); }
   
@@ -318,7 +301,6 @@
     & .card-wide .card-visual { order: 0; min-height: 0; flex: none; height: 190px; margin-bottom: 20px; }
     & .card-wide .card-body { padding: 0 10px; }
     & .actions .btn { flex: 1 1 100%; }
-    & .actions .btn .bl { flex: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
     & *, & *::before, & *::after { transition-duration: .01ms !important; }
