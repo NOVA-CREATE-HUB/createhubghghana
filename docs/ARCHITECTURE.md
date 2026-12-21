@@ -2,7 +2,66 @@
 
 This file is the single source of truth that every agent builds against. If you need to change something here, say so in your report to the lead, and add a dated line to the "Change log" at the bottom.
 
-## Stack
+## Frontend and backend are separate apps (since 2026-12-21)
+One pnpm workspace with three packages. The frontend never touches the database; it talks to the backend **only over HTTP**.
+
+```
+apps/api            BACKEND  — Node + TypeScript + Hono (@hono/node-server), port 4000
+                    Drizzle + Postgres, auth/sessions/roles, content CRUD + draft/publish,
+                    forms, media + storage adapter, CSV export, audit log, rate limits.
+                    OpenAPI spec at /openapi.json and API reference UI at /docs.
+                    Deployable on its own (Dockerfile). Tests: vitest via app.request().
+apps/web            FRONTEND — Next.js 16 (public site + CMS screens under /admin), port 3000.
+                    Server components fetch the API; client CMS screens call the API.
+packages/contract   @create/contract — zod schemas + TS types for every payload,
+                    request and response. Both apps import it. Owned by Backend.
+```
+
+### How the two talk
+- **Browser to API:** same-origin, through a Next rewrite in `apps/web/next.config.ts` from `/api/v1/:path*` to `${API_INTERNAL_URL}/v1/:path*`. The session cookie is therefore first-party: httpOnly, `SameSite=Lax`, `Path=/`. There is no CORS and no tokens in JS.
+  - The API rejects mutating requests whose `Origin` isn't in `ALLOWED_ORIGINS` (CSRF guard) and requires `Content-Type: application/json`, except multipart uploads.
+- **Web server to API:** server components call `${API_INTERNAL_URL}/v1/public/...` with `fetch(..., { next: { tags: [...] } })`. Public endpoints return **published payloads only**.
+- **Publishing to the public site:** after publish or unpublish, the API POSTs `{ tags: string[] }` to `${WEB_REVALIDATE_URL}` (the web route `/hooks/revalidate`), with the header `x-revalidate-secret: ${REVALIDATE_SECRET}`. The web route calls `revalidateTag` for each tag. The live site updates within seconds.
+  - If the hook fails, publishing still succeeds. The API logs it and retries once.
+- **Preview:**
+  - The CMS opens `/preview/enable?type=programme&id=…&path=/programmes/chsset` on web.
+  - Web verifies the session by calling `GET /v1/auth/me` with the incoming cookie, enables `draftMode`, and redirects.
+  - In draft mode, server components call `/v1/preview/...` (draft payloads), forwarding the cookie. The API requires an editor session there.
+- **Media URLs:** the API serves `/v1/media/file/:key` (local driver) or returns Supabase public URLs. Web renders whatever `url` the API gives.
+
+### Keeping single-app benefits after the split (non-negotiable)
+1. **Instant live publish.**
+   - On publish, the API calls web's `/hooks/revalidate`. If that call fails, it retries with backoff: 3 attempts within about 5 s.
+   - As a safety net, every public fetch also carries a `revalidate` of at most 60 s, so a missed hook can never leave the site stale for long.
+   - The publish response includes `revalidated: true|false`. The CMS shows "Live on the site" or "Publishing… the site will update within a minute".
+   - An e2e test covers edit → publish → public page changes in under 5 s.
+2. **Server rendering, SEO and deep links.**
+   - The frontend is still Next.js. Every public page is rendered on the server from API data, with `generateMetadata` (titles, descriptions, OG images from the CMS), `sitemap.ts` and `robots.ts`.
+   - Every route works on refresh or a direct link. The QA crawler checks this.
+   - If the API is unreachable, pages serve their last cached render rather than an error. Fetch failures fall back to the cache and log; they never throw a 500 to visitors.
+3. **One URL, and one command to run.**
+   - Visitors and judges only ever use the web URL: the site at `/`, the CMS at `/admin`, the API through the same-origin `/api/v1/*` rewrite.
+   - The API is also reachable directly, on its own subdomain, for its `/docs`.
+   - Locally, `pnpm dev` at the root starts api and web together, and `docker compose up` runs Postgres + api + web.
+   - Production deploys both together from one repo. Each app has a health check (`/health` on the API, `/api/health` handled by web's own route, outside the rewrite).
+4. **Shared types that fail the build.**
+   - Both apps import `@create/contract`. The root `pnpm typecheck` checks the whole workspace, so a changed field breaks the build, not the demo.
+   - The API validates every response against the contract in tests.
+   - Web's API client parses responses with the contract's zod schemas: strict in dev and tests, logged-but-tolerant in production.
+   - The OpenAPI spec is generated from the same schemas, so the docs can't drift from the code.
+
+### Ownership in the split layout
+| Path | Owner |
+|---|---|
+| `apps/api/**`, `packages/contract/**` | Backend |
+| `apps/web/src/app/(site)/**`, `apps/web/src/components/site/**`, `apps/web/src/styles/**`, `apps/web/src/components/ui/**` | Design, then Public frontend |
+| `apps/web/src/app/admin/**`, `apps/web/src/components/admin/**`, `apps/web/src/lib/api-client/**` (typed fetch wrapper, shared with Public) | CMS frontend |
+| `apps/web/src/app/hooks/**`, `apps/web/src/app/preview/**`, `apps/web/next.config.ts`, `apps/web/src/proxy.ts` | Lead |
+| `tests/**`, `playwright.config.ts`, `scripts/qa/**` (root) | QA / lead |
+
+The sections below still describe the content model, roles, security and demo-data rules. They apply unchanged. Where they mention Next-specific backend pieces (server actions, `src/server`, `src/db`, `src/proxy.ts`), read them as the equivalent in `apps/api`: REST endpoints, `apps/api/src/...`, and API session middleware. Web's `proxy.ts` only redirects anonymous visitors on `/admin` to `/admin/login`, as a convenience. **The API is the security boundary.**
+
+## Stack (original single-app notes; see the split above)
 - **Next.js 16 App Router, React 19, TypeScript (strict), Tailwind v4.**
   - Next 16 has breaking changes. **Read `node_modules/next/dist/docs/` before you use an API.** Examples: `middleware` is now `proxy.ts`; caching uses `"use cache"` / `cacheTag` / `revalidateTag` / `updateTag`; `draftMode`, `params` and `cookies()` are async.
 - **Postgres 17 via Drizzle ORM** (`postgres` driver).
@@ -109,3 +168,4 @@ See `.env.example`. Real values live in `.env.local`, which is git-ignored. Neve
 
 ## Change log
 - 2026-12-21: initial contract (lead).
+- 2026-12-21: split into `apps/api` (Hono backend), `apps/web` (Next frontend) and `packages/contract`, at the user's request (lead).

@@ -1,5 +1,7 @@
 # Real content we have, and where it came from
 
+> **Use the current site for facts only.** In the user's words it is "raw and dull". Do not replicate anything about it: not its look, layout, colours (emerald), fonts (Space Grotesk/Outfit), glass cards, rotating hero carousel, section labels or page structure.
+
 All of this comes from the organisation's current site, https://www.createhubghana.org/ (Vite/React, read on 2026-12-21), and from the brief. Anything marked **UNVERIFIED** must be seeded with `verified = false` and shown on the public site with a small, honest "figure pending verification" marker until an admin confirms it in the CMS. Never invent statistics, names, quotes or photos. Where we need sample content to show a feature, seed it with `is_demo = true`. The public site marks demo items visibly, as the brief requires.
 
 ## Identity

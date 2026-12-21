@@ -1,0 +1,120 @@
+/*
+ * CREATE Hub Ghana design tokens. See docs/DESIGN.md for rationale and
+ * measured contrast ratios. Do not add colours, fonts, radii or shadows here
+ * without updating DESIGN.md first.
+ *
+ * Every token is exposed to Tailwind v4 through @theme, so `bg-night`,
+ * `text-teal-ink`, `font-display`, `text-step-3`, `rounded-panel`, `lg:` etc.
+ * all work.
+ */
+
+@theme {
+  /* Reset Tailwind's palette so only brand colours exist. */
+  --color-*: initial;
+
+  --color-night: #161138; /* sampled: north of the logo map */
+  --color-night-hover: #2a2257; /* primary button hover, paper text 13.26:1 */
+  --color-teal: #04b19a; /* sampled: south of the logo map. Fill only */
+  --color-teal-ink: #00705f; /* teal for text on light, 5.58:1 on paper */
+  --color-sika: #f2b630; /* warm accent (gold). Fill only on light */
+  --color-sika-hover: #f6c65a; /* join button hover, night text 11.22:1 */
+  --color-paper: #f5f6f8; /* sampled: logo wordmark */
+  --color-surface: #ffffff;
+  --color-mist: #e3e7ee;
+  --color-lagoon: #d7f1ec;
+  --color-muted: #4f4b6b;
+  --color-line: #c9cdd8; /* decorative only */
+  --color-control: #6e6a88; /* input borders, 4.76:1 */
+  --color-danger: #b42318;
+  --color-on-night-muted: #c3bfd9;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Fluid type scale: max <= 2.5x min. */
+  --text-step--1: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --text-step--1--line-height: 1.45;
+  --text-step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-step-0--line-height: 1.6;
+  --text-step-1: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);
+  --text-step-1--line-height: 1.45;
+  --text-step-2: clamp(1.4rem, 1.2rem + 0.9vw, 1.95rem);
+  --text-step-2--line-height: 1.2;
+  --text-step-3: clamp(1.7rem, 1.35rem + 1.6vw, 2.65rem);
+  --text-step-3--line-height: 1.12;
+  --text-step-4: clamp(2.05rem, 1.5rem + 2.6vw, 3.6rem);
+  --text-step-4--line-height: 1.06;
+  --text-step-5: clamp(2.3rem, 1.6rem + 3.4vw, 4.6rem);
+  --text-step-5--line-height: 1.02;
+
+  /* Radius varies with hierarchy. */
+  --radius-mark: 2px;
+  --radius-control: 6px;
+  --radius-panel: 14px;
+  --radius-frame: 28px;
+  --radius-node: 999px;
+
+  /* Elevation: only floating things get a shadow, and it is indigo-tinted. */
+  --shadow-*: initial;
+  --shadow-float: 0 10px 30px -12px rgb(22 17 56 / 0.35);
+
+  /* Breakpoints (rem in media queries use the browser default 16px). */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 23.4375rem; /* 375 */
+  --breakpoint-sm: 40rem; /* 640 */
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024 */
+  --breakpoint-xl: 90rem; /* 1440 */
+  --breakpoint-2xl: 120rem; /* 1920 */
+  --breakpoint-3xl: 160rem; /* 2560 */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-draw: cubic-bezier(0.55, 0.1, 0.25, 1);
+}
+
+/* Font families come from next/font CSS variables set on <html>. */
+@theme inline {
+  --font-*: initial;
+  --font-display: var(--font-ojuju), "Arial Narrow", system-ui, sans-serif;
+  --font-body: var(--font-atkinson), system-ui, sans-serif;
+  --font-poster: var(--font-ga-maamli), var(--font-ojuju), system-ui, sans-serif;
+}
+
+:root {
+  /* Space (4px base) */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-section: clamp(3.5rem, 2.5rem + 5vw, 7.5rem);
+  --space-gutter: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  --space-page: clamp(1.25rem, 0.6rem + 3.2vw, 3rem);
+
+  --page-max: 88rem;
+  --measure: 66ch;
+  --measure-lead: 56ch;
+
+  /* Motion durations */
+  --dur-feedback: 100ms;
+  --dur-quick: 200ms;
+  --dur-base: 280ms;
+  --dur-max: 400ms;
+
+  /* Focus */
+  /* Set --focus-color on a surface to change the ring inside it. The ring
+     itself is declared in globals.css so the override cascades. */
+  --focus-color: var(--color-night);
+  --focus-width: 3px;
+  --focus-offset: 3px;
+}
+
+/* Dark surfaces swap the focus ring to sika (9.83:1 on night). */
+.on-night {
+  --focus-color: var(--color-sika);
+}

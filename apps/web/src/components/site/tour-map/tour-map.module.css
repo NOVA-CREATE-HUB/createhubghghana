@@ -1,0 +1,81 @@
+/*
+ * The CHSSET network draw: the one orchestrated motion moment on the home
+ * page (docs/DESIGN.md section 5).
+ *
+ * States, set on .map via data-state:
+ *   idle     server HTML, before JS. Lines are hidden only if scripting is
+ *            enabled, and a 3s fallback reveals them if JS never runs.
+ *   armed    JS is running, waiting for the map to enter the viewport.
+ *   drawing  the sequence plays once.
+ *   drawn    final state.
+ * Reduced motion and no-JS both get the final state immediately.
+ */
+
+.route,
+.link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Uses the `scale` property: Tailwind positions nodes with `translate`. */
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .map[data-state="idle"] .route,
+  .map[data-state="idle"] .link {
+    animation: draw 600ms var(--ease-draw) 3s both;
+  }
+  .map[data-state="idle"] .node,
+  .map[data-state="idle"] .label {
+    animation: fade 300ms var(--ease-out) 3s both;
+  }
+
+  .map[data-state="armed"] .route,
+  .map[data-state="armed"] .link {
+    stroke-dashoffset: 1;
+  }
+  .map[data-state="armed"] .node,
+  .map[data-state="armed"] .label {
+    opacity: 0;
+  }
+
+  .map[data-state="drawing"] .route {
+    animation: draw 380ms var(--ease-draw) var(--delay) both;
+  }
+  .map[data-state="drawing"] .link {
+    animation: draw 420ms var(--ease-in-out) var(--delay) both;
+  }
+  .map[data-state="drawing"] .node {
+    animation: appear 260ms var(--ease-out) var(--delay) both;
+  }
+  .map[data-state="drawing"] .label {
+    animation: fade 240ms var(--ease-out) calc(var(--delay) + 120ms) both;
+  }
+}

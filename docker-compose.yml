@@ -1,0 +1,48 @@
+# Full local stack: Postgres + API (backend) + web (frontend).
+#   docker compose up --build
+# Site: http://localhost:3000   CMS: http://localhost:3000/admin   API docs: http://localhost:4000/docs
+#
+# For day-to-day development use `pnpm dev` instead (hot reload), with only the
+# database from here: `docker compose up -d db`.
+name: create-hub-ghana
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: createhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-createhub_local}
+      POSTGRES_DB: createhub
+    ports: ["54329:5432"]
+    volumes: [createhub-pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U createhub"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file: [apps/api/.env.local]
+    environment:
+      DATABASE_URL: postgres://createhub:${POSTGRES_PASSWORD:-createhub_local}@db:5432/createhub
+      WEB_REVALIDATE_URL: http://web:3000/hooks/revalidate
+      ALLOWED_ORIGINS: http://localhost:3000
+    ports: ["4000:4000"]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/health || exit 1"]
+      interval: 10s
+      retries: 6
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    env_file: [apps/web/.env.local]
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    ports: ["3000:3000"]
+    depends_on: { api: { condition: service_healthy } }
+
+volumes:
+  createhub-pg-data:
+    # Same volume the dev container already uses, so data carries over.
+    external: true
