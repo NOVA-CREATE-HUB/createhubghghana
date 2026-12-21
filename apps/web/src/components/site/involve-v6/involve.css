@@ -66,6 +66,7 @@
   & .ct-side { position: sticky; top: 24px; }
   & .ct-main { display: flex; flex-direction: column; gap: 20px; padding: 32px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--white); }
   & .ct-main > p { color: var(--ink-2); }
+  & .ct-main > h2 { padding-bottom: 18px; border-bottom: 1.5px dashed var(--line); }
 }
 
 @media (max-width: 1020px) {
@@ -103,3 +104,74 @@
   .v6.gi .gi-nav a,
   .v6.gi .gi-nav a:hover { transition: none; transform: none; }
 }
+
+/* ---------- Contact page, after the 21st.dev "contact with globe" section ---------- */
+.v6.cx {
+  & .cx-head { padding: 64px 0 8px; text-align: center; }
+  & .cx-pill { display: inline-block; margin: 0 0 14px; padding: 4px 12px; border-radius: 100px; background: var(--band); color: var(--teal-deep); font-size: .8125rem; font-weight: 600; }
+  & .cx-head h1 { margin: 0 auto 12px; font-size: clamp(2.125rem, 1.6rem + 1.8vw, 2.875rem); line-height: 1.05; }
+  & .cx-lede { max-width: 34rem; margin: 0 auto; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.55; }
+  & .cx-head .notice { margin: 16px auto 0; max-width: 40rem; text-align: left; }
+  & .cx-sub { margin: 0; color: var(--ink-3); font-size: .9375rem; line-height: 1.5; }
+
+  & .cx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; margin-top: 48px; border-top: 1px solid var(--line); }
+  & .cx-side { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 40px 48px 0 0; border-right: 1px dashed var(--line); overflow: hidden; }
+  & .cx-side h2, & .cx-card h2 { margin: 0; font: 600 1.375rem/1.15 var(--display); color: var(--night); }
+  & .cx-list { display: grid; gap: 12px; margin: 12px 0 0; }
+  & .cx-ch { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+  & .cx-ico { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--teal-deep); }
+  & .cx-ico svg { width: 15px; height: 15px; }
+  & .cx-ch dd { margin: 0; padding-top: 5px; color: var(--night); font-size: .9375rem; line-height: 1.45; }
+  & .cx-ch dd a { color: var(--night); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+  & .cx-ch dd a:hover { text-decoration: underline; text-decoration-color: var(--teal-deep); text-underline-offset: 4px; }
+  & .cx-ch address { font-style: normal; color: var(--ink-2); }
+  & .cx-ch .cx-map { display: inline-block; margin-top: 2px; color: var(--teal-deep); font-size: .875rem; font-weight: 600; }
+
+  & .cx-card { display: flex; flex-direction: column; gap: 6px; margin: 32px 0 0 48px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); box-shadow: 0 1px 2px rgba(22,17,56,.04), 0 12px 32px -18px rgba(22,17,56,.18); }
+  & .cx-card > .cx-sub { padding-bottom: 18px; margin-bottom: 14px; border-bottom: 1.5px dashed var(--line); }
+
+  /* globe peeks up from the bottom of the left column */
+  & .cg { position: relative; margin: 28px auto 32px; width: min(100%, 420px); }
+  & .cg svg { display: block; width: 100%; height: auto; }
+  & .cg-sphere { fill: var(--white); stroke: rgba(22,17,56,.55); stroke-width: 1.2; }
+  & .cg-grat { fill: none; stroke: rgba(22,17,56,.10); stroke-width: .8; }
+  & .cg-land { fill: #F2F0E9; stroke: rgba(22,17,56,.55); stroke-width: .8; stroke-linejoin: round; }
+  & .cg-border { fill: none; stroke: rgba(22,17,56,.22); stroke-width: .5; }
+  & .cg-ghana { fill: var(--teal); stroke: var(--teal-deep); stroke-width: .8; }
+  & .cg-dot { fill: var(--gold); stroke: var(--night); stroke-width: 1.5; }
+  & .cg-pulse { fill: none; stroke: var(--gold); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  & .cg-pin.is-on .cg-pulse { animation: cg-pulse 1.6s ease-out 3; }
+  & .cg-tag { position: absolute; z-index: 1; margin: 0; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 100px; background: var(--night); color: #fff; font-size: .8125rem; font-weight: 600; white-space: nowrap; transform: translate(14px, -130%); opacity: 0; transition: opacity .4s ease .1s; }
+  & .cg-tag span { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  & .cg-tag.is-on { opacity: 1; }
+
+  & .cx-routes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 48px; align-items: start; margin-top: 56px; padding: 40px 0 96px; border-top: 1px solid var(--line); }
+  & .cx-routes h2 { margin: 0 0 6px; font: 600 1.375rem/1.15 var(--display); color: var(--night); }
+  & .cx-routes ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  & .cx-routes a { position: relative; display: grid; gap: 2px; padding: 16px 52px 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--night); text-decoration: none; transition: border-color .2s, background-color .2s; }
+  & .cx-routes a:hover { border-color: var(--night); }
+  & .cx-routes a:focus-visible { outline: 2px solid var(--teal-deep); outline-offset: 2px; }
+  & .cx-routes b { font: 600 1.0625rem/1.2 var(--display); }
+  & .cx-routes small { color: var(--ink-3); font-size: .8125rem; }
+  & .cx-go { position: absolute; right: 16px; top: 50%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--band); color: var(--teal-deep); transform: translateY(-50%); transition: background-color .2s, color .2s; }
+  & .cx-go svg { width: 14px; height: 14px; }
+  & .cx-routes a:hover .cx-go { background: var(--night); color: #fff; }
+
+  @media (max-width: 960px) {
+    & .cx-grid { grid-template-columns: 1fr; border-top: 0; margin-top: 32px; }
+    & .cx-side { padding: 0; border-right: 0; }
+    & .cg { margin: 16px auto 0; width: min(100%, 340px); }
+    & .cx-card { margin: 40px 0 0; position: relative; }
+    & .cx-routes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    & .cx-head { padding-top: 40px; }
+    & .cx-card { padding: 20px 16px; }
+    & .cx-routes ul { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .cg-pin.is-on .cg-pulse { animation: none; }
+    & .cg-tag { transition: none; }
+  }
+}
+@keyframes cg-pulse { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(1.6); } }

@@ -24,9 +24,9 @@ const coreAreaOptions: Opt[] = CORE_AREAS.map((a) => ({ value: a, label: CORE_AR
 export const regionOptions: Opt[] = GHANA_REGIONS.map((r) => ({ value: r, label: r }));
 const formTypeOptions: Opt[] = SUBMISSION_TYPES.map((t) => ({ value: t, label: SUBMISSION_TYPE_LABELS[t] }));
 
-const HREF_HELP = "A page on this site, like /programmes, or a full address starting with https://";
-const SUMMARY_HELP = "One or two sentences. Shown in lists, on cards and in search results.";
-const IMAGE_HELP = "Shown at the top of the page and when the link is shared.";
+const HREF_HELP = "A page like /programmes, or a full https:// address.";
+const SUMMARY_HELP = "One or two sentences for cards and search results.";
+const IMAGE_HELP = "Top of the page, and when the link is shared.";
 const CHOOSE_REGION = "Choose a region";
 const PROGRAMME_LABEL = "Programme";
 const HEADING_OPTIONAL = "Heading (optional)";
@@ -46,14 +46,14 @@ export function seoGroup(withNoIndex = true): FieldSpec {
       kind: "text",
       key: "title",
       label: "Title in search results and shares",
-      help: "Leave blank to use the title above. Around 50–60 characters reads best.",
+      help: "Blank uses the title. 50–60 characters reads best.",
       max: 70,
     },
     {
       kind: "textarea",
       key: "description",
       label: "Description in search results and shares",
-      help: "Leave blank to use the summary. One or two sentences.",
+      help: "Blank uses the summary.",
       max: 200,
       rows: 2,
     },
@@ -61,7 +61,7 @@ export function seoGroup(withNoIndex = true): FieldSpec {
       kind: "media",
       key: "ogImageMediaId",
       label: "Image when the link is shared",
-      help: "Shown on WhatsApp, X and Facebook. Leave empty to use the main image or the site's default.",
+      help: "Blank uses the main image or the site default.",
       accept: "image",
     },
   ];
@@ -70,7 +70,7 @@ export function seoGroup(withNoIndex = true): FieldSpec {
       kind: "boolean",
       key: "noIndex",
       label: "Hide from search engines",
-      help: "The page stays on the site but Google and others won't list it.",
+      help: "Stays on the site, but search engines won't list it.",
     });
   }
   return { kind: "group", key: "seo", label: "Search and sharing", help: "Optional. How this appears on Google and in shared links.", fields };
@@ -127,7 +127,7 @@ export const SECTION_VARIANTS: Extract<FieldSpec, { kind: "union" }>["variants"]
     fields: [
       { kind: "text", key: "heading", label: HEADING_OPTIONAL, max: 160 },
       { kind: "textarea", key: "intro", label: "Introduction", max: 600 },
-      { kind: "refList", key: "programmeIds", label: "Programmes", help: "Leave empty to show every published programme in the usual order.", refType: "programme", max: 20 },
+      { kind: "refList", key: "programmeIds", label: "Programmes", help: "Empty shows every published programme.", refType: "programme", max: 20 },
       { kind: "boolean", key: "includePlanned", label: "Include planned programmes" },
     ],
     create: () => ({ id: sid(), kind: "programme_list", heading: "", intro: "", programmeIds: [], includePlanned: true }),
@@ -252,7 +252,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
         kind: "group",
         key: "applicationForm",
         label: "Applications",
-        help: "Let students, schools or volunteers apply from this programme's page.",
+        help: "Let people apply from this programme's page.",
         fields: [
           { kind: "boolean", key: "enabled", label: "Accept applications on the site" },
           {
@@ -290,27 +290,27 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
       { ...programmeRef, half: true },
       { kind: "richtext", key: "description", label: "About the event" },
       { kind: "boolean", key: "registrationOpen", label: "Registration open", help: "Shows the registration form on the event page." },
-      { kind: "number", key: "capacity", label: "Places available", help: "Leave empty for no limit.", nullable: true, half: true },
-      { kind: "text", key: "externalRegistrationUrl", label: "Register on another website instead", help: "Only if registration happens elsewhere. Must start with https://", half: true },
+      { kind: "number", key: "capacity", label: "Places available", help: "Empty means no limit.", nullable: true, half: true },
+      { kind: "text", key: "externalRegistrationUrl", label: "Register on another website instead", help: "Only if people register elsewhere. A full https:// address.", half: true },
       heroImage,
       seoGroup(),
     ],
   },
   story: {
-    titleLabel: "Headline",
-    description: "Real stories from students, teachers and schools, published with consent.",
-    previewPath: routeOf("story", "/stories"),
+    titleLabel: "Name in this list",
+    description: "Short quotes from students, teachers, parents and partners. They scroll in the band above every page footer. Publish only with consent.",
+    previewPath: () => "/",
     routable: true,
     fields: [
-      title("Headline"),
-      summary,
-      { kind: "text", key: "subjectDescription", label: "How the person is described", help: "For example “SHS 2 student, Bibiani”. Avoid the full names of under-18s.", max: 160 },
-      { kind: "richtext", key: "body", label: "Story" },
+      title("Name in this list"),
+      { ...summary, label: "Quote", help: "Their words as they said them. Shown in the testimonials band." },
+      { kind: "text", key: "subjectDescription", label: "Who said it", help: "E.g. “SHS 2 student, Bibiani”. No full names of under-18s.", max: 160 },
+      { kind: "richtext", key: "body", label: "Background (not shown in the band)" },
       {
         kind: "boolean",
         key: "consentObtained",
         label: "Consent recorded",
-        help: "The person (or a parent or guardian for under-18s) agreed to this story and any photos being published. Needed before publishing.",
+        help: "They (or a parent, for under-18s) agreed to the story and photos being published. Needed to publish.",
       },
       { kind: "textarea", key: "consentNote", label: "Consent notes", help: "Who agreed, when and how. Not shown on the site.", max: 400, rows: 2 },
       programmeRef,
@@ -368,7 +368,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
       { ...programmeRef, half: true },
       { kind: "richtext", key: "description", label: "Description" },
       { kind: "media", key: "fileMediaId", label: "File to download", help: "A PDF or video from the media library." },
-      { kind: "text", key: "externalUrl", label: "Or a link to it", help: "If the resource lives on another website. Must start with https://" },
+      { kind: "text", key: "externalUrl", label: "Or a link to it", help: "If it lives on another website. A full https:// address." },
       { kind: "checkboxes", key: "audiences", label: "Who it's for", options: audienceOptions },
       { kind: "checkboxes", key: "coreAreas", label: "Core areas", options: coreAreaOptions },
       { kind: "media", key: "coverMediaId", label: "Cover image", accept: "image" },
@@ -378,12 +378,12 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
   report: {
     titleLabel: "Report title",
     description: "Project and impact reports, as PDFs.",
-    previewPath: routeOf("report", "/impact"),
+    previewPath: routeOf("report", "/resources"),
     routable: true,
     fields: [
       title("Report title"),
       summary,
-      { kind: "text", key: "period", label: "Period covered", help: "For example “2025/26 academic year”.", max: 80, half: true },
+      { kind: "text", key: "period", label: "Period covered", help: "E.g. “2025/26 academic year”.", max: 80, half: true },
       { kind: "number", key: "year", label: "Year", nullable: true, half: true, placeholder: "2026" },
       { kind: "media", key: "fileMediaId", label: "Report PDF", accept: "document", required: true },
       { kind: "media", key: "coverMediaId", label: "Cover image", accept: "image" },
@@ -413,7 +413,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
         kind: "boolean",
         key: "approved",
         label: "Approved to show their name and logo",
-        help: "Turn on only once the partner has agreed in writing. Until then the site says approval is to be confirmed.",
+        help: "Only once they've agreed in writing. Until then the site says approval is to be confirmed.",
       },
       { kind: "textarea", key: "description", label: "About the partnership", max: 400 },
       { kind: "media", key: "logoMediaId", label: "Logo", accept: "image" },
@@ -422,22 +422,22 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
   impact_stat: {
     titleLabel: "What it counts",
     description: "The figures on the homepage and impact page. Each needs a source.",
-    previewPath: () => "/impact",
+    previewPath: () => "/",
     routable: false,
     fields: [
-      { kind: "text", key: "title", label: "What it counts", help: "For example “Students reached”.", max: 120, required: true },
+      { kind: "text", key: "title", label: "What it counts", help: "E.g. “Students reached”.", max: 120, required: true },
       { kind: "number", key: "value", label: "Figure", half: true },
-      { kind: "text", key: "suffix", label: "After the number", help: "For example + or %.", max: 8, half: true },
+      { kind: "text", key: "suffix", label: "After the number", help: "E.g. + or %.", max: 8, half: true },
       { kind: "textarea", key: "description", label: "More detail", max: 300, rows: 2 },
-      { kind: "textarea", key: "source", label: "Source", help: "Where the figure comes from: a report, a register, a survey. Shown on the impact page.", max: 300, required: true, rows: 2 },
+      { kind: "textarea", key: "source", label: "Source", help: "A report, register or survey. Shown on the impact page.", max: 300, required: true, rows: 2 },
       { kind: "text", key: "sourceUrl", label: "Link to the source", help: "Optional. Starts with https://" },
       {
         kind: "boolean",
         key: "verified",
         label: "Verified",
-        help: "Turn on only once someone has checked the figure against the source. Until then the site shows “Figure pending verification”.",
+        help: "Only once someone has checked it against the source. Until then it shows as pending.",
       },
-      { kind: "date", key: "verifiedAt", label: "Date verified", help: "Filled in for you when you mark it verified.", half: true },
+      { kind: "date", key: "verifiedAt", label: "Date verified", help: "Filled in when you mark it verified.", half: true },
       { ...programmeRef, half: true },
     ],
   },
@@ -494,7 +494,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
         kind: "union",
         key: "sections",
         label: "Page blocks",
-        help: "The page is built from these blocks, top to bottom. Open a block to edit it.",
+        help: "Top to bottom. Open a block to edit it.",
         itemLabel: "Block",
         discriminator: "kind",
         variants: SECTION_VARIANTS,

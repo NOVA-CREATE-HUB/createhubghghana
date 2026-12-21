@@ -85,7 +85,7 @@ export function ImpactSentence({ heading, intro, stats }: { heading: string; int
             )}
             {sources.length ? <p className="text-step--1 text-on-night-muted">Source: {sources.join("; ")}.</p> : null}
             <p className="text-step--1">
-              <Link href="/impact#figures" className="link font-semibold">
+              <Link href="/sample-content" className="link font-semibold">
                 How we check our figures
               </Link>
             </p>

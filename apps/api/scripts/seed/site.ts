@@ -136,14 +136,11 @@ export function homepage(ids: { programmes: string[]; stats: string[]; events: s
     featuredEventIds: ids.events,
     impactStatIds: ids.stats,
     sections: [
-      { key: "pathways", enabled: true, heading: "Find your way in", intro: "" },
       { key: "programmes", enabled: true, heading: "Our programmes", intro: "" },
       { key: "impact", enabled: true, heading: "Our reach so far", intro: "" },
       { key: "tour_map", enabled: true, heading: "Where the tour has been", intro: "" },
       { key: "events", enabled: true, heading: "Upcoming events", intro: "" },
-      { key: "stories", enabled: true, heading: "Stories", intro: "" },
       { key: "partners", enabled: true, heading: "Our sponsor and partners", intro: "" },
-      { key: "news", enabled: true, heading: "News and resources", intro: "" },
     ],
     seo: { title: "", description: "", ogImageMediaId: null },
   };
@@ -154,7 +151,6 @@ export const NAVIGATION = {
     { ...link("About", "/about"), children: [] },
     { ...link("Programmes", PROGRAMMES), children: [] },
     { ...link("Events", "/events"), children: [] },
-    { ...link("Impact", "/impact"), children: [link("Impact stories", "/stories"), link("Partners", PARTNERS)] },
     { ...link("News and resources", NEWS), children: [link("News", NEWS), link("Resources", "/resources")] },
     { ...link("Contact", "/contact"), children: [] },
   ],

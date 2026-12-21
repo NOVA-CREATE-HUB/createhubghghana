@@ -23,7 +23,7 @@ import { contentItems, formSubmissions, media, revisions, singletons, users } fr
 import { env } from "../src/env";
 import { randomToken } from "../src/lib/crypto";
 import { storeUpload } from "../src/services/media";
-import { COURSES, EVENTS, POSTS, SAMPLE_SUBMISSIONS, STORY, TOUR_STOPS } from "./seed/demo";
+import { COURSES, EVENTS, POSTS, SAMPLE_SUBMISSIONS, TESTIMONIALS, TOUR_STOPS } from "./seed/demo";
 import { PARTNER_NOTE, PARTNERS } from "./seed/partners";
 import { simplePdf } from "./seed/pdf";
 import { PROGRAMMES } from "./seed/programmes";
@@ -256,7 +256,9 @@ async function seedDemoContent(adminId: string, programmeIds: Record<string, str
       adminId,
     );
   }
-  await ensureContent("story", { slug: STORY.slug, isDemo: true, draft: { ...STORY.draft, programmeId: programmeIds.chsset } }, adminId);
+  for (const t of TESTIMONIALS) {
+    await ensureContent("story", { slug: t.slug, isDemo: true, draft: { ...t.draft, programmeId: programmeIds[t.programme] ?? null } }, adminId);
+  }
   await seedSampleReport(adminId, programmeIds.chsset);
   return eventIds;
 }

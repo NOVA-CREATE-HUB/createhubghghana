@@ -3,6 +3,7 @@ import { ViewTransition } from "react";
 import { SkipLink } from "@/components/ui/skip-link";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
+import { Testimonials } from "@/components/site/testimonials/testimonials";
 import { PreviewBanner } from "@/components/site/preview-banner";
 import { getSettings, SITE_URL } from "@/components/site/site-data";
 import { ActionDialog } from "@/components/site/action-dialog/action-dialog";
@@ -39,6 +40,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
       </ViewTransition>
+      <Testimonials />
       <Footer />
       <ActionDialog
         applying={applying}

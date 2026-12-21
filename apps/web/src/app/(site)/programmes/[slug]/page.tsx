@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CalmNotice } from "@/components/site/calm-notice";
 import { DetailFallback } from "@/components/site/detail-bits";
-import { DetailAbout, DetailApply, DetailEvents, DetailHead, DetailImpact, DetailPlan, DetailStories, DetailTour } from "@/components/site/programmes-v6/detail";
+import { DetailAbout, DetailApply, DetailEvents, DetailHead, DetailImpact, DetailPlan, DetailTour } from "@/components/site/programmes-v6/detail";
 import { PageV6 } from "@/components/site/programmes-v6/ui";
 import { pageMetadata } from "@/components/site/site-data";
 import { isPlanned, shortNameOf, toTourStops } from "@/components/site/view";
@@ -52,10 +52,9 @@ async function ProgrammeDetail({ params }: Pick<PageProps<"/programmes/[slug]">,
     notFound();
   }
 
-  const [stats, events, stories, stops] = await Promise.all([
+  const [stats, events, stops] = await Promise.all([
     listContent("impact_stat", { ids: p.data.impactStatIds }),
     listContent("event", { programmeId: p.id, upcoming: true }),
-    listContent("story", { programmeId: p.id }),
     listContent("tour_stop"),
   ]);
   const tourStops = toTourStops(stops.items.filter((s) => s.data.programmeId === p.id));
@@ -71,8 +70,7 @@ async function ProgrammeDetail({ params }: Pick<PageProps<"/programmes/[slug]">,
         <DetailPlan p={p} />
         <DetailImpact p={p} stats={stats.items} />
         <DetailTour stops={tourStops} />
-        <DetailEvents name={name} events={events.items} />
-        <DetailStories name={name} stories={stories.items} />
+        <DetailEvents name={name} events={events.items} programme={p} />
         <DetailApply p={p} schoolOptions={[]} />
       </article>
     </PageV6>

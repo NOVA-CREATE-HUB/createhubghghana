@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { CORE_AREA_LABELS, type RichText as RichTextValue } from "@create/contract";
 import { RichText } from "@/components/ui/rich-text";
 import { SchoolInterestForm, StudentApplicationForm, VolunteerForm } from "@/components/site/forms/public-forms";
-import { EventRow } from "@/components/site/lists";
+import { EventCards } from "@/components/site/events-v6/cards";
 import { programmePhotoList } from "@/components/site/programme-photos";
 import { ProgrammeName } from "@/components/site/programme-rows";
 import { TourMap } from "@/components/site/tour-map/tour-map";
@@ -229,7 +229,7 @@ export function DetailImpact({ p, stats }: { p: P; stats: Item<"impact_stat">[] 
   );
 }
 
-export function DetailEvents({ name, events }: { name: string; events: Item<"event">[] }) {
+export function DetailEvents({ name, events, programme }: { name: string; events: Item<"event">[]; programme: Item<"programme"> }) {
   return (
     <section className="pv-section" aria-labelledby="events-title">
       <div className="wrap">
@@ -237,11 +237,9 @@ export function DetailEvents({ name, events }: { name: string; events: Item<"eve
           Upcoming {name} events
         </h2>
         {events.length ? (
-          <ul className="border-t-2 border-night">
-            {events.map((e) => (
-              <EventRow key={e.id} event={e} past={false} />
-            ))}
-          </ul>
+          <div className="ev6">
+            <ul className="ev-list">{EventCards({ events, programmes: [programme] })}</ul>
+          </div>
         ) : (
           <p className="pv-empty">
             No {name} events are scheduled yet. New dates will appear here and on the{" "}
@@ -251,28 +249,6 @@ export function DetailEvents({ name, events }: { name: string; events: Item<"eve
             .
           </p>
         )}
-      </div>
-    </section>
-  );
-}
-
-export function DetailStories({ name, stories }: { name: string; stories: Item<"story">[] }) {
-  if (!stories.length) return null;
-  return (
-    <section className="pv-section" aria-labelledby="stories-title">
-      <div className="wrap">
-        <h2 id="stories-title" className="pv-h2">
-          Stories from {name}
-        </h2>
-        <ul className="pv-stories">
-          {stories.map((s) => (
-            <li key={s.id}>
-              <Link href={`/stories/${s.slug}`}>{s.data.title}</Link>
-              <p>{s.data.summary}</p>
-              {s.isDemo ? <SampleTag /> : null}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

@@ -16,12 +16,16 @@ export const HOMEPAGE_SECTION_LABELS: Record<HomepageSectionKey, string> = {
   news: "Latest news",
 };
 
-/** Every homepage block present once, in the saved order, missing ones appended. */
+/** Blocks the home page no longer shows (news, stories and pathways have their own pages or the testimonials band). */
+const RETIRED_SECTIONS = new Set<string>(["pathways", "stories", "news"]);
+
+/** Every homepage block the page shows, once, in the saved order, missing ones appended; retired blocks are dropped. */
 export function normaliseHomepage(draft: Json): Json {
-  const sections = Array.isArray(draft.sections) ? (draft.sections as Json[]) : [];
+  const saved = Array.isArray(draft.sections) ? (draft.sections as Json[]) : [];
+  const sections = saved.filter((s) => !RETIRED_SECTIONS.has(String(s.key)));
   const present = new Set(sections.map((s) => s.key));
-  const missing = HOMEPAGE_SECTION_KEYS.filter((k) => !present.has(k)).map((key) => ({ key, enabled: true, heading: "", intro: "" }));
-  return missing.length ? { ...draft, sections: [...sections, ...missing] } : draft;
+  const missing = HOMEPAGE_SECTION_KEYS.filter((k) => !present.has(k) && !RETIRED_SECTIONS.has(k)).map((key) => ({ key, enabled: true, heading: "", intro: "" }));
+  return missing.length || sections.length !== saved.length ? { ...draft, sections: [...sections, ...missing] } : draft;
 }
 
 export const HOMEPAGE_FIELDS: FieldSpec[] = [
@@ -42,14 +46,14 @@ export const HOMEPAGE_FIELDS: FieldSpec[] = [
         fields: linkFields("Button text"),
         nullable: { addLabel: "Add a second button", removeLabel: "Remove second button", create: newLink },
       },
-      { kind: "media", key: "imageMediaId", label: "Image", help: "Optional. The tour map is shown if there is no image.", accept: "image" },
+      { kind: "media", key: "imageMediaId", label: "Image", help: "Optional. Without one, the tour map shows.", accept: "image" },
     ],
   },
   {
     kind: "group",
     key: "announcement",
     label: "Announcement bar",
-    help: "A one-line notice across the top of every page, e.g. applications opening.",
+    help: "A one-line notice across the top of every page.",
     fields: [
       { kind: "boolean", key: "enabled", label: "Show the announcement bar" },
       { kind: "text", key: "text", label: "Announcement", max: 200 },
@@ -82,7 +86,7 @@ export const HOMEPAGE_FIELDS: FieldSpec[] = [
     kind: "divider",
     key: "featured",
     label: "Featured items",
-    help: "Choose what appears on the homepage and in what order. Only published items show.",
+    help: "Only published items show.",
   },
   { kind: "refList", key: "featuredProgrammeIds", label: "Featured programmes", refType: "programme", max: 6 },
   { kind: "refList", key: "impactStatIds", label: "Headline figures", refType: "impact_stat", max: 8 },
@@ -92,7 +96,7 @@ export const HOMEPAGE_FIELDS: FieldSpec[] = [
     kind: "list",
     key: "sections",
     label: "Homepage sections",
-    help: "Set the order of the homepage blocks, hide any you don't need, and change their headings.",
+    help: "Reorder, hide or rename the homepage blocks.",
     itemLabel: "Section",
     fixed: true,
     titleOf: (item) => {
@@ -101,7 +105,7 @@ export const HOMEPAGE_FIELDS: FieldSpec[] = [
     },
     fields: [
       { kind: "boolean", key: "enabled", label: "Show this section" },
-      { kind: "text", key: "heading", label: "Heading", help: "Leave blank for the standard heading.", max: 160 },
+      { kind: "text", key: "heading", label: "Heading", help: "Blank uses the standard heading.", max: 160 },
       { kind: "textarea", key: "intro", label: "Introduction", max: 400, rows: 2 },
     ],
   },
@@ -110,7 +114,7 @@ export const HOMEPAGE_FIELDS: FieldSpec[] = [
     key: "seo",
     label: "Search and sharing",
     fields: [
-      { kind: "text", key: "title", label: "Title in search results", help: "Leave blank to use the site's default title.", max: 70 },
+      { kind: "text", key: "title", label: "Title in search results", help: "Blank uses the site's default.", max: 70 },
       { kind: "textarea", key: "description", label: "Description in search results", max: 200, rows: 2 },
       { kind: "media", key: "ogImageMediaId", label: "Image when shared", accept: "image" },
     ],
@@ -123,7 +127,7 @@ const navLinkFields: FieldSpec[] = [
     kind: "boolean",
     key: "hidden",
     label: "Hide this link",
-    help: "Keeps it here for later without showing it on the site.",
+    help: "Kept here, not shown on the site.",
   },
 ];
 
@@ -132,7 +136,7 @@ export const NAVIGATION_FIELDS: FieldSpec[] = [
     kind: "list",
     key: "header",
     label: "Header menu",
-    help: "The links across the top of every page, left to right. On phones they appear in the menu in the same order.",
+    help: "Links across the top of every page, left to right.",
     itemLabel: "Menu link",
     max: 10,
     create: () => ({ label: "", href: "", children: [] }),
@@ -156,7 +160,7 @@ export const NAVIGATION_FIELDS: FieldSpec[] = [
     kind: "group",
     key: "headerCta",
     label: "Header button",
-    help: "The highlighted button at the right of the header, e.g. “Get involved”.",
+    help: "The highlighted button on the right, e.g. “Get involved”.",
     fields: linkFields("Button text"),
     nullable: { addLabel: "Add a header button", removeLabel: "Remove header button", create: newLink },
   },
@@ -209,7 +213,7 @@ export const SETTINGS_FIELDS: FieldSpec[] = [
       { kind: "text", key: "email", label: "Email address", inputType: "email", required: true, half: true },
       { kind: "text", key: "phone", label: "Phone number", inputType: "tel", max: 40, half: true, placeholder: "+233 24 123 4567" },
       { kind: "stringList", key: "addressLines", label: "Postal address", itemLabel: "Address line", max: 5, maxLength: 120 },
-      { kind: "text", key: "mapUrl", label: "Map link", help: "A Google Maps link to the office. Starts with https://" },
+      { kind: "text", key: "mapUrl", label: "Map link", help: "A Google Maps link to the office." },
     ],
   },
   {

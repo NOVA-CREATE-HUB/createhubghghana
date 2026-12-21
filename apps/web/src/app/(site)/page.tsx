@@ -3,12 +3,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { HomepagePayload, HomepageSectionKey } from "@create/contract";
 import { Container } from "@/components/ui/container";
-import { DemoBadge } from "@/components/ui/demo-badge";
-import { CalmNotice, EmptyState } from "@/components/site/calm-notice";
+import { CalmNotice } from "@/components/site/calm-notice";
 import { HomeV6 } from "@/components/site/home-v6/home";
-import { EventRow, NewsList } from "@/components/site/lists";
+import { EventCards, EventsEmpty } from "@/components/site/events-v6/cards";
 import { pageMetadata } from "@/components/site/site-data";
-import { shortNameOf } from "@/components/site/view";
 import { getSingleton, listContent, type Item } from "@/lib/public-api";
 
 type Section = HomepagePayload["sections"][number];
@@ -54,23 +52,20 @@ export default async function HomePage() {
   const home = homeRes.data;
   const cfg = sectionConfig(home);
 
-  const [programmes, stats, stops, events, posts, partners] = await Promise.all([
+  const [programmes, stats, stops, events, partners] = await Promise.all([
     listContent("programme", home?.featuredProgrammeIds.length ? { ids: home.featuredProgrammeIds } : {}),
     listContent("impact_stat", { ids: home?.impactStatIds ?? [] }),
     listContent("tour_stop"),
     listContent("event", home?.featuredEventIds.length ? { ids: home.featuredEventIds } : { upcoming: true, limit: 3 }),
-    listContent("post", { limit: 3 }),
     listContent("partner"),
   ]);
   const upcomingIds = new Set((await listContent("event", { upcoming: true })).items.map((e) => e.id));
-  const programmeNames = new Map(programmes.items.map((p) => [p.id, shortNameOf(p.data)]));
 
-  // Events and news keep their own layouts and follow the CMS order and switches.
+  // Events keep their own layout and follow the CMS order and switch.
   const extraBlocks: Partial<Record<HomepageSectionKey, (s: Section) => ReactNode>> = {
     events: (s) => (
-      <HomeEvents key="events" heading={cfg.heading("events")} intro={s.intro} items={events.items.filter((e) => upcomingIds.has(e.id))} programmeNames={programmeNames} />
+      <HomeEvents key="events" heading={cfg.heading("events")} intro={s.intro} items={events.items.filter((e) => upcomingIds.has(e.id))} programmes={programmes.items} />
     ),
-    news: (s) => <HomeNews key="news" heading={cfg.heading("news")} intro={s.intro} posts={posts.items} />,
   };
   const extra = cfg.all.map((s) => extraBlocks[s.key]?.(s) ?? null);
 
@@ -99,80 +94,37 @@ export default async function HomePage() {
   );
 }
 
-function HomeEvents({
-  heading,
-  intro,
-  items,
-  programmeNames,
-}: {
-  heading: string;
-  intro?: string;
-  items: Item<"event">[];
-  programmeNames: Map<string, string>;
-}) {
+function HomeEvents({ heading, intro, items, programmes }: { heading: string; intro?: string; items: Item<"event">[]; programmes: Item<"programme">[] }) {
   return (
-    <section aria-labelledby="events-title" className="py-(--space-section)">
-      <Container className="grid gap-(--space-l) lg:grid-cols-12 lg:gap-(--space-gutter)">
-        <div className="flex flex-col gap-(--space-s) lg:col-span-4">
-          <h2 id="events-title" className="font-display text-step-3 font-bold tracking-[-0.015em]">
-            {heading}
-          </h2>
-          <p className="text-muted">{intro || "Summits, workshops and tour stops you can register for."}</p>
-          <Link href="/events" className="link self-start font-semibold">
-            See all events
+    <section aria-labelledby="events-title" className="ev6 ev-home">
+      <div className="wrap">
+        <div className="ev-home-head">
+          <div>
+            <h2 id="events-title" className="ev-h">
+              {heading}
+            </h2>
+            <p className="ev-lede">{intro || "Summits, workshops and tour stops you can register for."}</p>
+          </div>
+          <Link href="/events" className="btn btn-sm">
+            <span className="bl">See all events</span>
+            <span className="bi" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
           </Link>
         </div>
-        <div className="lg:col-span-8">
-          {items.length ? (
-            <ul className="border-t-2 border-night">
-              {items.map((e) => (
-                <EventRow key={e.id} event={e} past={false} programmeName={e.data.programmeId ? programmeNames.get(e.data.programmeId) : undefined} />
-              ))}
-            </ul>
-          ) : (
-            <EmptyState>
-              No events are open for registration right now. Schools can{" "}
-              <Link className="link" href="/get-involved#schools">
-                ask us to bring CHSSET to them
-              </Link>
-              .
-            </EmptyState>
-          )}
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-function NewsColumn({ heading, intro, posts, className }: { heading: string; intro?: string; posts: Item<"post">[]; className?: string }) {
-  const allDemo = posts.length > 0 && posts.every((p) => p.isDemo);
-  return (
-    <div role="region" aria-labelledby="news-title" className={`flex flex-col gap-(--space-l) ${className ?? ""}`}>
-      <div className="flex flex-wrap items-center justify-between gap-(--space-s)">
-        <h2 id="news-title" className="font-display text-step-3 font-bold tracking-[-0.015em]">
-          {heading}
-        </h2>
-        {allDemo ? <DemoBadge label="Sample posts" /> : null}
+        {items.length ? (
+          <ul className="ev-list">{EventCards({ events: items.slice(0, 3), programmes })}</ul>
+        ) : (
+          <EventsEmpty title="Nothing on the calendar just yet">
+            New summits and workshops appear here as soon as they are confirmed. Schools can ask us to bring CHSSET to them.
+          </EventsEmpty>
+        )}
       </div>
-      {intro ? <p className="text-muted">{intro}</p> : null}
-      {posts.length ? <NewsList posts={posts} showDemoPerItem={!allDemo} /> : <EmptyState>No news yet. New posts will appear here.</EmptyState>}
-      <Link href="/news" className="link self-start font-semibold">
-        See all news and resources
-      </Link>
-    </div>
-  );
-}
-
-function HomeNews({ heading, intro, posts }: { heading: string; intro?: string; posts: Item<"post">[] }) {
-  return (
-    <section className="py-(--space-section)">
-      <Container>
-        <NewsColumn heading={heading} intro={intro} posts={posts} className="max-w-4xl" />
-      </Container>
     </section>
   );
 }
-
 function Announcement({ announcement }: { announcement?: HomepagePayload["announcement"] }) {
   if (!announcement?.enabled || !announcement.text) return null;
   return (

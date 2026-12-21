@@ -102,9 +102,6 @@ export default async function SampleContentPage() {
                 ? "Our earlier website gave two sets of figures that don't agree: smaller headline numbers and larger per-programme numbers. We show both, marked as pending, rather than pick one."
                 : "Every published figure has been verified."}
             </p>
-            <Link className="text-link" href="/impact#figures">
-              See every figure with its source <Arrow />
-            </Link>
           </div>
           <div>
             <h2>Partners awaiting approval ({unapproved.length})</h2>

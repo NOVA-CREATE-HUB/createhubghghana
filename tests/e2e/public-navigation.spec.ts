@@ -11,7 +11,6 @@ const TOP_LEVEL = [
   { label: "About", path: "/about" },
   { label: "Programmes", path: "/programmes" },
   { label: "Events", path: "/events" },
-  { label: "Impact", path: "/impact" },
   { label: "News and resources", path: "/news" },
   { label: "Contact", path: "/contact" },
 ];
@@ -52,8 +51,12 @@ test("the header reaches every section and marks the current page", async ({ pag
 
 test("the get involved call to action leads to the four ways to take part", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("banner").getByRole("link", { name: /get involved/i }).first().click();
-  await expect(page).toHaveURL(/\/get-involved/);
+  const cta = page.getByRole("banner").getByRole("link", { name: /get involved/i }).first();
+  await expect(cta).toHaveAttribute("href", "/get-involved");
+  // The site opens the ways to take part in a dialog; the page itself still holds all four.
+  await cta.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.goto("/get-involved");
   for (const id of ["students", "schools", "volunteers", "partners"]) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }

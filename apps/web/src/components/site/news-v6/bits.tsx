@@ -85,6 +85,9 @@ const PHOTOS = [
   "invest-laptop-sm",
 ];
 
+/** Every decorative photo, for callers that must avoid repeats on one page. */
+export const FALLBACK_PHOTOS = PHOTOS.map((name) => `/v6/photos/${name}.webp`);
+
 /** A stable decorative photo for an item that has no CMS image. */
 export function fallbackPhoto(seed: string) {
   let h = 0;

@@ -5,6 +5,7 @@ import "@/components/site/home-v6/home-v6.css";
 import "@/components/site/involve-v6/involve.css";
 import { CalmNotice } from "@/components/site/calm-notice";
 import { getPage } from "@/components/site/cms-page";
+import { ContactGlobe } from "@/components/site/contact-globe";
 import { ContactForm } from "@/components/site/forms/public-forms";
 import { PageSections } from "@/components/site/sections/page-sections";
 import { getSettings, pageMetadata } from "@/components/site/site-data";
@@ -35,19 +36,25 @@ const ICONS = {
   address: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
 } as const;
 
-function Detail({ icon, term, children }: { icon: keyof typeof ICONS; term: string; children: ReactNode }) {
+function Channel({ icon, term, children }: { icon: keyof typeof ICONS; term: string; children: ReactNode }) {
   return (
-    <div>
-      <span className="ct-ico" aria-hidden="true">
+    <div className="cx-ch">
+      <span className="cx-ico" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d={ICONS[icon]} />
         </svg>
       </span>
-      <dt>{term}</dt>
+      <dt className="sr-only">{term}</dt>
       <dd>{children}</dd>
     </div>
   );
 }
+
+const ARROW = (
+  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 export default async function ContactPage() {
   const [{ item, unavailable }, s] = await Promise.all([getPage("contact"), getSettings()]);
@@ -57,12 +64,12 @@ export default async function ContactPage() {
 
   return (
     <>
-      <div className="v6 ct">
-        <section className="pg-intro" aria-labelledby="ct-title">
+      <div className="v6 ct cx">
+        <section className="cx-head" aria-labelledby="ct-title">
           <div className="wrap">
-            <p className="kicker">Talk to the team</p>
+            <p className="cx-pill">Contact</p>
             <h1 id="ct-title">{item?.data.title || "Contact us"}</h1>
-            <p className="lede">{item?.data.summary || "Email, call or write to us, or send a message below."}</p>
+            <p className="cx-lede">{item?.data.summary || "Email, call or write to us, or send a message below."}</p>
             {unavailable ? (
               <div className="notice">
                 <CalmNotice what="the latest version of this page" />
@@ -70,55 +77,55 @@ export default async function ContactPage() {
             ) : null}
           </div>
         </section>
+
         <div className="wrap">
-          <div className="ct-grid">
-            <section aria-labelledby="details-title" className="ct-side">
+          <div className="cx-grid">
+            <section aria-labelledby="details-title" className="cx-side">
               <h2 id="details-title">Get in touch</h2>
-              <dl className="ct-list">
-                <Detail icon="email" term="Email">
+              <p className="cx-sub">Reach the team in Bibiani by email, phone or in person.</p>
+              <dl className="cx-list">
+                <Channel icon="email" term="Email">
                   <a href={`mailto:${s.email}`}>{s.email}</a>
-                </Detail>
+                </Channel>
                 {s.phoneHref ? (
-                  <Detail icon="phone" term="Phone">
+                  <Channel icon="phone" term="Phone">
                     <a href={s.phoneHref}>{s.phone}</a>
-                  </Detail>
+                  </Channel>
                 ) : null}
-                <Detail icon="address" term="Address">
-                  <address>
-                    {s.addressLines.map((l) => (
-                      <span key={l} className="block">
-                        {l}
-                      </span>
-                    ))}
-                  </address>
-                  <a className="mt-1 inline-block" href={mapHref} rel="noopener">
+                <Channel icon="address" term="Address">
+                  <address>{s.addressLines.join(", ")}</address>
+                  <a className="cx-map" href={mapHref} rel="noopener">
                     Open in Google Maps
                   </a>
-                </Detail>
+                </Channel>
               </dl>
-              <div className="ct-routes">
-                <h3>Applying, volunteering or partnering?</h3>
-                <p>Each has its own short form, so the right person sees it first.</p>
-                <div className="pathways">
-                  {ROUTES.map((r) => (
-                    <Link key={r.href} href={r.href}>
-                      <b>{r.label}</b>
-                      <small>{r.note}</small>
-                      <span className="arrow-btn" aria-hidden="true">
-                        <svg viewBox="0 0 16 16" fill="none">
-                          <path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <ContactGlobe label="Bibiani, Western North Region" />
             </section>
-            <section aria-labelledby="form-title" className="ct-main">
-              <h2 id="form-title">Send us a message</h2>
+
+            <section aria-labelledby="form-title" className="cx-card">
+              <h2 id="form-title">Send a message</h2>
+              <p className="cx-sub">Fill in the form and the team will reply to your email.</p>
               <ContactForm id="contact" />
             </section>
           </div>
+
+          <section aria-labelledby="routes-title" className="cx-routes">
+            <div>
+              <h2 id="routes-title">Applying, volunteering or partnering?</h2>
+              <p className="cx-sub">Each has its own short form, so the right person sees it first.</p>
+            </div>
+            <ul>
+              {ROUTES.map((r) => (
+                <li key={r.href}>
+                  <Link href={r.href}>
+                    <b>{r.label}</b>
+                    <small>{r.note}</small>
+                    <span className="cx-go">{ARROW}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
       <PageSections sections={extra} media={item?.media ?? {}} />

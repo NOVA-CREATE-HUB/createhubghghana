@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Item } from "@/lib/public-api";
 import { formatDate, formatTime } from "@/components/site/format";
-import { EVENT_STATE_LABELS, eventState } from "@/components/site/view";
+import { EVENT_STATE_LABELS, eventState, shortNameOf } from "@/components/site/view";
+import { fallbackPhoto } from "@/components/site/news-v6/bits";
+import { programmePhotoList } from "@/components/site/programme-photos";
 import "@/components/site/home-v6/home-v6.css";
 import "./events.css";
 
@@ -104,4 +106,16 @@ export function EventsEmpty({ title, children, actions }: { title: string; child
       </div>
     </div>
   );
+}
+
+/** Event cards for any list (events page, home page, programme pages): picks each card's photo
+    (the event's own, else its programme's, else a design photo) and its programme name. */
+export function EventCards({ events, programmes, past = false }: { events: Item<"event">[]; programmes: Item<"programme">[]; past?: boolean }) {
+  const byId = new Map(programmes.map((p) => [p.id, p]));
+  return events.map((e) => {
+    const prog = e.data.programmeId ? byId.get(e.data.programmeId) : undefined;
+    const hero = e.data.heroMediaId ? e.media[e.data.heroMediaId] : null;
+    const photo = hero?.url ?? (prog ? programmePhotoList(prog)[0].src : fallbackPhoto(e.slug));
+    return <EventCard key={e.id} e={e} past={past} photo={photo} programme={prog ? shortNameOf(prog.data) : undefined} />;
+  });
 }

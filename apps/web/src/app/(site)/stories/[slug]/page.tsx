@@ -46,7 +46,7 @@ async function StoryDetail({ params }: Pick<PageProps<"/stories/[slug]">, "param
   const programme = s.data.programmeId ? (await listContent("programme", { ids: [s.data.programmeId] })).items[0] : undefined;
   return (
     <IvArticle
-      back={{ href: "/stories", label: "All impact stories" }}
+      back={{ href: "/", label: "Home" }}
       kicker="Impact story"
       title={s.data.title}
       lead={s.data.summary}

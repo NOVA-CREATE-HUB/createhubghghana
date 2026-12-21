@@ -72,20 +72,30 @@ export const COURSES = [
   { title: "Research Methods", coreAreas: ["innovation_tech_skills"] },
 ].map((c) => ({ ...c, summary: COURSE_NOTE }));
 
-export const STORY = {
-  slug: "how-a-create-club-starts",
+/**
+ * Sample testimonials for the band that runs above every page footer. A testimonial is a story:
+ * the summary is the quote and the subject description says who said it. No real words or names:
+ * each one says it is a placeholder until a real person agrees to share theirs.
+ */
+const TESTIMONIAL_NOTE = "Sample content: no real person is quoted.";
+export const TESTIMONIALS = [
+  ["student", "SHS student", "chsset", "A student's own words about a CHSSET summit will appear here, shared with their consent and their guardian's."],
+  ["teacher", "Club patron", "stemeep", "A teacher who runs a CREATE Club will describe here what changed for their students, in their own words."],
+  ["volunteer", "Volunteer mentor", "chsset", "A volunteer's account of mentoring at a tour stop will go here once they agree to share it."],
+  ["parent", "Parent", "stemeep", "A parent will say here what their child brought home from a STEMeep workshop, quoted with permission."],
+  ["partner", "Partner organisation", "chsset", "A partner will explain here why they support CREATE Hub Ghana, approved by them before it is published."],
+].map(([key, who, programme, quote]) => ({
+  slug: `sample-testimonial-${key}`,
+  programme,
   draft: {
-    title: "How a CREATE Club starts in a school",
-    summary: "A sample story showing how impact stories appear. Real stories are published only with the consent of the people in them.",
-    body: paragraphs(
-      "This is sample content. Impact stories will be written with students, teachers and schools who agree to share their experience.",
-      "Every story in the CMS records whether consent was given before it can be published.",
-    ),
-    subjectDescription: "Sample story",
+    title: `Sample testimonial: ${who.toLowerCase()}`,
+    summary: quote,
+    body: paragraphs("This is sample content. It shows how a testimonial appears in the band above the footer."),
+    subjectDescription: who,
     consentObtained: true,
-    consentNote: "Sample content: no real person is described.",
+    consentNote: TESTIMONIAL_NOTE,
   },
-} as const;
+}));
 
 export const SAMPLE_SUBMISSIONS = [
   {

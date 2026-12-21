@@ -18,8 +18,6 @@ const SOCIAL_LABELS: Record<string, string> = {
 const INSIGHT_LINKS = [
   { href: "/news", label: "News" },
   { href: "/resources", label: "Resources" },
-  { href: "/stories", label: "Impact stories" },
-  { href: "/impact", label: "Our impact" },
 ];
 
 const colHeading = "font-body text-[0.75rem] font-semibold tracking-[0.08em] uppercase text-paper";

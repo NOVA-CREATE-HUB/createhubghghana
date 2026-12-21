@@ -85,7 +85,7 @@ export const CONTENT_TYPE_LABELS: Record<ContentType, { singular: string; plural
   page: { singular: "Page", plural: "Pages" },
   programme: { singular: "Programme", plural: "Programmes" },
   event: { singular: "Event", plural: "Events" },
-  story: { singular: "Story", plural: "Stories" },
+  story: { singular: "Testimonial", plural: "Testimonials" },
   post: { singular: "News post", plural: "News posts" },
   resource: { singular: "Resource", plural: "Resources" },
   report: { singular: "Report", plural: "Reports" },

@@ -13,7 +13,6 @@ export const fallbackNav = {
     { label: "About", href: "/about", children: [] },
     { label: "Programmes", href: "/programmes", children: [] },
     { label: "Events", href: "/events", children: [] },
-    { label: "Impact", href: "/impact", children: [] },
     { label: "News", href: "/news", children: [] },
     { label: "Partners", href: "/partners", children: [] },
     { label: "Contact", href: "/contact", children: [] },

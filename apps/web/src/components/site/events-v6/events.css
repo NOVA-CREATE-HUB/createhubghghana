@@ -79,3 +79,9 @@
     & .ev-photo img, & .ev-card { transition: none; }
   }
 }
+
+/* Home page "Upcoming events": same cards, with the heading and a See all button on one row. */
+.ev6.ev-home { padding: 88px 0 72px; }
+.ev6 .ev-home-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-bottom: 28px; }
+.ev6 .ev-home-head .ev-lede { margin-bottom: 0; }
+@media (max-width: 640px) { .ev6.ev-home { padding: 56px 0 48px; } }

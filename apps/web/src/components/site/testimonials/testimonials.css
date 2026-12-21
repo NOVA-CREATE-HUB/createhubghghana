@@ -1,0 +1,192 @@
+/* Testimonials band (after the LiTT testimonial carousel): white rounded cards in one slow, endless row. */
+.tm {
+  background: #f5f3ec;
+  padding: 88px 0 80px;
+  color: #161138;
+  overflow: hidden;
+  border-top: 1px solid rgb(22 17 56 / 0.08);
+}
+.tm-wrap {
+  width: min(100% - 48px, 1312px);
+  margin-inline: auto;
+}
+@media (min-width: 768px) {
+  .tm-wrap {
+    width: min(100% - 128px, 1312px);
+  }
+}
+.tm-kicker {
+  margin: 0 0 10px;
+  font: 600 0.75rem/1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #03705f;
+}
+.tm-h {
+  margin: 0;
+  font: 600 clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem) / 1.1 var(--font-display);
+  color: #161138;
+}
+.tm-lede {
+  margin: 14px 0 0;
+  max-width: 40rem;
+  font: 400 1.0625rem/1.6 var(--font-body);
+  color: #4a4763;
+}
+.tm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+.tm-marquee {
+  margin-top: 44px;
+}
+.tm-track {
+  display: flex;
+  width: max-content;
+  animation: tm-scroll 45s linear infinite;
+}
+.tm-marquee:hover .tm-track,
+.tm-marquee:focus-within .tm-track,
+.tm-marquee.is-paused .tm-track {
+  animation-play-state: paused;
+}
+.tm-list {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+  padding: 4px 32px 4px 0;
+  list-style: none;
+}
+@keyframes tm-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.tm-card {
+  display: flex;
+  flex-direction: column;
+  width: min(84vw, 31rem);
+  padding: 28px 28px 22px;
+  background: #ffffff;
+  border: 1px solid rgb(22 17 56 / 0.1);
+  border-radius: 16px;
+}
+.tm-quote {
+  margin: 0;
+  flex: 1;
+}
+.tm-quote p {
+  margin: 0;
+  font: 400 1rem/1.7 var(--font-body);
+  color: #4a4763;
+}
+.tm-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(22 17 56 / 0.1);
+}
+.tm-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e3f2ee;
+  color: #03705f;
+}
+.tm-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tm-avatar svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.tm-who {
+  margin: 0;
+  font: 700 0.875rem/1.35 var(--font-body);
+  color: #161138;
+}
+.tm-prog,
+.tm-sample {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 100px;
+  font: 600 0.75rem/1 var(--font-body);
+  white-space: nowrap;
+}
+.tm-prog {
+  margin-left: auto;
+  background: #e3f2ee;
+  color: #03705f;
+}
+.tm-sample {
+  align-self: flex-start;
+  margin-bottom: 16px;
+  border: 1px dashed rgb(22 17 56 / 0.4);
+  color: #161138;
+}
+.tm-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid rgb(22 17 56 / 0.25);
+  border-radius: 100px;
+  background: transparent;
+  font: 600 0.8125rem/1 var(--font-body);
+  color: #161138;
+  cursor: pointer;
+}
+.tm-pause:hover {
+  border-color: #161138;
+}
+.tm-pause:focus-visible {
+  outline: 2px solid #04b19a;
+  outline-offset: 2px;
+}
+.tm-pause svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Reduced motion: no movement; the first set becomes a row you can scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .tm-track {
+    animation: none;
+    width: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-inline: 24px;
+  }
+  .tm-card {
+    scroll-snap-align: start;
+  }
+  .tm-copy,
+  .tm-pause {
+    display: none;
+  }
+}

@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalmNotice } from "@/components/site/calm-notice";
-import { EventCard, EventsEmpty } from "@/components/site/events-v6/cards";
+import { EventCards, EventsEmpty } from "@/components/site/events-v6/cards";
 import { Pager } from "@/components/site/events-v6/pager";
-import { fallbackPhoto } from "@/components/site/news-v6/bits";
-import { programmePhotoList } from "@/components/site/programme-photos";
 import { pageMetadata } from "@/components/site/site-data";
-import { shortNameOf } from "@/components/site/view";
-import { listContent, type Item } from "@/lib/public-api";
+import { listContent } from "@/lib/public-api";
 
 export const metadata: Metadata = pageMetadata({
   title: "Events",
@@ -29,15 +26,7 @@ export default async function EventsPage() {
     listContent("event", { upcoming: false }),
     listContent("programme"),
   ]);
-  const progs = new Map(programmes.items.map((p) => [p.id, p]));
   const pastNewestFirst = [...past.items].reverse();
-
-  const card = (e: Item<"event">, isPast: boolean) => {
-    const prog = e.data.programmeId ? progs.get(e.data.programmeId) : undefined;
-    const hero = e.data.heroMediaId ? e.media[e.data.heroMediaId] : null;
-    const photo = hero?.url ?? (prog ? programmePhotoList(prog)[0].src : fallbackPhoto(e.slug));
-    return <EventCard key={e.id} e={e} past={isPast} photo={photo} programme={prog ? shortNameOf(prog.data) : undefined} />;
-  };
 
   return (
     <div className="v6 ev6">
@@ -49,7 +38,7 @@ export default async function EventsPage() {
           <p className="ev-lede">Summits, workshops and tour stops coming up across Ghana. Pick one to see the details and how to register.</p>
           {upcoming.unavailable ? <CalmNotice what="upcoming events" /> : null}
           {upcoming.items.length ? (
-            <Pager label="upcoming">{upcoming.items.map((e) => card(e, false))}</Pager>
+            <Pager label="upcoming">{EventCards({ events: upcoming.items, programmes: programmes.items })}</Pager>
           ) : null}
           {!upcoming.items.length && !upcoming.unavailable ? (
             <EventsEmpty
@@ -79,7 +68,7 @@ export default async function EventsPage() {
           </h2>
           <p className="ev-lede">A look back at the summits, workshops and tour stops we have already run.</p>
           {past.unavailable ? <CalmNotice what="past events" /> : null}
-          {pastNewestFirst.length ? <Pager label="past">{pastNewestFirst.map((e) => card(e, true))}</Pager> : null}
+          {pastNewestFirst.length ? <Pager label="past">{EventCards({ events: pastNewestFirst, programmes: programmes.items, past: true })}</Pager> : null}
           {!pastNewestFirst.length && !past.unavailable ? (
             <EventsEmpty title="Our first events are still ahead">Once an event has taken place, you will find its recap and photos here.</EventsEmpty>
           ) : null}
