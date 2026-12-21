@@ -11,9 +11,9 @@ export type TestimonialCard = {
   sample: boolean;
 };
 
-function Card({ c }: { c: TestimonialCard }) {
+function Card({ c, pad = false }: { c: TestimonialCard; pad?: boolean }) {
   return (
-    <li className="tm-card">
+    <li className={pad ? "tm-card tm-pad" : "tm-card"} aria-hidden={pad || undefined} inert={pad || undefined}>
       {c.sample ? <span className="tm-sample">Sample content</span> : null}
       <blockquote className="tm-quote">
         <p>{c.quote}</p>
@@ -77,7 +77,7 @@ export function Marquee({
         <div className="tm-track" style={{ animationDuration: `${seconds}s` }}>
           <ul className="tm-list">
             {set.map((c, i) => (
-              <Card key={`${c.id}-${i}`} c={c} />
+              <Card key={`${c.id}-${i}`} c={c} pad={i >= cards.length} />
             ))}
           </ul>
           <ul className="tm-list tm-copy" aria-hidden="true" inert>

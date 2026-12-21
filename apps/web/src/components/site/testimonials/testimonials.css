@@ -186,6 +186,7 @@
     scroll-snap-align: start;
   }
   .tm-copy,
+  .tm-pad,
   .tm-pause {
     display: none;
   }

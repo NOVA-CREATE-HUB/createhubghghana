@@ -59,12 +59,13 @@ export default async function HomePage() {
     listContent("event", home?.featuredEventIds.length ? { ids: home.featuredEventIds } : { upcoming: true, limit: 3 }),
     listContent("partner"),
   ]);
-  const upcomingIds = new Set((await listContent("event", { upcoming: true })).items.map((e) => e.id));
+  const [upcomingAll, allProgrammes] = await Promise.all([listContent("event", { upcoming: true }), listContent("programme")]);
+  const upcomingIds = new Set(upcomingAll.items.map((e) => e.id));
 
   // Events keep their own layout and follow the CMS order and switch.
   const extraBlocks: Partial<Record<HomepageSectionKey, (s: Section) => ReactNode>> = {
     events: (s) => (
-      <HomeEvents key="events" heading={cfg.heading("events")} intro={s.intro} items={events.items.filter((e) => upcomingIds.has(e.id))} programmes={programmes.items} />
+      <HomeEvents key="events" heading={cfg.heading("events")} intro={s.intro} items={events.items.filter((e) => upcomingIds.has(e.id))} programmes={allProgrammes.items} />
     ),
   };
   const extra = cfg.all.map((s) => extraBlocks[s.key]?.(s) ?? null);

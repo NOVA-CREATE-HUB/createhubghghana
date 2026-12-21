@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BrandMark } from "@/components/site/brand-mark";
 
 export type NewsCard = {
   slug: string;
@@ -28,7 +27,7 @@ const TABS = [
   { key: "announcement", label: "Announcements" },
 ];
 
-/** The author's initials, or the CREATE Hub mark colours when the organisation wrote it. */
+/** The author with their initials; posts by the organisation show just its name. */
 function Byline({ c }: { c: NewsCard }) {
   const initials = c.author
     .split(/\s+/)
@@ -39,11 +38,7 @@ function Byline({ c }: { c: NewsCard }) {
   return (
     <div className="nf-meta">
       <span className="nf-by">
-        {c.author === ORG ? (
-          <span className="nf-av nf-av-org" aria-hidden="true">
-            <BrandMark className="h-5" />
-          </span>
-        ) : (
+        {c.author === ORG ? null : (
           <span className="nf-av" aria-hidden="true">
             {initials}
           </span>
@@ -64,8 +59,8 @@ function Sample({ c }: { c: NewsCard }) {
 
 /**
  * News front (after a modern news-site layout): filter tabs, a lead story with a large photo,
- * the next three as thumbnail rows, then a short "explore" list of resources. Filtering is
- * in the browser; every story is a real link, so it all works without JavaScript too.
+ * the next three as thumbnail rows, then a short "explore" list of resources. The tabs filter
+ * in the browser; without JavaScript every post still shows under "All news".
  */
 export function NewsFront({ posts, resources }: { posts: NewsCard[]; resources: ResourceLink[] }) {
   const [tab, setTab] = useState("all");
@@ -92,10 +87,10 @@ export function NewsFront({ posts, resources }: { posts: NewsCard[]; resources: 
       {lead ? (
         <div className="nf-grid">
           <article className="nf-lead">
-            <Link href={`/news/${lead.slug}`} className="nf-lead-img" tabIndex={-1} aria-hidden="true">
+            <div className="nf-lead-img">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={lead.img.src} alt="" />
-            </Link>
+              <img src={lead.img.src} alt={lead.img.alt} />
+            </div>
             <Byline c={lead} />
             <h2 className="nf-lead-h">
               <Link href={`/news/${lead.slug}`}>{lead.title}</Link>

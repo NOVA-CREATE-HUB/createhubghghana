@@ -275,7 +275,6 @@ export const CONTENT_ROUTES: Partial<Record<ContentType, (slug: string) => strin
   page: (slug) => `/${slug}`,
   programme: (slug) => `/programmes/${slug}`,
   event: (slug) => `/events/${slug}`,
-  story: (slug) => `/stories/${slug}`,
   post: (slug) => `/news/${slug}`,
   resource: (slug) => `/resources/${slug}`,
   report: (slug) => `/impact/reports/${slug}`,

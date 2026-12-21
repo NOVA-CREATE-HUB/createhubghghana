@@ -35,8 +35,6 @@
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
   background: #161138; color: #ffffff; font: 600 0.6875rem/1 var(--font-body); letter-spacing: 0.02em;
 }
-.nf-av-org { background: #ffffff; border: 1px solid var(--nf-line); overflow: hidden; }
-.nf-av-org svg { height: 18px; width: auto; }
 .nf-cat { padding-left: 14px; border-left: 1px solid var(--nf-line); }
 .nf-date { margin-left: auto; white-space: nowrap; }
 

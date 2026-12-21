@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { NodeMark } from "@/components/ui/node-mark";
 import { cx } from "@/components/ui/cx";
@@ -84,11 +83,6 @@ export function ImpactSentence({ heading, intro, stats }: { heading: string; int
               </p>
             )}
             {sources.length ? <p className="text-step--1 text-on-night-muted">Source: {sources.join("; ")}.</p> : null}
-            <p className="text-step--1">
-              <Link href="/sample-content" className="link font-semibold">
-                How we check our figures
-              </Link>
-            </p>
           </div>
         </div>
       </Container>

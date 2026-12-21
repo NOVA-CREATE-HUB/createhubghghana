@@ -300,12 +300,12 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
     titleLabel: "Name in this list",
     description: "Short quotes from students, teachers, parents and partners. They scroll in the band above every page footer. Publish only with consent.",
     previewPath: () => "/",
-    routable: true,
+    routable: false,
     fields: [
       title("Name in this list"),
       { ...summary, label: "Quote", help: "Their words as they said them. Shown in the testimonials band." },
       { kind: "text", key: "subjectDescription", label: "Who said it", help: "E.g. “SHS 2 student, Bibiani”. No full names of under-18s.", max: 160 },
-      { kind: "richtext", key: "body", label: "Background (not shown in the band)" },
+      { kind: "richtext", key: "body", label: "Notes for the team (not published)" },
       {
         kind: "boolean",
         key: "consentObtained",
@@ -429,7 +429,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
       { kind: "number", key: "value", label: "Figure", half: true },
       { kind: "text", key: "suffix", label: "After the number", help: "E.g. + or %.", max: 8, half: true },
       { kind: "textarea", key: "description", label: "More detail", max: 300, rows: 2 },
-      { kind: "textarea", key: "source", label: "Source", help: "A report, register or survey. Shown on the impact page.", max: 300, required: true, rows: 2 },
+      { kind: "textarea", key: "source", label: "Source", help: "A report, register or survey. Shown under the figure on the site.", max: 300, required: true, rows: 2 },
       { kind: "text", key: "sourceUrl", label: "Link to the source", help: "Optional. Starts with https://" },
       {
         kind: "boolean",
