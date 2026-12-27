@@ -299,7 +299,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
   story: {
     titleLabel: "Name in this list",
     description: "Short quotes from students, teachers, parents and partners. They scroll in the band above every page footer. Publish only with consent.",
-    previewPath: () => "/",
+    previewPath: () => "/impact",
     routable: false,
     fields: [
       title("Name in this list"),
@@ -378,7 +378,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
   report: {
     titleLabel: "Report title",
     description: "Project and impact reports, as PDFs.",
-    previewPath: routeOf("report", "/resources"),
+    previewPath: routeOf("report", "/impact"),
     routable: true,
     fields: [
       title("Report title"),
@@ -422,7 +422,7 @@ export const CONTENT_CONFIG: Record<ContentType, ContentConfig> = {
   impact_stat: {
     titleLabel: "What it counts",
     description: "The figures on the homepage and impact page. Each needs a source.",
-    previewPath: () => "/",
+    previewPath: () => "/impact",
     routable: false,
     fields: [
       { kind: "text", key: "title", label: "What it counts", help: "E.g. “Students reached”.", max: 120, required: true },

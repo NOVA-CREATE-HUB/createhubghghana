@@ -16,6 +16,7 @@ const SOCIAL_LABELS: Record<string, string> = {
 
 /** Always-present pages for the "Insight & resources" column (team Figma footer). */
 const INSIGHT_LINKS = [
+  { href: "/impact", label: "Our impact" },
   { href: "/news", label: "News" },
   { href: "/resources", label: "Resources" },
 ];

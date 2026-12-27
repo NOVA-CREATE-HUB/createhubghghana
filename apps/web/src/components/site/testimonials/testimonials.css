@@ -191,3 +191,24 @@
     display: none;
   }
 }
+
+/* The same cards as a still grid on the Impact page (section spacing comes from that page). */
+.tm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 24px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tm-grid .tm-card {
+  width: auto;
+}
+.tm-empty {
+  margin: 32px 0 0;
+  color: #4a4763;
+}
+/* The Impact page shows the grid, so the footer band would only repeat it. */
+body:has(.tm-wall) .tm {
+  display: none;
+}

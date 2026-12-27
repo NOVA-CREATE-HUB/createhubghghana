@@ -9,6 +9,7 @@ export const STATIC_PATHS = [
   "/about",
   "/programmes",
   "/events",
+  "/impact",
   "/news",
   "/resources",
   "/get-involved",
