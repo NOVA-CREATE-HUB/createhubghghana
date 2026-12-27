@@ -1,19 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getSitemapEntries } from "@/lib/public-api";
 import { SITE_URL } from "@/components/site/site-data";
-
-const STATIC_PATHS = [
-  "/",
-  "/about",
-  "/programmes",
-  "/events",
-  "/news",
-  "/resources",
-  "/get-involved",
-  "/partners",
-  "/contact",
-  "/sample-content",
-];
+import { STATIC_PATHS } from "@/lib/site-paths";
 
 /** Fixed routes plus every published, routable CMS item. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
