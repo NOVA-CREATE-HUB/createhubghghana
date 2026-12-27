@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/container";
 import { NvIntro, NvJumps } from "@/components/site/news-v6/bits";
 import { ResourceSections } from "@/components/site/resource-sections";
 import { pageMetadata } from "@/components/site/site-data";
-import { listContent } from "@/lib/public-api";
+import { listContent, stopIfUnavailable } from "@/lib/public-api";
 
 export const metadata: Metadata = pageMetadata({
   title: "Resources",
@@ -13,6 +13,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function ResourcesPage() {
   const [resources, reports] = await Promise.all([listContent("resource"), listContent("report")]);
+  stopIfUnavailable(resources.unavailable, reports.unavailable);
   return (
     <div className="nv-scope">
       <NvIntro

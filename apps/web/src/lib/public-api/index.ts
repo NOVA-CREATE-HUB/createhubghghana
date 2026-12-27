@@ -26,6 +26,32 @@ import { apiGet, STRICT_PARSING } from "./http";
 export type Item<K extends ContentType> = PublicItem<ContentDraftMap[K]>;
 export type Media = PublicMedia;
 
+/** Thrown when a page's main content could not be loaded from the API. */
+export class ContentUnavailableError extends Error {
+  constructor() {
+    super("Content unavailable: the API did not answer");
+    this.name = "ContentUnavailableError";
+  }
+}
+
+/**
+ * Call after a page fetches its main content, with each result's
+ * `unavailable` flag. While the site is running, a page that could not load
+ * its content must not be rendered with a notice, because that render would
+ * be cached and served until the next refresh (the API on Render's free plan
+ * sleeps, and answers 503 while it wakes). Throwing instead keeps the last
+ * good copy of the page during a background refresh, and on a first visit
+ * shows the (site)/error.tsx boundary, which retries until the API is back.
+ *
+ * During `next build` it does nothing, so a sleeping API can't fail a deploy;
+ * pages built that way show their notice and refresh after 60 seconds.
+ */
+export function stopIfUnavailable(...unavailable: boolean[]): void {
+  if (unavailable.some(Boolean) && process.env.NEXT_PHASE !== "phase-production-build") {
+    throw new ContentUnavailableError();
+  }
+}
+
 export type ListResult<K extends ContentType> = { items: Item<K>[]; unavailable: boolean };
 export type ItemResult<K extends ContentType> =
   | { item: Item<K>; unavailable: false }

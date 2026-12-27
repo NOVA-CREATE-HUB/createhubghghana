@@ -8,7 +8,7 @@ import { DetailFallback, DetailUnavailable, Fact } from "@/components/site/detai
 import { DownloadAction, resourceRow } from "@/components/site/downloads";
 import { pageMetadata } from "@/components/site/site-data";
 import { AUDIENCE_LABELS, shortNameOf } from "@/components/site/view";
-import { getContent, listContent } from "@/lib/public-api";
+import { getContent, listContent, stopIfUnavailable } from "@/lib/public-api";
 
 export async function generateStaticParams() {
   const { items } = await listContent("resource");
@@ -40,6 +40,7 @@ export default function ResourcePage({ params }: PageProps<"/resources/[slug]">)
 async function ResourceDetail({ params }: Pick<PageProps<"/resources/[slug]">, "params">) {
   const { slug } = await params;
   const { item: r, unavailable } = await getContent("resource", slug);
+  stopIfUnavailable(unavailable);
   if (!r) {
     if (unavailable) return <DetailUnavailable title="Resource" what="this resource" />;
     notFound();

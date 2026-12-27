@@ -7,7 +7,7 @@ import { CalmNotice } from "@/components/site/calm-notice";
 import { HomeV6 } from "@/components/site/home-v6/home";
 import { EventCards, EventsEmpty } from "@/components/site/events-v6/cards";
 import { pageMetadata } from "@/components/site/site-data";
-import { getSingleton, listContent, type Item } from "@/lib/public-api";
+import { getSingleton, listContent, type Item, stopIfUnavailable } from "@/lib/public-api";
 
 type Section = HomepagePayload["sections"][number];
 
@@ -60,6 +60,7 @@ export default async function HomePage() {
     listContent("partner"),
   ]);
   const [upcomingAll, allProgrammes] = await Promise.all([listContent("event", { upcoming: true }), listContent("programme")]);
+  stopIfUnavailable(homeRes.unavailable, programmes.unavailable, stats.unavailable, stops.unavailable, events.unavailable, partners.unavailable, upcomingAll.unavailable);
   const upcomingIds = new Set(upcomingAll.items.map((e) => e.id));
 
   // Events keep their own layout and follow the CMS order and switch.

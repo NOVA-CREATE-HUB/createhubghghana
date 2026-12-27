@@ -7,7 +7,7 @@ import { DetailAbout, DetailApply, DetailEvents, DetailHead, DetailImpact, Detai
 import { PageV6 } from "@/components/site/programmes-v6/ui";
 import { pageMetadata } from "@/components/site/site-data";
 import { isPlanned, shortNameOf, toTourStops } from "@/components/site/view";
-import { getContent, listContent } from "@/lib/public-api";
+import { getContent, listContent, stopIfUnavailable } from "@/lib/public-api";
 
 export async function generateStaticParams() {
   const { items } = await listContent("programme");
@@ -39,6 +39,7 @@ export default function ProgrammePage({ params }: PageProps<"/programmes/[slug]"
 async function ProgrammeDetail({ params }: Pick<PageProps<"/programmes/[slug]">, "params">) {
   const { slug } = await params;
   const { item: p, unavailable } = await getContent("programme", slug);
+  stopIfUnavailable(unavailable);
   if (!p) {
     if (unavailable)
       return (

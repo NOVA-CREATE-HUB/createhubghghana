@@ -7,7 +7,7 @@ import { DetailFallback, DetailUnavailable, Fact } from "@/components/site/detai
 import { formatDate } from "@/components/site/format";
 import { categoryLabel } from "@/components/site/lists";
 import { pageMetadata } from "@/components/site/site-data";
-import { getContent, listContent } from "@/lib/public-api";
+import { getContent, listContent, stopIfUnavailable } from "@/lib/public-api";
 
 export async function generateStaticParams() {
   const { items } = await listContent("post");
@@ -40,6 +40,7 @@ export default function PostPage({ params }: PageProps<"/news/[slug]">) {
 async function PostDetail({ params }: Pick<PageProps<"/news/[slug]">, "params">) {
   const { slug } = await params;
   const { item: p, unavailable } = await getContent("post", slug);
+  stopIfUnavailable(unavailable);
   if (!p) {
     if (unavailable) return <DetailUnavailable title="News" what="this post" />;
     notFound();

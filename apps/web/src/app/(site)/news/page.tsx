@@ -8,7 +8,7 @@ import { FALLBACK_PHOTOS, fallbackPhoto } from "@/components/site/news-v6/bits";
 import { NewsFront, type NewsCard, type ResourceLink } from "@/components/site/news-v6/news-front";
 import { ResourceSections } from "@/components/site/resource-sections";
 import { pageMetadata } from "@/components/site/site-data";
-import { listContent, type Item } from "@/lib/public-api";
+import { listContent, type Item, stopIfUnavailable } from "@/lib/public-api";
 import "@/components/site/news-v6/news-front.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -53,6 +53,7 @@ function uniquePhoto(slug: string, used: Set<string>): string {
 
 export default async function NewsPage() {
   const [posts, resources, reports] = await Promise.all([listContent("post"), listContent("resource"), listContent("report")]);
+  stopIfUnavailable(posts.unavailable, resources.unavailable, reports.unavailable);
   const allDemo = posts.items.length > 0 && posts.items.every((p) => p.isDemo);
   const used = new Set<string>();
   const cards = posts.items.map((p) => toCard(p, !allDemo, used));

@@ -11,9 +11,12 @@ import { unstable_rethrow } from "next/navigation";
  *    tags the API sends to /hooks/revalidate, plus a 60 s safety revalidate.
  *  - In draft mode (CMS preview) reads go to /v1/preview/* with the editor's
  *    cookie, uncached.
- *  - If the API is down we serve the last good response this process saw,
- *    and otherwise report "unavailable" so the page can show a calm notice
- *    instead of a 500.
+ *  - A 502/503/504 or a network error is retried once after 1.5 s (Render
+ *    answers 503 while a sleeping service wakes).
+ *  - During `next build` a failure waits up to 90 s for the API to wake.
+ *  - If the API is still down we serve the last good response this process
+ *    saw, and otherwise report "unavailable". Pages pass that flag to
+ *    stopIfUnavailable() so a failed render is never cached.
  */
 
 const API = (process.env.API_INTERNAL_URL ?? "http://localhost:4000").replace(/\/$/, "");
@@ -34,13 +37,62 @@ class ApiUnavailable extends Error {
   }
 }
 
+/** Gateway answers that usually mean "starting up", worth one more try. */
+const RETRY_STATUSES = new Set([502, 503, 504]);
+const RETRY_DELAY_MS = 1500;
+
+const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
+const BUILD_WAIT_MS = 90_000;
+let apiAwake: Promise<boolean> | undefined;
+
+/**
+ * During `next build` only: wait (once per build worker) up to 90 s for a
+ * sleeping API to wake, so the build saves real content instead of notices.
+ */
+function waitForApiDuringBuild(): Promise<boolean> {
+  apiAwake ??= (async () => {
+    const until = Date.now() + BUILD_WAIT_MS;
+    while (Date.now() < until) {
+      try {
+        const res = await fetch(`${API}/health`, { signal: AbortSignal.timeout(10_000) });
+        await res.body?.cancel().catch(() => {});
+        if (res.ok) return true;
+      } catch {
+        // Still asleep: try again shortly.
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+    return false;
+  })();
+  return apiAwake;
+}
+
 async function request(path: string, init?: RequestInit): Promise<{ status: "ok"; body: unknown } | { status: "not_found" }> {
-  let res: Response;
   try {
-    res = await fetch(`${API}${path}`, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return await requestOnce(path, init);
   } catch (error) {
-    throw new ApiUnavailable(path, error instanceof Error ? error.message : String(error));
+    if (BUILDING && error instanceof ApiUnavailable && (await waitForApiDuringBuild())) return requestOnce(path, init);
+    throw error;
   }
+}
+
+async function requestOnce(path: string, init?: RequestInit): Promise<{ status: "ok"; body: unknown } | { status: "not_found" }> {
+  let res: Response | undefined;
+  let failure = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    try {
+      res = await fetch(`${API}${path}`, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    } catch (error) {
+      res = undefined;
+      failure = error instanceof Error ? error.message : String(error);
+      continue;
+    }
+    if (!RETRY_STATUSES.has(res.status)) break;
+    failure = `HTTP ${res.status}`;
+    await res.body?.cancel().catch(() => {});
+  }
+  if (!res || RETRY_STATUSES.has(res.status)) throw new ApiUnavailable(path, failure);
   if (res.status === 404) return { status: "not_found" };
   if (!res.ok) throw new ApiUnavailable(path, `HTTP ${res.status}`);
   return { status: "ok", body: await res.json() };

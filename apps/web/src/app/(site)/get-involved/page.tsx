@@ -10,7 +10,7 @@ import { PartnershipForm, SchoolInterestForm, StudentApplicationForm, VolunteerF
 import { applyingProgrammes, schoolProgrammes } from "@/components/site/programme-options";
 import { PageSections } from "@/components/site/sections/page-sections";
 import { pageMetadata } from "@/components/site/site-data";
-import { getSingleton } from "@/lib/public-api";
+import { getSingleton, stopIfUnavailable } from "@/lib/public-api";
 
 const PATH = "/get-involved";
 
@@ -145,6 +145,7 @@ export default async function GetInvolvedPage() {
     applyingProgrammes(),
     schoolProgrammes(),
   ]);
+  stopIfUnavailable(unavailable, home.unavailable);
   const bodies = new Map((home.data?.pathways ?? []).map((p) => [p.audience, p.body]));
   const extra = (item?.data.sections ?? []).filter((s) => s.kind !== "form" && s.id !== "ways");
 

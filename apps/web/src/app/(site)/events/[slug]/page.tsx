@@ -14,7 +14,7 @@ import { NvButton } from "@/components/site/news-v6/bits";
 import { pageMetadata } from "@/components/site/site-data";
 import { TourMap } from "@/components/site/tour-map/tour-map";
 import { eventState, shortNameOf, type EventState } from "@/components/site/view";
-import { getContent, listContent, type Item } from "@/lib/public-api";
+import { getContent, listContent, type Item, stopIfUnavailable } from "@/lib/public-api";
 
 /** Approximate town centres, so an event's region can be marked on the small map. */
 const TOWNS: Record<string, [number, number]> = {
@@ -146,6 +146,7 @@ function EventFacts({ e, prog, place, endTime }: { e: Item<"event">; prog?: Item
 async function EventDetail({ params }: Pick<PageProps<"/events/[slug]">, "params">) {
   const { slug } = await params;
   const { item: e, unavailable } = await getContent("event", slug);
+  stopIfUnavailable(unavailable);
   if (!e) {
     if (unavailable)
       return (
@@ -160,6 +161,7 @@ async function EventDetail({ params }: Pick<PageProps<"/events/[slug]">, "params
     listContent("event", { upcoming: true }),
     e.data.programmeId ? listContent("programme", { ids: [e.data.programmeId] }) : Promise.resolve(null),
   ]);
+  stopIfUnavailable(upcoming.unavailable, programme?.unavailable ?? false);
   const past = !upcoming.unavailable && !upcoming.items.some((u) => u.id === e.id);
   const state = eventState(e, past);
   const prog = programme?.items[0];
