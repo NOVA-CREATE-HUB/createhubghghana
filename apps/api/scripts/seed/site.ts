@@ -151,6 +151,7 @@ export const NAVIGATION = {
     { ...link("About", "/about"), children: [] },
     { ...link("Programmes", PROGRAMMES), children: [] },
     { ...link("Events", "/events"), children: [] },
+    { ...link("Impact", "/impact"), children: [] },
     { ...link("News and resources", NEWS), children: [link("News", NEWS), link("Resources", "/resources")] },
     { ...link("Contact", "/contact"), children: [] },
   ],

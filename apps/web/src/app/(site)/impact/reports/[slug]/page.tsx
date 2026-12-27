@@ -48,7 +48,7 @@ async function ReportDetail({ params }: Pick<PageProps<"/impact/reports/[slug]">
   const programme = r.data.programmeId ? (await listContent("programme", { ids: [r.data.programmeId] })).items[0] : undefined;
   return (
     <IvArticle
-      back={{ href: "/resources", label: "All resources and reports" }}
+      back={{ href: "/impact#reports", label: "All reports" }}
       kicker="Report"
       title={r.data.title}
       lead={r.data.summary}

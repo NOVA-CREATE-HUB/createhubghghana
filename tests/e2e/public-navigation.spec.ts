@@ -11,6 +11,7 @@ const TOP_LEVEL = [
   { label: "About", path: "/about" },
   { label: "Programmes", path: "/programmes" },
   { label: "Events", path: "/events" },
+  { label: "Impact", path: "/impact" },
   { label: "News and resources", path: "/news" },
   { label: "Contact", path: "/contact" },
 ];
