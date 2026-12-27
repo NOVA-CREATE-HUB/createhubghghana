@@ -5,7 +5,7 @@ import { DetailFallback, DetailUnavailable } from "@/components/site/detail-bits
 import { V6Page, V6PageHead } from "@/components/site/about-v6/page-head";
 import { PageSections } from "@/components/site/sections/page-sections";
 import { pageMetadata } from "@/components/site/site-data";
-import { getContent, listContent } from "@/lib/public-api";
+import { getContent, listContent, stopIfUnavailable } from "@/lib/public-api";
 
 /**
  * Any page an editor creates in the CMS is served at /<slug>, built from its
@@ -49,6 +49,7 @@ async function CmsPageContent({ params }: Pick<PageProps<"/[...slug]">, "params"
   const slug = slugOf((await params).slug);
   if (!slug) notFound();
   const { item, unavailable } = await getContent("page", slug);
+  stopIfUnavailable(unavailable);
   if (!item) {
     if (unavailable) return <DetailUnavailable title="Page" what="this page" />;
     notFound();

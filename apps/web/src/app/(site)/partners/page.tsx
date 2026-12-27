@@ -7,7 +7,7 @@ import { IvHead, IvPage, IvPhotos } from "@/components/site/impact-v6/parts";
 import { PartnerGrid } from "@/components/site/impact-v6/partner-grid";
 import { PageSections } from "@/components/site/sections/page-sections";
 import { getSettings, pageMetadata } from "@/components/site/site-data";
-import { listContent } from "@/lib/public-api";
+import { listContent, stopIfUnavailable } from "@/lib/public-api";
 
 const PATH = "/partners";
 
@@ -66,6 +66,7 @@ function SponsorPanel({ sponsors, sponsor }: { sponsors: { id: string; data: { t
 
 export default async function PartnersPage() {
   const [{ item, unavailable }, partners, settings] = await Promise.all([getPage("partners"), listContent("partner"), getSettings()]);
+  stopIfUnavailable(unavailable, partners.unavailable);
   const sponsors = partners.items.filter((p) => p.data.tier === "sponsor");
   const listed = partners.items.filter((p) => p.data.tier === "partner");
   const intro = (item?.data.sections ?? []).find((s) => s.kind === "rich_text" && !s.heading);

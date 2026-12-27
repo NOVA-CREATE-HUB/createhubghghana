@@ -8,7 +8,7 @@ import { findSection, getPage, listItems, plain } from "@/components/site/cms-pa
 import { PageSections } from "@/components/site/sections/page-sections";
 import { getSettings, pageMetadata } from "@/components/site/site-data";
 import { TourMap } from "@/components/site/tour-map/tour-map";
-import { listContent } from "@/lib/public-api";
+import { listContent, stopIfUnavailable } from "@/lib/public-api";
 
 const PATH = "/about";
 
@@ -82,6 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const [{ item, unavailable }, team, settings] = await Promise.all([getPage("about"), listContent("team_member"), getSettings()]);
+  stopIfUnavailable(unavailable, team.unavailable);
   const sections = item?.data.sections ?? [];
   const vision = findSection(sections, "rich_text", "vision", /vision/i);
   const mission = findSection(sections, "rich_text", "mission", /mission/i);

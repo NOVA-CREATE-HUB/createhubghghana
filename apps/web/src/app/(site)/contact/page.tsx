@@ -9,6 +9,7 @@ import { ContactGlobe } from "@/components/site/contact-globe";
 import { ContactForm } from "@/components/site/forms/public-forms";
 import { PageSections } from "@/components/site/sections/page-sections";
 import { getSettings, pageMetadata } from "@/components/site/site-data";
+import { stopIfUnavailable } from "@/lib/public-api";
 
 const PATH = "/contact";
 
@@ -58,6 +59,7 @@ const ARROW = (
 
 export default async function ContactPage() {
   const [{ item, unavailable }, s] = await Promise.all([getPage("contact"), getSettings()]);
+  stopIfUnavailable(unavailable);
   const mapHref = s.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.addressLines.join(", "))}`;
   // Contact details come from site settings; the CMS page's own detail and form sections are replaced by this layout.
   const extra = (item?.data.sections ?? []).filter((x) => x.kind !== "form" && x.id !== "details");

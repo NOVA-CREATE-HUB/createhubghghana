@@ -6,7 +6,7 @@ import { FlipHero, type FlipSlide } from "@/components/site/programmes-v6/flip-h
 import { programmePhotoList } from "@/components/site/programme-photos";
 import { audienceLabel, isPlanned, shortNameOf } from "@/components/site/view";
 import { PageV6 } from "@/components/site/programmes-v6/ui";
-import { listContent } from "@/lib/public-api";
+import { listContent, stopIfUnavailable } from "@/lib/public-api";
 
 const TITLE = "Programmes";
 const LEAD =
@@ -20,6 +20,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function ProgrammesPage() {
   const { items, unavailable } = await listContent("programme");
+  stopIfUnavailable(unavailable);
   const slides: FlipSlide[] = items.map((p) => {
     const hero = p.data.heroMediaId ? p.media[p.data.heroMediaId] : null;
     return {

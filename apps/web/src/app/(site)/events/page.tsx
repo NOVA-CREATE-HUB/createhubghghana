@@ -4,7 +4,7 @@ import { CalmNotice } from "@/components/site/calm-notice";
 import { EventCards, EventsEmpty } from "@/components/site/events-v6/cards";
 import { Pager } from "@/components/site/events-v6/pager";
 import { pageMetadata } from "@/components/site/site-data";
-import { listContent } from "@/lib/public-api";
+import { listContent, stopIfUnavailable } from "@/lib/public-api";
 
 export const metadata: Metadata = pageMetadata({
   title: "Events",
@@ -26,6 +26,7 @@ export default async function EventsPage() {
     listContent("event", { upcoming: false }),
     listContent("programme"),
   ]);
+  stopIfUnavailable(upcoming.unavailable, past.unavailable, programmes.unavailable);
   const pastNewestFirst = [...past.items].reverse();
 
   return (
