@@ -1,0 +1,43 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CREATE Hub Ghana backend: REST API, CMS data, auth, media and forms.",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env.local src/index.ts",
+    "build": "tsup",
+    "start": "node --env-file-if-exists=.env.local dist/src/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts"
+  },
+  "dependencies": {
+    "@create/contract": "workspace:*",
+    "@hono/node-server": "^2.1.13",
+    "@hono/zod-openapi": "^1.6.4",
+    "@node-rs/argon2": "^2.2.2",
+    "@scalar/hono-api-reference": "^0.12.34",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3",
+    "postgres": "^4.3.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.17.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

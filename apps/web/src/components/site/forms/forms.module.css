@@ -1,0 +1,517 @@
+/*
+ * Guardian details appear only when the visitor says they are under 18.
+ * Pure CSS (:has), so it works before and without JavaScript.
+ */
+.guardian {
+  display: none;
+}
+form:has(input[name="ageGroup"][value="under_18"]:checked) .guardian {
+  display: flex;
+}
+
+/*
+ * v6 look for every public form (contact, get involved, programme and event pages).
+ * Unlayered, so these rules sit above the Tailwind utilities the shared field
+ * components carry. Solid colours, 8px controls, 12px panels, calm motion.
+ */
+.form {
+  --f-night: #161138;
+  --f-ink: #3d3a57;
+  --f-ink-3: #575470;
+  --f-paper: #f5f3ec;
+  --f-band: #e3f2ee;
+  --f-line-2: #cfcbbe;
+  --f-teal: #04b19a;
+  --f-teal-deep: #03705f;
+  --f-teal-light: #5fe3cf;
+  --f-danger: #b42318;
+  --f-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  gap: 20px;
+  color: var(--f-ink);
+  font-family: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Fields (v7): white fields with a small icon saying what goes in, sentence-case labels, a teal focus ring,
+   a check once a required field is valid, custom checkboxes and radios, and choice tiles that light up. */
+.form {
+  gap: 22px;
+}
+
+.form label,
+.form legend {
+  color: var(--f-night);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.form label > span,
+.form legend > span {
+  color: #8a879c;
+}
+
+.form input:is([type="checkbox"], [type="radio"]) + label,
+.form fieldset > div > div label {
+  color: var(--f-night);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.form p[id$="-hint"] {
+  color: var(--f-ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.form input:not([type="checkbox"], [type="radio"]),
+.form select,
+.form textarea {
+  min-height: 54px;
+  padding-inline: 16px;
+  border: 1.5px solid #dcd8cc;
+  border-radius: 12px;
+  background-color: #ffffff;
+  background-image: var(--fi, none);
+  background-repeat: no-repeat;
+  background-position: 16px center;
+  background-size: 18px 18px;
+  box-shadow: 0 1px 2px rgb(22 17 56 / 0.04);
+  color: var(--f-night);
+  font-size: 0.9375rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+
+.form textarea {
+  min-height: 116px;
+  padding-block: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.form :is(input[autocomplete="name"], input[name="guardianName"], input[name="fullName"], input[name="contactName"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/></svg>");
+}
+.form :is(input[type="email"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2.5'/><path d='m3.5 7 8.5 6 8.5-6'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2.5'/><path d='m3.5 7 8.5 6 8.5-6'/></svg>");
+}
+.form :is(input[type="tel"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3.5h3.5l2 5-2.5 1.6a11.5 11.5 0 0 0 5.9 5.9l1.6-2.5 5 2V19a2 2 0 0 1-2 2A17.5 17.5 0 0 1 3 5.5a2 2 0 0 1 2-2z'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3.5h3.5l2 5-2.5 1.6a11.5 11.5 0 0 0 5.9 5.9l1.6-2.5 5 2V19a2 2 0 0 1-2 2A17.5 17.5 0 0 1 3 5.5a2 2 0 0 1 2-2z'/></svg>");
+}
+.form :is(input[type="url"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z'/></svg>");
+}
+.form :is(input[name="schoolName"], input[name="organisationName"], input[name="schoolOrOrganisation"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V9.5L12 5l7 4.5V21M10 21v-5h4v5M12 5V2.5h3'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V9.5L12 5l7 4.5V21M10 21v-5h4v5M12 5V2.5h3'/></svg>");
+}
+.form :is(input[name="subject"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12.2V4a1 1 0 0 1 1-1h8.2l9 9-9.2 9.2z'/><circle cx='7.8' cy='7.8' r='1.4'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12.2V4a1 1 0 0 1 1-1h8.2l9 9-9.2 9.2z'/><circle cx='7.8' cy='7.8' r='1.4'/></svg>");
+}
+.form :is(input[name="town"], select[name="region"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg>");
+}
+.form :is(input[name="occupation"], input[name="jobTitle"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='7' width='18' height='13' rx='2.5'/><path d='M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7M3 12.5h18'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='7' width='18' height='13' rx='2.5'/><path d='M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7M3 12.5h18'/></svg>");
+}
+.form :is(input[name="studentCount"]) {
+  --fi: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a879c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c1-3.6 3.4-5.5 6.5-5.5s5.5 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.7 2.9 2.4 3.5 5.2'/></svg>");
+  --fi-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c1-3.6 3.4-5.5 6.5-5.5s5.5 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.7 2.9 2.4 3.5 5.2'/></svg>");
+}
+
+.form input:not([type="checkbox"], [type="radio"]):is([type="email"], [type="tel"], [type="url"], [autocomplete="name"], [name="guardianName"], [name="fullName"], [name="contactName"], [name="schoolName"], [name="organisationName"], [name="schoolOrOrganisation"], [name="subject"], [name="town"], [name="occupation"], [name="jobTitle"], [name="studentCount"]),
+.form select[name="region"] {
+  padding-left: 46px;
+}
+
+.form input:not([type="checkbox"], [type="radio"]):hover,
+.form select:hover,
+.form textarea:hover {
+  border-color: #b9b4a6;
+}
+
+.form input::placeholder,
+.form textarea::placeholder {
+  color: #8a879c;
+}
+
+.form input:not([type="checkbox"], [type="radio"]):focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--f-teal-deep);
+  background-color: #ffffff;
+  background-image: var(--fi-on, none);
+  box-shadow: 0 0 0 4px rgb(4 177 154 / 0.18);
+}
+
+/* A quiet check once a required text field has been filled in correctly. */
+.form input:not([type="checkbox"], [type="radio"])[required]:user-valid:not(:focus) {
+  padding-right: 44px;
+  background-image: var(--fi, none), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303705f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
+  background-position:
+    16px center,
+    right 16px center;
+  background-size:
+    18px 18px,
+    18px 18px;
+}
+
+.form [aria-invalid="true"]:is(input, select, textarea) {
+  border: 1.5px solid var(--f-danger);
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgb(180 35 24 / 0.1);
+}
+
+/* Custom checkbox and radio */
+.form input[type="checkbox"],
+.form input[type="radio"] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  flex: none;
+  border: 1.5px solid #b9b4a6;
+  border-radius: 7px;
+  background: #ffffff center / 14px 14px no-repeat;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.form input[type="radio"] {
+  border-radius: 50%;
+}
+
+.form input[type="checkbox"]:hover,
+.form input[type="radio"]:hover {
+  border-color: var(--f-teal-deep);
+}
+
+.form input[type="checkbox"]:checked {
+  border-color: var(--f-teal-deep);
+  background-color: var(--f-teal-deep);
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
+}
+
+.form input[type="radio"]:checked {
+  border-color: var(--f-teal-deep);
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 5px var(--f-teal-deep);
+}
+
+.form input[type="checkbox"]:focus-visible,
+.form input[type="radio"]:focus-visible {
+  outline: 2px solid var(--f-teal-deep);
+  outline-offset: 3px;
+}
+
+.form input[type="checkbox"][aria-invalid="true"] {
+  border-color: var(--f-danger);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(180 35 24 / 0.1);
+}
+
+/* Choice options: roomy tiles that light up when picked. */
+.form fieldset > div {
+  gap: 10px;
+}
+
+.form fieldset > div > div {
+  align-items: center;
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1.5px solid #dcd8cc;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.form fieldset > div > div:has(label > span) {
+  align-items: flex-start;
+}
+
+.form fieldset > div > div:hover {
+  border-color: #b9b4a6;
+}
+
+.form fieldset > div > div:has(input:checked) {
+  border-color: var(--f-teal-deep);
+  background: var(--f-band);
+  box-shadow: 0 0 0 3px rgb(4 177 154 / 0.12);
+}
+
+.form fieldset > div > div:has(input:focus-visible) {
+  border-color: var(--f-teal-deep);
+}
+
+.form fieldset > div > div label {
+  flex: 1;
+  font-weight: 500;
+}
+
+.form fieldset > div > div input {
+  margin-top: 0;
+}
+
+.form fieldset[aria-invalid="true"] > div > div {
+  border-color: var(--f-danger);
+}
+
+/* Consent sits in a soft panel so it reads as its own step. */
+.form div:has(> div > input[type="checkbox"]):not(fieldset div) {
+  padding: 16px 18px;
+  border: 1px solid #cfe8e1;
+  border-radius: 12px;
+  background: #f1f8f6;
+}
+
+.form div:has(> div > input[type="checkbox"]):not(fieldset div) p[id$="-hint"] {
+  padding-left: 34px;
+}
+
+/* Guardian sub-block */
+.form .guardian {
+  padding: 18px;
+  border: 1px solid #f2d79a;
+  border-left: 4px solid #f2b630;
+  border-radius: 12px;
+  background: #fffaf0;
+}
+
+/* Error summary */
+.summary {
+  border: 2px solid var(--f-danger);
+  border-radius: 12px;
+  background: #fff;
+  padding: 18px 20px;
+}
+
+.summary h3 {
+  margin: 0;
+  color: var(--f-night);
+  font-family: var(--font-heading), var(--font-text), sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+/* Submit: arrow block + label, as on the home page. */
+.submit {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: stretch;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--f-night);
+  font: 600 1rem/1 var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.submitIcon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  flex: none;
+  border-radius: 8px 0 0 8px;
+  background: var(--f-teal);
+  color: var(--f-night);
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-radius 0.25s;
+}
+
+.submitIcon svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.3s var(--f-ease);
+}
+
+.submitLabel {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px 8px 16px;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.25;
+  text-align: left;
+  background: var(--f-teal);
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.submit:hover:not(:disabled) .submitIcon,
+.submit:focus-visible .submitIcon {
+  background: var(--f-night);
+  color: var(--f-teal-light);
+}
+
+.submit:hover:not(:disabled) .submitIcon svg {
+  transform: translateX(3px);
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--f-teal-deep);
+  outline-offset: 3px;
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Success panel */
+.done {
+  --f-night: #161138;
+  --f-band: #e3f2ee;
+  --f-teal-deep: #03705f;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--f-teal-deep);
+  border-radius: 12px;
+  background: var(--f-band);
+  color: #3d3a57;
+}
+
+.done h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--f-night);
+  font-family: var(--font-heading), var(--font-text), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.done h3:focus {
+  outline: none;
+}
+
+.done svg {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.done path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 0.6s 0.15s var(--f-ease, ease) forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.again {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--f-night);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #f2b630;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+.again:focus-visible {
+  outline: 2px solid var(--f-teal-deep);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form *,
+  .submit,
+  .submit *,
+  .done path {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .done path {
+    stroke-dashoffset: 0;
+  }
+
+  .spinner {
+    animation-duration: 2s !important;
+  }
+}
+
+/* Keep summary links red even inside pages that reset link colour. */
+.summary ul a,
+.summary ul span {
+  color: var(--f-danger);
+}
+
+/* Required marker: the words stay for screen readers, sighted users see a small teal asterisk. */
+.form :is(label, legend) > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.form :is(label, legend):has(> span)::after {
+  content: "*" / "";
+  margin-left: 3px;
+  color: var(--f-teal-deep);
+}
+
+/* Hints and errors sit under the input, so paired fields line up. */
+.form div:has(> :is(input, textarea, select)) > p[id$="-hint"] {
+  order: 1;
+}
+.form div:has(> :is(input, textarea, select)) > [id$="-error"] {
+  order: 2;
+}

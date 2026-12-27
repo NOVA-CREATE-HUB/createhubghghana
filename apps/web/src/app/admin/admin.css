@@ -1,0 +1,167 @@
+/*
+ * CMS-only styles. Brand tokens come from styles/tokens.css; inside the CMS
+ * (.cms, set by AdminRoot) a few of them are re-scaled so every admin screen
+ * shares one calm, roomy rhythm that matches the public site:
+ *   - type: 15px body, 14px labels and secondary text, 20px card titles,
+ *     32px page titles (Hind 700),
+ *   - hairlines are the warm #E4E1D8, inputs 10px, cards 16px, tags are pills,
+ *   - focus rings are a 2px teal-ink ring (5.6:1) instead of the 3px site ring.
+ * Extra CMS colours are tints of brand colours, exposed as --cms-* variables.
+ */
+
+.cms {
+  /* Type scale: 24px page titles, 18px section titles, 14px body and labels, 12px captions (text-xs). */
+  --text-step--1: 0.875rem; /* 14px: labels, secondary text, table cells */
+  --text-step--1--line-height: 1.5;
+  --text-step-0: 0.875rem; /* 14px: body */
+  --text-step-0--line-height: 1.6;
+  --text-step-1: 1.125rem; /* 18px: section, card and dialog titles */
+  --text-step-1--line-height: 1.35;
+  --text-step-2: 1.5rem; /* 24px: page titles */
+  --text-step-2--line-height: 1.2;
+  --text-step-3: 1.5rem;
+  --text-step-3--line-height: 1.2;
+
+  --color-line: #e4e1d8; /* hairline, decorative only */
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-mark: 8px;
+  --shadow-float: 0 18px 40px -20px rgb(22 17 56 / 0.3), 0 1px 2px rgb(22 17 56 / 0.06);
+
+  --cms-mint: #e3f2ee; /* band: New, Published, success. teal-ink text on it is 5.3:1 */
+  --cms-gold-tint: #fbebc4; /* In review, Changes not published. night text on it is 15:1 */
+  --cms-quiet: #efede6; /* Draft, Archived, neutral tags */
+  --cms-danger-tint: #fbecea;
+  --cms-hover: #efece3; /* hover on paper and white rows */
+  --cms-border: #d6d2c6; /* outlines of secondary buttons and tags (the label carries the meaning) */
+  --cms-tint-night: #e8e7f0; /* neutral-cool icon tiles */
+  --cms-subtle: #faf9f5; /* table heads, quiet wells inside a white surface */
+  --cms-border-strong: #b9b4a6; /* hover outline on quiet controls */
+  --cms-gold-ink: #7a5400; /* gold text on light, 6.4:1 on white */
+  --cms-accent: var(--color-teal-ink); /* the one accent: primary action, current place, focus */
+  --cms-accent-hover: #005a4c;
+  --cms-sidebar: 17rem; /* 272px */
+
+  /* Shared names for screens (same values as above, plus the card shadow). */
+  --tint-teal: #e3f2ee;
+  --tint-gold: #fcf1d6;
+  --tint-neutral: #f1efe8;
+  --tint-night: #e8e7f0;
+  --card-shadow: 0 1px 3px rgb(22 17 56 / 0.04);
+  --card-radius: var(--radius-panel);
+
+  --focus-color: var(--color-teal-ink);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  font-size: var(--text-step-0);
+  line-height: var(--text-step-0--line-height);
+  background: var(--color-paper);
+  color: var(--color-night);
+  min-height: 100dvh;
+}
+.cms .on-night {
+  --focus-color: var(--color-sika);
+}
+
+/* One calm entrance on the sign-in page. Off under reduced motion (below). */
+@keyframes cms-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.cms .cms-rise {
+  animation: cms-rise var(--dur-max) var(--ease-out) both;
+}
+.cms .cms-rise + .cms-rise {
+  animation-delay: 80ms;
+}
+
+/* Slim, quiet scrollbar for the sidebar nav. */
+.cms .cms-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d6d2c6 transparent;
+}
+
+/* Text inputs show focus on their own border as well as the ring. */
+.cms :is(input, select, textarea):focus-visible {
+  outline-offset: 1px;
+}
+
+.cms ::selection {
+  background: var(--cms-mint);
+  color: var(--color-night);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms *,
+  .cms *::before,
+  .cms *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---------- rich text editing surface ---------- */
+
+.rt .rt-content {
+  padding: 0.75rem 0.875rem;
+  outline: none;
+  line-height: 1.6;
+  color: var(--color-night);
+}
+.rt .rt-content:focus-visible {
+  outline: none;
+}
+.rt:focus-within {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+}
+.rt .rt-content > * + * {
+  margin-top: 0.75em;
+}
+.rt .rt-content h2 {
+  font-family: var(--font-body);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.rt .rt-content h3 {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rt .rt-content ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.rt .rt-content ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.rt .rt-content li + li {
+  margin-top: 0.25em;
+}
+.rt .rt-content blockquote {
+  border-left: 4px solid var(--color-teal);
+  padding-left: 1rem;
+  color: var(--color-muted);
+}
+.rt .rt-content a {
+  color: var(--color-teal-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.rt .rt-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.rt .rt-content[contenteditable="false"] {
+  color: var(--color-muted);
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+/storage
+.env*
+!.env.example
+coverage
+/storage-test
+seed-credentials.txt

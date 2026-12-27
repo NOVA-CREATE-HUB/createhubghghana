@@ -1,0 +1,76 @@
+# Render Blueprint: Postgres + API (apps/api, Docker) + web (apps/web, Next.js).
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repo and branch.
+# If Render gives a service a different subdomain than below, update the
+# *.onrender.com URLs in the env vars to match.
+
+envVarGroups:
+  - name: createhub-shared
+    envVars:
+      - key: REVALIDATE_SECRET
+        generateValue: true
+
+databases:
+  - name: createhub-db
+    plan: free
+    databaseName: createhub
+    user: createhub
+
+services:
+  - type: web
+    name: createhub-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # Uses the Dockerfile's CMD: apply migrations, then serve. The database was seeded once
+    # from a workstation; re-seed with `pnpm --filter api db:seed` against DATABASE_URL.
+    envVars:
+      - fromGroup: createhub-shared
+      - key: SEED_ADMIN_EMAIL
+        value: admin@createhubghana.org
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true
+      # Supabase Session pooler string (IPv4). Set in the Render dashboard, never in git.
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: API_PORT
+        value: "10000"
+      - key: ALLOWED_ORIGINS
+        value: https://createhub-web.onrender.com,https://createhub-web.vercel.app
+      - key: WEB_REVALIDATE_URL
+        value: https://createhub-web.onrender.com/hooks/revalidate
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUSTED_PROXY_HOPS
+        value: "2"
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: SUPABASE_URL
+        value: https://bqdbhfvfxgnmpyzetcdz.supabase.co
+      - key: SUPABASE_STORAGE_BUCKET
+        value: media
+      # Legacy service_role key. Set in the Render dashboard, never in git.
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+
+  - type: web
+    name: createhub-web
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --filter web... && pnpm --filter web build
+    startCommand: pnpm --filter web exec next start --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: createhub-shared
+      - key: NODE_VERSION
+        value: "24"
+      - key: API_INTERNAL_URL
+        value: https://createhub-api.onrender.com
+      - key: SITE_URL
+        value: https://createhub-web.onrender.com
+      # Lets the site show images stored in Supabase.
+      - key: SUPABASE_URL
+        value: https://bqdbhfvfxgnmpyzetcdz.supabase.co

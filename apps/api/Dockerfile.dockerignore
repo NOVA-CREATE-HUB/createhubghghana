@@ -1,0 +1,15 @@
+# Used by BuildKit for `docker build -f apps/api/Dockerfile .` (context = repo root).
+**/node_modules
+**/.next
+**/dist
+**/coverage
+apps/api/storage
+apps/api/storage-test
+**/.env*
+!**/.env.example
+.git
+apps/web
+tests
+test-results
+playwright-report
+docs

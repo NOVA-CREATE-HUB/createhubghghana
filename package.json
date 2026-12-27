@@ -1,0 +1,29 @@
+{
+  "name": "create-hub-ghana",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CREATE Hub Ghana website + CMS. Workspace: apps/api (backend), apps/web (frontend), packages/contract (shared types).",
+  "scripts": {
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "build": "pnpm --filter api build && pnpm --filter web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter api test",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api db:seed",
+    "verify": "bash scripts/verify.sh",
+    "verify:live": "bash scripts/verify.sh --live",
+    "qa:site": "playwright test --project=qa",
+    "qa:e2e": "playwright test --project=e2e-desktop --project=e2e-tablet --project=e2e-phone-webkit --project=e2e-phone-android",
+    "qa:screens": "tsx scripts/qa/screens.mts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24",
+    "supabase": "3.7.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  },
+  "packageManager": "pnpm@11.23.0"
+}
