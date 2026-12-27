@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { NOT_FOUND_PATH, pageExists } from "@/lib/site-paths";
 
 /**
  * Convenience only: visitors without a session cookie who open a CMS page are
@@ -23,8 +24,24 @@ function signInPage(request: NextRequest) {
   return response;
 }
 
-export function proxy(request: NextRequest) {
+/** Draft mode (CMS preview) can show items that aren't published yet. */
+const DRAFT_MODE_COOKIE = "__prerender_bypass";
+
+/**
+ * Public pages: send addresses that don't exist to the not-found route, which
+ * is built as a real 404. Deciding here, before rendering starts, is what makes
+ * the status 404: once a page starts streaming, Next has already sent 200.
+ */
+async function publicPage(request: NextRequest) {
+  if (request.cookies.has(DRAFT_MODE_COOKIE)) return NextResponse.next();
+  const exists = await pageExists(request.nextUrl.pathname);
+  if (exists !== false) return NextResponse.next();
+  return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
+}
+
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (pathname !== "/admin" && !pathname.startsWith("/admin/")) return publicPage(request);
   if (pathname === "/admin/login" || pathname.startsWith("/admin/login/")) return signInPage(request);
   if (request.cookies.has(SESSION_COOKIE)) return NextResponse.next();
   const login = new URL("/admin/login", request.url);
@@ -33,5 +50,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: [
+    "/admin",
+    "/admin/:path*",
+    // Public pages: everything except Next's files, route handlers, preview, the publish hook and static files.
+    "/((?!_next/|api/|admin|preview/|hooks/|v6/|brand/|.*\\.).*)",
+  ],
 };
